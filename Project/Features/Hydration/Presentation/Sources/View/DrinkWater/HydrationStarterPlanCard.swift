@@ -8,50 +8,38 @@ struct HydrationStarterPlanCard: View {
 
     var body: some View {
         Button(action: onOpen) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "checklist")
-                        .font(.system(size: 22, weight: .semibold))
-                        .frame(width: 44, height: 44)
-                        .background(Color.accent.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
-                        .accessibilityHidden(true)
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(L10n.tr("starterPlanTitle"))
-                            .font(.headline)
-                        Text(progressText)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-
-                ProgressView(value: Double(viewModel.completedStepCount), total: 3)
-                    .tint(Color.accent)
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "checklist")
+                    .font(.headline)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .foregroundStyle(Color.accent)
                     .accessibilityHidden(true)
 
-                Text(nextStepText)
-                    .font(.subheadline.weight(.medium))
-
-                HStack(spacing: 8) {
-                    Text(L10n.tr(viewModel.nextStep == .finish ? "starterPlanFinishEntry" : "starterPlanContinueEntry"))
-                    Image(systemName: "arrow.right")
-                        .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L10n.tr("starterPlanTitle"))
+                        .font(.subheadline.weight(.semibold))
+                    Text(progressText)
+                        .font(.caption)
+                    Text(nextStepText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
-                .font(.subheadline.weight(.bold))
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
             }
             .foregroundStyle(.primary)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .background(Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 20))
-            .overlay {
-                RoundedRectangle(cornerRadius: 20)
-                    .strokeBorder(Color.accent.opacity(0.4), lineWidth: 1)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 20))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+            .contentShape(RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel(L10n.tr("starterPlanTitle"))
         .accessibilityValue("\(progressText), \(nextStepText)")
         .accessibilityHint(L10n.tr("starterPlanOpenAccessibilityHint"))
