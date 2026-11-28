@@ -266,16 +266,18 @@ public struct DrinkWaterView: View {
     }
 
     private var hydrationBanners: some View {
-        VStack(spacing: 8) {
-            if let starterPlanViewModel, starterPlanViewModel.isAvailable {
-                HydrationStarterPlanCard(viewModel: starterPlanViewModel) {
-                    viewModel.cancelPendingAppReviewRequest()
-                    onStarterPlanAction()
+        GlassEffectContainer(spacing: 6) {
+            VStack(spacing: 8) {
+                if let starterPlanViewModel, starterPlanViewModel.isAvailable {
+                    HydrationStarterPlanCard(viewModel: starterPlanViewModel) {
+                        viewModel.cancelPendingAppReviewRequest()
+                        onStarterPlanAction()
+                    }
                 }
-            }
 
-            if isComebackBannerVisible {
-                comebackBanner
+                if isComebackBannerVisible {
+                    comebackBanner
+                }
             }
         }
     }
@@ -329,35 +331,19 @@ public struct DrinkWaterView: View {
     }
 
     private var comebackBanner: some View {
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 3) {
-                Label(viewModel.nextActionBadgeText, systemImage: "drop.circle.fill")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.accent)
-                Text(viewModel.nextActionHeadline)
-                    .font(.subheadline.weight(.semibold))
-                Text(viewModel.nextActionDescription)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-
+        HydrationBanner(
+            title: viewModel.nextActionHeadline,
+            message: viewModel.nextActionDescription,
+            systemImage: "drop.fill"
+        ) {
             Button {
                 viewModel.dismissComeback()
             } label: {
-                Image(systemName: "xmark")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(width: 44, height: 44)
-                    .contentShape(.rect)
+                HydrationBannerAccessory(systemImage: "xmark")
             }
             .buttonStyle(.plain)
             .accessibilityLabel(L10n.tr("drinkWaterComebackDismissTitle"))
         }
-        .padding(.leading, 14)
-        .padding(.trailing, 4)
-        .padding(.vertical, 10)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
         .accessibilityElement(children: .contain)
     }
 

@@ -26,3 +26,10 @@
 - `TUIST_MULIMI_CLOUD_ENABLED=0 tuist generate --no-open --configuration Debug --cache-profile none`으로 작업 공간을 생성했다. 생성 당시 참조하던 Tuist 바이너리 캐시가 없어 소스 빌드로 전환했고, Xcode의 Metal Toolchain 설치 후 두 시뮬레이터 빌드에 성공했다.
 - 임시 검증 코드를 걷어낸 뒤 서명 없는 iOS 앱 빌드와 `HydrationPresentation` 104건, `HydrationDomain` 67건, `HydrationData` 7건이 통과했다. 빌드 로그와 `.xcresult`는 로컬 `/tmp/mulimi-371.oq9LX1/`에 보관했다.
 - 실기기 HealthKit 쓰기·삭제 및 VoiceOver 직접 조작은 미검증이다.
+
+## 배너 디자인 후속 검증
+
+- `cb33f4d`와 새 배너 빌드를 같은 iPhone 17e에서 비교했다. 스타터 플랜의 진행률 링과 복귀 안내의 짧은 문구를 확인했다. [기존 배너](after.png) · [라이트](banners-light.png) · [다크](banners-dark.png)
+- 스타터 플랜 배너를 탭해 체크리스트 시트를 열고 닫았다. 복귀 배너를 닫기 전후의 물 기록 버튼 프레임은 `(143.7, 470, 102.7, 48)pt`였다.
+- 최대 접근성 글자 크기의 iPhone SE 3에서 배너를 스크롤해 복귀 안내를 닫았다. 물방울 안의 기록 버튼은 접근성 트리에서 계속 찾을 수 있었다. [최대 글자 크기](banners-large-text.png)
+- 린트, 아키텍처 검사, 문자열 카탈로그 JSON 검사, 서명 없는 iOS 앱 빌드와 `HydrationPresentation` 테스트 104건을 새 배너 소스로 다시 통과했다.
