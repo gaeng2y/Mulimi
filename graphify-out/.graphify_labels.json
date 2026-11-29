@@ -6,7 +6,6 @@
   "12": "HydrationStarterPlanViewModel",
   "14": "DrinkWaterViewModel",
   "16": "HydrationChallengeKind",
-  "17": "HealthKitPermissionViewModel",
   "18": "MockRoutineRepository",
   "20": "UndoQuantityStore",
   "21": "BodyProfile",
@@ -23,7 +22,6 @@
   "38": "SheetRouting",
   "39": "String",
   "43": "MockHydrationReminderRepository",
-  "47": "HydrationDomain",
   "48": "UserDefaults",
   "49": "HydrationReminderAuthorizationStatus",
   "55": "BodyProfileViewModel",
@@ -56,7 +54,6 @@
   "131": "HydrationNextActionGuide",
   "133": "Docs Index",
   "138": "Accessibility and Dynamic Type Audit",
-  "140": "MockHydrationReminderUseCase",
   "141": "ci_post_clone.sh",
   "142": "pre-commit",
   "147": "check-architecture.sh",
@@ -70,6 +67,5 @@
   "166": "#321 수분 알림 바로 기록",
   "167": "WatchDataConstants.swift",
   "177": "Layer Responsibilities",
-  "180": "Mulimi Pull Request Template",
   "192": "LogWaterAppShortcuts"
 }
