@@ -21,6 +21,7 @@ public struct DrinkWaterView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.requestReview) private var requestReview
     @Environment(\.scenePhase) private var scenePhase
+    @ScaledMetric(relativeTo: .largeTitle) private var glassCountSize = 46.0
     private var viewModel: DrinkWaterViewModel
     private let starterPlanViewModel: HydrationStarterPlanViewModel?
     private let onStarterPlanAction: () -> Void
@@ -208,11 +209,11 @@ public struct DrinkWaterView: View {
     private func hydrationLayout(in size: CGSize) -> some View {
         let bannerHeight = min(size.height * 0.30, 200)
         // The heart and cloud need room for their wider outlines.
-        let widthLimit = size.width * (viewModel.mainIcon == .drop ? 0.98 : 0.90)
+        let widthLimit = size.width * (viewModel.mainIcon == .drop ? 1.0 : 0.90)
         let dropSize = max(1, min(widthLimit, max(size.height * 0.61, 260), 460))
 
         return ScrollView(showsIndicators: false) {
-            VStack(spacing: 16) {
+            VStack(spacing: 14) {
                 if viewModel.hasReadError {
                     HydrationReadFailureView(
                         showsPreviousData: viewModel.hasCurrentIntake,
@@ -227,21 +228,19 @@ public struct DrinkWaterView: View {
                         appearance: viewModel.mainIcon,
                         progress: viewModel.progress,
                         reduceMotion: reduceMotion,
-                        action: recordControl
+                        controls: dropControls
                     )
                     .frame(width: dropSize, height: dropSize)
 
                     progressSummary
                         .padding(.horizontal, 24)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(progressAccessibilityLabel)
                 } else if !viewModel.hasReadError {
                     ProgressView()
                 }
             }
             .frame(maxWidth: .infinity)
-            // Keep the drop at the same position as banners come and go.
-            .padding(.top, bannerHeight + 24)
+            // Banners can cover the tip while the controls stay in place.
+            .padding(.top, bannerHeight * 0.78)
             .padding(.bottom, 24)
             .frame(minHeight: size.height, alignment: .top)
         }
@@ -281,31 +280,48 @@ public struct DrinkWaterView: View {
         }
     }
 
-    private var progressSummary: some View {
-        let row = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
-
-        return VStack(spacing: 8) {
-            row {
-                Text(L10n.tr("drinkWaterGlassCountFormat", viewModel.drinkWaterCount))
-                    .font(.largeTitle.weight(.bold))
-                Text(viewModel.mililiters)
-                    .font(.title2.weight(.medium))
+    private var dropControls: some View {
+        VStack(spacing: 12) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                glassCount
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
 
-            row {
-                Text(L10n.tr("drinkWaterGoalFormat", Int(viewModel.dailyLimit.rounded())))
-                    .foregroundStyle(.secondary)
-                if viewModel.isLimitReached {
-                    Text(L10n.tr("drinkWaterCompleteLabel"))
-                        .foregroundStyle(.green)
-                        .fontWeight(.semibold)
-                }
-            }
-            .font(.callout)
+            recordControl
         }
-        .monospacedDigit()
+    }
+
+    private var glassCount: some View {
+        Text(L10n.tr("drinkWaterGlassCountFormat", viewModel.drinkWaterCount))
+            .font(.system(size: glassCountSize, weight: .semibold, design: .rounded))
+            .monospacedDigit()
+            .multilineTextAlignment(.center)
+    }
+
+    private var progressSummary: some View {
+        let amounts = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 6))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+
+        return VStack(spacing: 12) {
+            if dynamicTypeSize.isAccessibilitySize {
+                glassCount
+            }
+
+            amounts {
+                Text(viewModel.mililiters)
+                    .font(.title2.weight(.semibold))
+
+                Text(L10n.tr("drinkWaterGoalFormat", Int(viewModel.dailyLimit.rounded())))
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(.primary.opacity(0.72))
+            }
+            .monospacedDigit()
+            .multilineTextAlignment(.center)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(progressAccessibilityLabel)
+        }
     }
 
     private var comebackBanner: some View {
@@ -372,20 +388,19 @@ public struct DrinkWaterView: View {
     }
 
     private var recordControlLabel: some View {
-        recordControlContent
-            .font(.headline.weight(.bold))
+        let glass: Glass = canManageRecords && !viewModel.isLimitReached
+            ? .regular.tint(Color.accent.opacity(0.22)).interactive()
+            : .regular
+
+        return recordControlContent
+            .font(.headline.weight(.semibold))
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 20)
             .padding(.vertical, 10)
             .frame(minHeight: 48)
             .foregroundStyle(.primary)
-            .background(.regularMaterial, in: Capsule())
-            .overlay {
-                Capsule()
-                    .strokeBorder(Color.accent.opacity(0.55), lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
+            .glassEffect(glass, in: Capsule())
             .contentShape(Capsule())
     }
 
@@ -401,7 +416,7 @@ public struct DrinkWaterView: View {
         } else if let feedbackMessage = viewModel.recordSuccessFeedbackMessage {
             recordLabel(feedbackMessage, systemImage: "checkmark.circle.fill")
         } else if viewModel.isLimitReached {
-            Text(L10n.tr("drinkWaterButtonReachedTitle"))
+            recordLabel(L10n.tr("drinkWaterButtonReachedTitle"), systemImage: "checkmark")
         } else {
             recordLabel(L10n.tr("drinkWaterButtonTitle"), systemImage: "plus")
         }
@@ -472,74 +487,49 @@ public struct DrinkWaterView: View {
     }
 }
 
-private struct WaterDropView<Action: View>: View {
+private struct WaterDropView<Controls: View>: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     let appearance: MainIcon
     let progress: CGFloat
     let reduceMotion: Bool
-    let action: Action
+    let controls: Controls
 
     var body: some View {
         GeometryReader { proxy in
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { context in
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || progress == 0)) { context in
                 let time = reduceMotion ?
                     0 :
                     context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10_000)
 
                 ZStack {
-                    dropBackground
-                    waterSurface(time: time, size: proxy.size)
-                    dropHighlights
+                    Color(uiColor: .secondarySystemGroupedBackground)
+                    LinearGradient(
+                        colors: [Color.accent.opacity(0.05), Color.accent.opacity(0.20)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                    if progress > 0 {
+                        waterSurface(time: time, size: proxy.size)
+                            .opacity(colorScheme == .dark ? 0.36 : 0.62)
+                    }
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height)
+                .mask {
+                    Image(systemName: appearance.fillSystemImage)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                }
+                .shadow(color: Color.accent.opacity(0.12), radius: 18, y: 10)
             }
             .accessibilityHidden(true)
             .allowsHitTesting(false)
             .overlay {
-                action
+                controls
                     .frame(maxWidth: proxy.size.width * 0.66)
-                    .offset(y: appearance == .drop ? proxy.size.height * 0.15 : 0)
+                    .offset(y: appearance == .drop ? proxy.size.height * 0.12 : 0)
             }
         }
-    }
-
-    private var dropBackground: some View {
-        Image(systemName: appearance.fillSystemImage)
-            .resizable()
-            .renderingMode(.template)
-            .aspectRatio(contentMode: .fit)
-            .foregroundColor(.white)
-            .scaleEffect(x: 1.1, y: 1.1)
-            .offset(y: -1)
-    }
-
-    private var dropHighlights: some View {
-        ZStack {
-            dropSymbol
-                .foregroundColor(.white.opacity(0.16))
-                .scaleEffect(1.015)
-
-            LinearGradient(
-                colors: [
-                    Color.white.opacity(0.45),
-                    Color.white.opacity(0.03),
-                    Color.clear
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .mask {
-                dropSymbol
-            }
-            .blendMode(.screen)
-            .opacity(0.55)
-        }
-    }
-
-    private var dropSymbol: some View {
-        Image(systemName: appearance.fillSystemImage)
-            .resizable()
-            .renderingMode(.template)
-            .aspectRatio(contentMode: .fit)
     }
 
     private func waterSurface(time: TimeInterval, size: CGSize) -> some View {
@@ -551,13 +541,13 @@ private struct WaterDropView<Action: View>: View {
         return ZStack {
             WaterWaveView(
                 progress: progress,
-                waveHeight: 0.055,
+                waveHeight: 0.035,
                 offset: wavePhase
             )
             .fill(
                 LinearGradient(
                     colors: [
-                        Color.cyan.opacity(0.9),
+                        Color.accent,
                         Color.teal
                     ],
                     startPoint: .top,
@@ -579,18 +569,13 @@ private struct WaterDropView<Action: View>: View {
                     .float2(size)
                 )
             )
-            .mask {
-                Image(systemName: appearance.fillSystemImage)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-            }
 
             WaterWaveView(
                 progress: progress,
-                waveHeight: 0.025,
+                waveHeight: 0.018,
                 offset: -wavePhase * 0.62 + 140
             )
-            .fill(Color.white.opacity(0.28))
+            .fill(Color.white.opacity(0.16))
             .distortionEffect(
                 library.mulimiWaterDistortion(
                     .float(shaderTime + 3.7),
@@ -599,14 +584,8 @@ private struct WaterDropView<Action: View>: View {
                 ),
                 maxSampleOffset: CGSize(width: 8, height: 5)
             )
-            .mask {
-                Image(systemName: appearance.fillSystemImage)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-            }
         }
         .compositingGroup()
-        .waterDropGlareEffect()
     }
 }
 
