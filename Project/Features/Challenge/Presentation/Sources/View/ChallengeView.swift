@@ -61,41 +61,45 @@ public struct ChallengeView: View {
     }
 
     private var challengeContent: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                if viewModel.hasReadError {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label(L10n.tr("hydrationReadFailureTitle"), systemImage: "exclamationmark.triangle")
-                        Text(L10n.tr(viewModel.hasLoadedChallenges ? "hydrationReadStaleDescription" : "hydrationReadFailureDescription"))
-                            .font(.subheadline)
-                        Button(L10n.tr("hydrationReadRetryTitle")) {
-                            Task { await viewModel.loadChallenges() }
+        VStack(spacing: 12) {
+            if viewModel.hasLoadedChallenges {
+                categoryPicker
+            }
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    if viewModel.hasReadError {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label(L10n.tr("hydrationReadFailureTitle"), systemImage: "exclamationmark.triangle")
+                            Text(L10n.tr(viewModel.hasLoadedChallenges ? "hydrationReadStaleDescription" : "hydrationReadFailureDescription"))
+                                .font(.subheadline)
+                            Button(L10n.tr("hydrationReadRetryTitle")) {
+                                Task { await viewModel.loadChallenges() }
+                            }
                         }
                     }
+                    if viewModel.hasLoadedChallenges {
+                        selectedCategoryContent
+                            .disabled(viewModel.hasReadError)
+                    }
                 }
-                if viewModel.hasLoadedChallenges {
-                    categoryPicker
-                    selectedCategoryContent
-                        .disabled(viewModel.hasReadError)
-                }
+                .padding(.bottom, 20)
             }
-            .padding(.vertical, 20)
+            .scrollIndicators(.hidden)
+            .clipped()
+            .id(selectedCategory)
         }
-        .scrollIndicators(.hidden)
+        .padding(.top, 20)
     }
 
     private var categoryPicker: some View {
         LiquidGlassSegmentedControl(
+            L10n.tr("challengeCategoryPickerAccessibilityLabel"),
             selection: $selectedCategory,
-            segments: ChallengeCategory.allCases.map {
-                LiquidGlassSegment(
-                    value: $0,
-                    title: $0.title,
-                    systemImage: $0.systemImage
-                )
+            segments: ChallengeCategory.allCases.map { category in
+                LiquidGlassSegment(value: category, title: category.title)
             }
         )
-        .accessibilityLabel(L10n.tr("challengeCategoryPickerAccessibilityLabel"))
     }
 
     @ViewBuilder
@@ -249,17 +253,6 @@ private enum ChallengeCategory: CaseIterable, Hashable, Identifiable {
             return L10n.tr("challengeCategoryInProgressTitle")
         case .completed:
             return L10n.tr("challengeCategoryCompletedTitle")
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .recommended:
-            return "sparkles"
-        case .inProgress:
-            return "figure.walk"
-        case .completed:
-            return "checkmark.seal"
         }
     }
 }

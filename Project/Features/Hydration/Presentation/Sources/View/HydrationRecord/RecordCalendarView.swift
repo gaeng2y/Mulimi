@@ -9,6 +9,7 @@
 import AccountDomain
 import MulimiAnalytics
 import HydrationDomain
+import MulimiUISystem
 import RoutineDomain
 import Localization
 import SwiftUI
@@ -32,9 +33,16 @@ struct RecordCalendarView: View {
     }
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            LazyVStack(spacing: 16, pinnedViews: [.sectionHeaders]) {
-                Section {
+        VStack(spacing: 0) {
+            periodPicker
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+
+            ScrollView(showsIndicators: false) {
+                LazyVStack(spacing: 16) {
+                    periodHeader
+                        .padding(.horizontal, 16)
+
                     if viewModel.hasReadError {
                         HydrationReadFailureView(
                             showsPreviousData: viewModel.hasLoadedRecords,
@@ -46,32 +54,18 @@ struct RecordCalendarView: View {
                     if viewModel.hasLoadedRecords {
                         summaryCard
                             .padding(.horizontal, 16)
-                            .padding(.top, 12)
 
                         periodContent
                     } else if !viewModel.hasReadError {
                         ProgressView()
                     }
-                } header: {
-                    VStack(spacing: 12) {
-                        periodPicker
-                            .padding(.horizontal, 16)
-                            .padding(.top, 12)
-
-                        monthHeader
-                            .padding(.horizontal, 16)
-
-                        if viewModel.selectedPeriod == .month {
-                            weekDayHeader
-                                .padding(.horizontal, 16)
-                        }
-                    }
-                    .padding(.bottom, 8)
-                    .background(Color(uiColor: .systemGroupedBackground))
                 }
+                .padding(.top, 8)
             }
+            .clipped()
+            .id(viewModel.selectedPeriod)
         }
-        .background(Color(uiColor: .systemGroupedBackground))
+        .background(Color(uiColor: .systemGroupedBackground), ignoresSafeAreaEdges: .top)
         .sheet(isPresented: Binding(
             get: { viewModel.isMonthPickerPresented },
             set: { isPresented in
@@ -99,15 +93,19 @@ struct RecordCalendarView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
         case .month:
-            LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(calendarDays, id: \.self) { day in
-                    CalendarDayView(
-                        day: day,
-                        record: recordForDay(day),
-                        isCurrentMonth: isCurrentMonth(day),
-                        isToday: isToday(day),
-                        dailyGoal: viewModel.dailyLimit
-                    )
+            VStack(spacing: 8) {
+                weekDayHeader
+
+                LazyVGrid(columns: columns, spacing: 8) {
+                    ForEach(calendarDays, id: \.self) { day in
+                        CalendarDayView(
+                            day: day,
+                            record: recordForDay(day),
+                            isCurrentMonth: isCurrentMonth(day),
+                            isToday: isToday(day),
+                            dailyGoal: viewModel.dailyLimit
+                        )
+                    }
                 }
             }
             .padding(.horizontal, 16)
@@ -252,7 +250,7 @@ struct RecordCalendarView: View {
     }
 
     private var periodPicker: some View {
-        Picker(
+        LiquidGlassSegmentedControl(
             L10n.tr("historyPeriodPickerAccessibilityLabel"),
             selection: Binding(
                 get: { viewModel.selectedPeriod },
@@ -261,19 +259,20 @@ struct RecordCalendarView: View {
                         await viewModel.updateSelectedPeriod(period)
                     }
                 }
-            )
-        ) {
-            ForEach(HydrationRecordPeriod.allCases) { period in
-                Text(period.title)
-                    .tag(period)
+            ),
+            segments: HydrationRecordPeriod.allCases.map { period in
+                LiquidGlassSegment(value: period, title: period.title)
             }
-        }
-        .pickerStyle(.segmented)
-        .accessibilityLabel(L10n.tr("historyPeriodPickerAccessibilityLabel"))
+        )
     }
 
-    private var monthHeader: some View {
-        HStack {
+    private var periodHeader: some View {
+        let expanded = dynamicTypeSize.isAccessibilitySize
+        let layout = expanded
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout())
+
+        return layout {
             if viewModel.selectedPeriod == .month {
                 Button {
                     syncPickerSelectionWithCurrentDate()
@@ -299,20 +298,15 @@ struct RecordCalendarView: View {
                 .accessibilityLabel(L10n.tr("recordCalendarMonthPickerAccessibilityLabel"))
                 .accessibilityHint(L10n.tr("recordCalendarMonthPickerAccessibilityHint"))
             } else {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(viewModel.selectedPeriod.title)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-
-                    Text(viewModel.selectedPeriodRangeText)
-                        .font(.title2)
-                        .fontWeight(.bold)
-                }
+                Text(viewModel.selectedPeriodRangeText)
+                    .font(.title2.weight(.bold))
             }
 
-            Spacer()
+            if !expanded {
+                Spacer()
+            }
 
-            VStack(alignment: .trailing, spacing: 4) {
+            VStack(alignment: expanded ? .leading : .trailing, spacing: 4) {
                 Text(L10n.tr("historyPeriodGoalTitle"))
                     .font(.caption)
                     .foregroundColor(.secondary)
@@ -323,6 +317,7 @@ struct RecordCalendarView: View {
                     .foregroundColor(.accentColor)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var summaryCard: some View {
