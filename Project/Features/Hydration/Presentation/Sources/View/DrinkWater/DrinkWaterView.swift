@@ -201,20 +201,18 @@ public struct DrinkWaterView: View {
         )
     }
 
-    private var usesExpandedVerticalLayout: Bool {
-        dynamicTypeSize.isAccessibilitySize
-    }
-
     private var isComebackBannerVisible: Bool {
         viewModel.hasCurrentIntake && !viewModel.hasReadError && viewModel.isComebackCardVisible
     }
 
     private func hydrationLayout(in size: CGSize) -> some View {
         let bannerHeight = min(size.height * 0.30, 200)
-        let dropSize = max(1, min(size.width * 0.88, max(size.height * 0.56, 260), 420))
+        // The heart and cloud need room for their wider outlines.
+        let widthLimit = size.width * (viewModel.mainIcon == .drop ? 0.98 : 0.90)
+        let dropSize = max(1, min(widthLimit, max(size.height * 0.61, 260), 460))
 
         return ScrollView(showsIndicators: false) {
-            VStack(spacing: 20) {
+            VStack(spacing: 16) {
                 if viewModel.hasReadError {
                     HydrationReadFailureView(
                         showsPreviousData: viewModel.hasCurrentIntake,
@@ -248,6 +246,7 @@ public struct DrinkWaterView: View {
             .frame(minHeight: size.height, alignment: .top)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .clipped()
         .overlay(alignment: .top) {
             if isStarterPlanVisible || isComebackBannerVisible {
                 ViewThatFits(in: .vertical) {
@@ -283,51 +282,30 @@ public struct DrinkWaterView: View {
     }
 
     private var progressSummary: some View {
-        VStack(spacing: 8) {
-            if usesExpandedVerticalLayout {
-                VStack(spacing: 4) {
-                    Text(L10n.tr("drinkWaterGlassCountFormat", viewModel.drinkWaterCount))
-                        .font(.title)
-                    Text(viewModel.mililiters)
-                        .font(.callout)
-                }
-            } else {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(L10n.tr("drinkWaterGlassCountFormat", viewModel.drinkWaterCount))
-                        .font(.title)
-                    Text(viewModel.mililiters)
-                        .font(.callout)
-                }
+        let row = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+
+        return VStack(spacing: 8) {
+            row {
+                Text(L10n.tr("drinkWaterGlassCountFormat", viewModel.drinkWaterCount))
+                    .font(.largeTitle.weight(.bold))
+                Text(viewModel.mililiters)
+                    .font(.title2.weight(.medium))
             }
 
-            if usesExpandedVerticalLayout {
-                VStack(spacing: 4) {
-                    goalText
-                    completionText
-                }
-            } else {
-                HStack(alignment: .firstTextBaseline) {
-                    goalText
-                    completionText
+            row {
+                Text(L10n.tr("drinkWaterGoalFormat", Int(viewModel.dailyLimit.rounded())))
+                    .foregroundStyle(.secondary)
+                if viewModel.isLimitReached {
+                    Text(L10n.tr("drinkWaterCompleteLabel"))
+                        .foregroundStyle(.green)
+                        .fontWeight(.semibold)
                 }
             }
+            .font(.callout)
         }
-    }
-
-    private var goalText: some View {
-        Text(L10n.tr("drinkWaterGoalFormat", Int(viewModel.dailyLimit.rounded())))
-            .font(.caption)
-            .foregroundColor(.secondary)
-    }
-
-    @ViewBuilder
-    private var completionText: some View {
-        if viewModel.isLimitReached {
-            Text(L10n.tr("drinkWaterCompleteLabel"))
-                .font(.caption)
-                .foregroundColor(.green)
-                .fontWeight(.semibold)
-        }
+        .monospacedDigit()
     }
 
     private var comebackBanner: some View {
