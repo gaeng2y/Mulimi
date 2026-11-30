@@ -488,8 +488,6 @@ public struct DrinkWaterView: View {
 }
 
 private struct WaterDropView<Controls: View>: View {
-    @Environment(\.colorScheme) private var colorScheme
-
     let appearance: MainIcon
     let progress: CGFloat
     let reduceMotion: Bool
@@ -497,31 +495,13 @@ private struct WaterDropView<Controls: View>: View {
 
     var body: some View {
         GeometryReader { proxy in
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || progress == 0)) { context in
-                let time = reduceMotion ?
-                    0 :
-                    context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10_000)
-
-                ZStack {
-                    Color(uiColor: .secondarySystemGroupedBackground)
-                    LinearGradient(
-                        colors: [Color.accent.opacity(0.05), Color.accent.opacity(0.20)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    if progress > 0 {
-                        waterSurface(time: time, size: proxy.size)
-                            .opacity(colorScheme == .dark ? 0.36 : 0.62)
-                    }
-                }
-                .frame(width: proxy.size.width, height: proxy.size.height)
-                .mask {
-                    Image(systemName: appearance.fillSystemImage)
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                }
-                .shadow(color: Color.accent.opacity(0.12), radius: 18, y: 10)
-            }
+            WaterDropArtwork(
+                appearance: appearance,
+                progress: progress,
+                reduceMotion: reduceMotion,
+                size: proxy.size
+            )
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.65), value: progress)
             .accessibilityHidden(true)
             .allowsHitTesting(false)
             .overlay {
@@ -531,8 +511,51 @@ private struct WaterDropView<Controls: View>: View {
             }
         }
     }
+}
 
-    private func waterSurface(time: TimeInterval, size: CGSize) -> some View {
+private struct WaterDropArtwork: View, Animatable {
+    @Environment(\.colorScheme) private var colorScheme
+
+    let appearance: MainIcon
+    nonisolated var progress: CGFloat
+    let reduceMotion: Bool
+    let size: CGSize
+
+    nonisolated var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || progress == 0)) { context in
+            let time = reduceMotion ?
+                0 :
+                context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10_000)
+
+            ZStack {
+                Color(uiColor: .secondarySystemGroupedBackground)
+                LinearGradient(
+                    colors: [Color.accent.opacity(0.05), Color.accent.opacity(0.20)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                if progress > 0 {
+                    waterSurface(time: time)
+                        .opacity(colorScheme == .dark ? 0.36 : 0.62)
+                        .transition(.identity)
+                }
+            }
+            .frame(width: size.width, height: size.height)
+            .mask {
+                Image(systemName: appearance.fillSystemImage)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+            }
+            .shadow(color: Color.accent.opacity(0.12), radius: 18, y: 10)
+        }
+    }
+
+    private func waterSurface(time: TimeInterval) -> some View {
         let library = ShaderLibrary.bundle(Bundle(for: HydrationPresentationShaderBundleToken.self))
         let shaderTime = Float(time)
         let shaderProgress = Float(progress)
