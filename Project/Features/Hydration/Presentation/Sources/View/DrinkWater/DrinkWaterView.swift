@@ -17,6 +17,7 @@ import UIKit
 
 public struct DrinkWaterView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.openURL) private var openURL
     @Environment(\.requestReview) private var requestReview
@@ -49,6 +50,14 @@ public struct DrinkWaterView: View {
     public var body: some View {
         ZStack {
             Color.background
+                .overlay {
+                    RadialGradient(
+                        colors: [Color.accent.opacity(colorScheme == .dark ? 0.16 : 0.07), .clear],
+                        center: UnitPoint(x: 0.5, y: 0.56),
+                        startRadius: 32,
+                        endRadius: 460
+                    )
+                }
                 .ignoresSafeArea()
 
             GeometryReader { proxy in
@@ -210,10 +219,16 @@ public struct DrinkWaterView: View {
         let bannerHeight = min(size.height * 0.30, 200)
         // The heart and cloud need room for their wider outlines.
         let widthLimit = size.width * (viewModel.mainIcon == .drop ? 1.0 : 0.90)
-        let dropSize = max(1, min(widthLimit, max(size.height * 0.61, 260), 460))
+        let heightLimit = max(size.height * 0.61, 260)
+        let dropSize = max(1, min(widthLimit, heightLimit, 460))
+        let dropHeight = viewModel.mainIcon == .drop && !dynamicTypeSize.isAccessibilitySize
+            ? min(heightLimit, dropSize * 1.12)
+            : dropSize
+        // The overlay can cover the top of the artwork while leaving its controls reachable.
+        let bannerClearance = max(0, bannerHeight - dropHeight * 0.28)
 
         return ScrollView(showsIndicators: false) {
-            VStack(spacing: 14) {
+            VStack(spacing: 16) {
                 if viewModel.hasReadError {
                     HydrationReadFailureView(
                         showsPreviousData: viewModel.hasCurrentIntake,
@@ -224,43 +239,53 @@ public struct DrinkWaterView: View {
                 }
 
                 if viewModel.hasCurrentIntake {
-                    WaterDropView(
-                        appearance: viewModel.mainIcon,
-                        progress: viewModel.progress,
-                        reduceMotion: reduceMotion,
-                        controls: dropControls
-                    )
-                    .frame(width: dropSize, height: dropSize)
-
                     progressSummary
                         .padding(.horizontal, 24)
-                } else if !viewModel.hasReadError {
-                    ProgressView()
+                }
+
+                VStack(spacing: 0) {
+                    Spacer(minLength: bannerClearance)
+
+                    if viewModel.hasCurrentIntake {
+                        WaterDropView(
+                            appearance: viewModel.mainIcon,
+                            progress: viewModel.progress,
+                            reduceMotion: reduceMotion,
+                            controls: dropControls
+                        )
+                        .frame(width: dropSize, height: dropHeight)
+
+                        if dynamicTypeSize.isAccessibilitySize {
+                            glassCount.padding(.top, 12)
+                        }
+                    } else if !viewModel.hasReadError {
+                        ProgressView()
+                    }
+
+                    Spacer(minLength: 0)
+                }
+                .frame(maxWidth: .infinity)
+                .overlay(alignment: .top) {
+                    if isStarterPlanVisible || isComebackBannerVisible {
+                        ViewThatFits(in: .vertical) {
+                            hydrationBanners
+                            ScrollView {
+                                hydrationBanners
+                            }
+                        }
+                        .frame(maxWidth: 500)
+                        .frame(maxHeight: bannerHeight, alignment: .top)
+                        .padding(.horizontal, 16)
+                        .accessibilitySortPriority(1)
+                    }
                 }
             }
             .frame(maxWidth: .infinity)
-            // Banners can cover the tip while the controls stay in place.
-            .padding(.top, bannerHeight * 0.78)
-            .padding(.bottom, 24)
+            .padding(.vertical, 20)
             .frame(minHeight: size.height, alignment: .top)
         }
         .scrollBounceBehavior(.basedOnSize)
         .clipped()
-        .overlay(alignment: .top) {
-            if isStarterPlanVisible || isComebackBannerVisible {
-                ViewThatFits(in: .vertical) {
-                    hydrationBanners
-                    ScrollView {
-                        hydrationBanners
-                    }
-                }
-                .frame(maxWidth: 500)
-                .frame(maxHeight: bannerHeight, alignment: .top)
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .accessibilitySortPriority(1)
-            }
-        }
     }
 
     private var hydrationBanners: some View {
@@ -301,27 +326,27 @@ public struct DrinkWaterView: View {
 
     private var progressSummary: some View {
         let amounts = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 6))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
 
-        return VStack(spacing: 12) {
-            if dynamicTypeSize.isAccessibilitySize {
-                glassCount
-            }
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(L10n.tr("drinkWaterTodayIntakeTitle"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
 
             amounts {
                 Text(viewModel.mililiters)
-                    .font(.title2.weight(.semibold))
+                    .font(.largeTitle.weight(.semibold))
 
                 Text(L10n.tr("drinkWaterGoalFormat", Int(viewModel.dailyLimit.rounded())))
                     .font(.body.weight(.medium))
                     .foregroundStyle(.primary.opacity(0.72))
             }
             .monospacedDigit()
-            .multilineTextAlignment(.center)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(progressAccessibilityLabel)
         }
+        .frame(maxWidth: 500, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(progressAccessibilityLabel)
     }
 
     private var comebackBanner: some View {

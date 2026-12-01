@@ -2042,6 +2042,17 @@
         }
       }
     },
+    "drinkWaterTodayIntakeTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 섭취량"
+          }
+        }
+      }
+    },
     "drinkWaterProgressAccessibilityLabelFormat" : {
       "extractionState" : "manual",
       "localizations" : {
