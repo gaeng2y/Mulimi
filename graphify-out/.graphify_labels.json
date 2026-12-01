@@ -5,7 +5,6 @@
   "12": "HydrationStarterPlanViewModel",
   "14": "DrinkWaterViewModel",
   "16": "HydrationChallengeKind",
-  "18": "MockRoutineRepository",
   "20": "UndoQuantityStore",
   "21": "BodyProfile",
   "22": "HydrationStarterPlan",
@@ -25,7 +24,6 @@
   "65": "ProjectDescription",
   "68": "Top 5",
   "69": "MainIcon",
-  "70": "Test.swift",
   "71": "#329 빠른 물 기록 가이드 제작·발행",
   "75": "OnboardingView",
   "77": "HydrationStarterPlanViewModelTests",
@@ -56,6 +54,5 @@
   "165": "MockUserPreferencesUseCaseForTesting",
   "166": "#321 수분 알림 바로 기록",
   "167": "WatchDataConstants.swift",
-  "177": "Layer Responsibilities",
-  "192": "LogWaterAppShortcuts"
+  "177": "Layer Responsibilities"
 }
