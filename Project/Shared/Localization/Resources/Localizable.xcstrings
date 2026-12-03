@@ -596,7 +596,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "쉬었던 날은 괜찮아요. 아래 ‘%@’ 버튼으로 오늘 한 잔을 남겨보세요."
+            "value" : "쉬었던 날은 괜찮아요. ‘%@’로 한 잔을 기록해 보세요."
           }
         }
       }
@@ -2042,6 +2042,17 @@
         }
       }
     },
+    "drinkWaterTodayIntakeTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 섭취량"
+          }
+        }
+      }
+    },
     "drinkWaterProgressAccessibilityLabelFormat" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2389,18 +2400,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "되돌리기, 초기화 같은 기록 관리 메뉴를 엽니다."
-          }
-        }
-      }
-    },
-    "drinkWaterMoreActionsAccessibilityLabel" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "더 보기"
+            "value" : "길게 누르거나 동작 메뉴에서 최근 기록을 되돌리거나 초기화할 수 있습니다."
           }
         }
       }

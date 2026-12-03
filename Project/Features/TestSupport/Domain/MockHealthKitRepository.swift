@@ -8,6 +8,7 @@
 
 import HydrationDomain
 import Foundation
+import Synchronization
 
 final class MockHealthKitRepository: HealthKitRepository, @unchecked Sendable {
     private var _authorizationStatus: HealthKitAuthorizationStatus = .notDetermined
@@ -15,11 +16,15 @@ final class MockHealthKitRepository: HealthKitRepository, @unchecked Sendable {
     private var _bodyProfile: BodyProfile = .empty
 
     // Call tracking properties
+    private let drinkWaterCalls = Mutex(0)
     private(set) var requestAuthorizationCallCount = 0
-    private(set) var drinkWaterCallCount = 0
     private(set) var resetCallCount = 0
     private(set) var fetchHistoryCallCount = 0
     private(set) var fetchBodyProfileCallCount = 0
+
+    var drinkWaterCallCount: Int {
+        drinkWaterCalls.withLock { $0 }
+    }
 
     // Error simulation properties
     var shouldThrowAuthorizationError = false
@@ -53,7 +58,7 @@ final class MockHealthKitRepository: HealthKitRepository, @unchecked Sendable {
     }
 
     func drinkWater() async throws {
-        drinkWaterCallCount += 1
+        drinkWaterCalls.withLock { $0 += 1 }
 
         if shouldThrowDrinkWaterError {
             throw drinkWaterErrorToThrow
@@ -120,7 +125,7 @@ final class MockHealthKitRepository: HealthKitRepository, @unchecked Sendable {
 
     func resetCallCounts() {
         requestAuthorizationCallCount = 0
-        drinkWaterCallCount = 0
+        drinkWaterCalls.withLock { $0 = 0 }
         resetCallCount = 0
         fetchHistoryCallCount = 0
         fetchBodyProfileCallCount = 0

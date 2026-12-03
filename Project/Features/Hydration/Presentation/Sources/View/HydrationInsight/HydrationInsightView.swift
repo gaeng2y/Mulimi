@@ -106,6 +106,7 @@ public struct HydrationInsightView: View {
                 .padding(.bottom, 20)
             }
             .scrollIndicators(.hidden)
+            .clipped()
             .id(selectedCategory)
         }
     }
@@ -117,13 +118,10 @@ public struct HydrationInsightView: View {
 
     private var categoryPicker: some View {
         LiquidGlassSegmentedControl(
+            L10n.tr("insightCategoryPickerAccessibilityLabel"),
             selection: $selectedCategory,
             segments: HydrationInsightCategory.allCases.map { category in
-                LiquidGlassSegment(
-                    value: category,
-                    title: category.title,
-                    systemImage: category.systemImage
-                )
+                LiquidGlassSegment(value: category, title: category.title)
             }
         )
     }
@@ -685,15 +683,6 @@ private enum HydrationInsightCategory: CaseIterable, Identifiable {
             L10n.tr("insightCategoryAnalysisTitle")
         case .routine:
             L10n.tr("insightCategoryRoutineTitle")
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .analysis:
-            "chart.bar.xaxis"
-        case .routine:
-            "bell.badge"
         }
     }
 }

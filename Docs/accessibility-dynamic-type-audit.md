@@ -13,8 +13,8 @@ Mulimi 핵심 사용자 흐름의 VoiceOver, Dynamic Type, Reduce Motion 대응 
 | History calendar and delete | Fixed | 기간 요약 metric, 캘린더 날짜, 삭제/삭제 불가 상태가 날짜/용량/진행률 또는 출처 맥락을 포함해 읽히도록 정리했다. |
 | Insight and challenge CTA | Fixed | 인사이트 카드 CTA, 루틴 복구 액션, 개인화 챌린지 루틴 CTA에 실행 결과를 설명하는 hint를 추가했다. |
 | Profile and settings risk action | Fixed | 회원 탈퇴 화면을 ScrollView로 전환해 큰 글자에서 주요 경고와 버튼이 접근 가능하게 하고, 위험 액션 hint를 추가했다. |
-| Dynamic Type | Fixed | 접근성 크기에서 홈 주요 버튼, 온보딩 footer, 기록 요약 grid, 루틴 복구 액션을 세로 배치로 전환한다. segmented control은 최소 높이와 2줄 title을 허용한다. |
-| Reduce Motion and Transparency | Fixed | 물방울 반복 애니메이션, 온보딩 페이지 전환, segmented control 선택 애니메이션은 Reduce Motion 설정을 따른다. segmented control은 기존 Reduce Transparency 분기를 유지한다. |
+| Dynamic Type | Fixed | 접근성 크기에서 홈 주요 버튼, 온보딩 footer, 기록 요약 grid, 루틴 복구 액션을 세로 배치로 전환한다. 기록·인사이트·챌린지의 선택기는 글자가 커지는 시스템 메뉴로 전환한다. |
+| Reduce Motion and Transparency | Fixed | 물방울 반복 애니메이션과 온보딩 페이지 전환은 Reduce Motion 설정을 따른다. 기록·인사이트·챌린지의 선택기는 시스템 Picker의 접근성 동작을 따른다. |
 
 ## Priority Fixes
 
