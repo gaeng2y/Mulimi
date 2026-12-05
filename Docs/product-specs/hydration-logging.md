@@ -117,6 +117,13 @@ Watch SE 3 40mm/watchOS 26.5에서 실제 View·ViewModel과 임시 테스트 Us
 - HealthKit 저장 실패 결과는 성공 dialog, Widget timeline 갱신, `water_logged` analytics로 처리하지 않는다.
 - 기록 성공 후 Widget timeline이 갱신된다.
 
+## 홈 화면·잠금 화면 위젯 (#375)
+
+- 홈 화면의 작은 위젯은 오늘 섭취량과 목표량을 표시한다. 정상 조회한 0 mL부터 하단 버튼으로 기본 한 잔을 기록하며, 목표에 도달하거나 초과하면 버튼 자리에 ‘목표 달성’을 표시한다.
+- 버튼의 탭 영역은 최소 44 × 44 pt다. 라이트·다크에서는 청록색으로 채우고, 투명·틴트 모드에서는 WidgetKit의 시스템 색을 따른다. [Apple의 위젯 렌더링 지침](https://developer.apple.com/documentation/widgetkit/optimizing-your-widget-for-accented-rendering-mode-and-liquid-glass)
+- 잠금 화면 인라인은 설정한 `mainIcon`과 섭취량, 원형은 물방울과 목표 달성률, 직사각형은 ‘오늘 마신 물’과 섭취량을 표시한다.
+- 위젯 본문을 누르면 `mulimi://hydration/record`로 수분 기록 화면을 연다. 조회 실패·자정 만료 상태에서는 앱에서 다시 확인하도록 안내한다.
+
 ## Control Widget Experiment (#322)
 
 상태: 로컬 구현·검증 완료. TestFlight 배포, 실기기 QA, 참여자 모집과 지표 수집은 아직 수행하지 않았다. 실제 결과가 나오기 전에는 #322를 닫거나 정식 출시 이슈를 만들지 않는다.

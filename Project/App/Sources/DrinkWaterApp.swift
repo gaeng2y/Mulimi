@@ -9,6 +9,7 @@ import DependencyInjection
 import HydrationReminderPresentation
 import AccountPresentation
 import HydrationPresentation
+import MulimiNavigation
 import SwiftUI
 
 @main
@@ -27,6 +28,9 @@ struct DrinkWaterApp: App {
                 healthKitPermissionViewModel: DIContainer.shared.resolve(HealthKitPermissionViewModel.self)
             ) {
                 ContentView()
+            }
+            .onOpenURL { url in
+                DIContainer.shared.resolve(AppCoordinator.self).handleDeepLink(url)
             }
         }
     }
