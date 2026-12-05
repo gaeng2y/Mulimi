@@ -6,12 +6,10 @@ import Foundation
 import WidgetKit
 
 struct DrinkWaterWidgetProvider: AppIntentTimelineProvider {
-    private let waterUseCase: DrinkWaterUseCase
     private let userPreferencesUseCase: UserPreferencesUseCase
     private let nextActionGuideUseCase: HydrationNextActionGuideUseCase
 
     init() {
-        self.waterUseCase = DIContainer.shared.resolve(DrinkWaterUseCase.self)
         self.userPreferencesUseCase = DIContainer.shared.resolve(UserPreferencesUseCase.self)
         self.nextActionGuideUseCase = DIContainer.shared.resolve(HydrationNextActionGuideUseCase.self)
     }
@@ -57,12 +55,11 @@ struct DrinkWaterWidgetProvider: AppIntentTimelineProvider {
         let mainIconSymbol = userPreferencesUseCase.getMainIcon().fillSystemImage
 
         do {
-            let intake = try await waterUseCase.currentWaterIntakeML
             let guide = try await nextActionGuideUseCase.guide(referenceDate: date, calendar: .current)
             guard Calendar.current.isDate(date, inSameDayAs: .now) else { return .unavailable(date: date) }
             return DrinkWaterEntry(
                 date: date,
-                currentIntakeML: intake,
+                currentIntakeML: Double(guide.currentIntakeML),
                 dailyLimit: dailyLimit,
                 mainIconSymbol: mainIconSymbol,
                 nextActionGuide: guide
