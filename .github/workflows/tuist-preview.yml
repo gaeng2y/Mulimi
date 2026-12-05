@@ -46,6 +46,9 @@ jobs:
       - name: Authenticate with Tuist using OIDC
         run: tuist auth login
 
+      - name: Prepare Secrets.xcconfig for simulator builds
+        run: sed "s/YOUR_TEAM_ID/${TEAM_ID}/g" XCConfig/Secrets.xcconfig.template > XCConfig/Secrets.xcconfig
+
       - name: Install dependencies and warm shared module cache
         run: |
           tuist install
