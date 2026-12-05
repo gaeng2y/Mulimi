@@ -29,42 +29,17 @@ struct MulimiUISystemTests {
         expectSameColor(UIColor(Color.accent).resolvedColor(with: traits), UIColor(MulimiTheme.accent).resolvedColor(with: traits))
     }
 
-    @Test("Reduce Motion은 선택 애니메이션을 제거한다")
-    func reducedMotion() {
-        #expect(style(reduceMotion: true).animation == nil)
-        #expect(style(reduceMotion: false).animation != nil)
-    }
-
-    @Test("접근성 글씨에서는 컨트롤 높이와 라벨 공간을 늘린다")
-    func accessibilityLayout() {
-        let regular = style(size: .large)
-        let accessible = style(size: .accessibility5)
-        #expect(regular.minimumHeight >= 44)
-        #expect(accessible.minimumHeight > regular.minimumHeight)
-        #expect(accessible.lineLimit > regular.lineLimit)
-    }
-
-    @Test("컴포넌트는 테마와 접근성 환경에서 렌더링된다", arguments: [false, true], [false, true])
-    func renderComponents(dark: Bool, accessible: Bool) throws {
-        let content = VStack {
-            LiquidGlassSegmentedControl(
-                selection: .constant(0),
-                segments: [
-                    .init(value: 0, title: "수분 인사이트", systemImage: "drop.fill"),
-                    .init(value: 1, title: "챌린지", systemImage: "trophy.fill")
-                ]
-            )
-            Circle().fill(MulimiTheme.accent).frame(width: 180, height: 180).waterDropGlareEffect()
-        }
-        .padding()
-        .frame(width: 390)
-        .background(MulimiTheme.background)
-        .environment(\.colorScheme, dark ? .dark : .light)
-        .environment(\.dynamicTypeSize, accessible ? .accessibility5 : .large)
+    @Test("물방울 반사 효과는 라이트·다크에서 렌더링된다", arguments: [false, true])
+    func renderWaterDropGlare(dark: Bool) throws {
+        let content = Circle()
+            .fill(MulimiTheme.accent)
+            .frame(width: 180, height: 180)
+            .waterDropGlareEffect()
+            .background(MulimiTheme.background)
+            .environment(\.colorScheme, dark ? .dark : .light)
         let renderer = ImageRenderer(content: content)
         let image = try #require(renderer.uiImage)
-        #expect(image.size.width == 390)
-        #expect(image.size.height >= 240)
+        #expect(image.size == CGSize(width: 180, height: 180))
     }
 
     private func expectSameColor(_ actual: UIColor, _ expected: UIColor) {
@@ -81,7 +56,4 @@ struct MulimiUISystemTests {
         }
     }
 
-    private func style(reduceMotion: Bool = false, size: DynamicTypeSize = .large) -> LiquidGlassSegmentStyle {
-        LiquidGlassSegmentStyle(reduceMotion: reduceMotion, reduceTransparency: false, dynamicTypeSize: size)
-    }
 }

@@ -29,23 +29,23 @@ Foundation은 SwiftUI 기반 UI 모듈이다. 기능 Domain의 순수성 규칙�
 - `DesignTokens.Motion.quick`: 0.25초 ease-out 애니메이션
 - `CircleHighlight(diameter:color:)`: 접근성 탐색에서 제외되는 장식 원
 
-현재 컴포넌트에 사용되는 값만 제공한다. 모서리는 SwiftUI `Capsule`을 사용하므로 별도의 임의 radius 토큰은 없다.
+시스템 컨트롤의 모서리, 선택 표시, 크기는 SwiftUI가 관리한다.
 
 ### MulimiUISystem — 화면에서 사용
 
 - `MulimiTheme.accent`, `.background`: framework 리소스 색상. 기존 `Color.accent`, `.background`도 같은 테마로 연결한다.
-- `LiquidGlassSegment<Value>`: `value`, 표시 `title`, 선택적 `systemImage`를 받는다.
-- `LiquidGlassSegmentedControl(selection:segments:)`: 호스트가 Binding과 표시 항목을 전달한다. 선택 색상은 기존처럼 `Color.accentColor`를 따라 호스트 tint를 보존한다.
+- `LiquidGlassSegment<Value>`는 선택 값과 화면에 표시할 제목을 받는다.
+- `LiquidGlassSegmentedControl(_:selection:segments:)`은 SwiftUI `Picker`의 세그먼트 스타일을 사용한다. 선택을 바꾸는 동안 iOS가 Liquid Glass 효과를 표시한다. [Apple SwiftUI 디자인 안내](https://developer.apple.com/videos/play/wwdc2025/323/)
 - `WaterDropGlareEffectModifier`, `View.waterDropGlareEffect()`: 기존 물방울 반사 효과 API. 원의 배치·크기·투명도는 Mulimi 표현에 속한다.
 
 ```swift
 import MulimiUISystem
 import SwiftUI
 
-// title과 systemImage의 선택은 기능 Presentation이 담당한다.
 LiquidGlassSegmentedControl(
+    pickerTitle,
     selection: $selection,
-    segments: [.init(value: 0, title: title, systemImage: "drop.fill")]
+    segments: [.init(value: 0, title: title)]
 )
 ```
 
@@ -55,15 +55,12 @@ LiquidGlassSegmentedControl(
 - AccentColor는 systemTeal, BackgroundColor는 라이트 `#EBEAE6`·다크 검정인 기존 값을 유지한다.
 - `bubble.json`은 Swift 사용처와 리소스 로더가 없어 제거했다.
 - 두 Tuist 타깃의 지원 플랫폼은 **iOS 26.0+**다. Foundation의 SwiftUI 토큰·원시 요소에는 UIKit 사용이 없지만 다른 플랫폼 지원을 선언한 것은 아니다.
-- UISystem의 세그먼트 배경은 `UIColor.systemBackground/secondarySystemBackground`를 사용하므로 iOS 구현이다. Watch/Widget 포팅은 별도 작업이다.
 
 ## 접근성과 검증
 
-- Reduce Motion: 선택 애니메이션을 생략한다.
-- Reduce Transparency: material 대신 불투명 시스템 배경을 사용한다.
-- 접근성 글씨 크기: 최소 높이를 늘리고 라벨을 두 줄까지 허용한다.
-- 선택 항목은 `.isSelected` 접근성 trait와 호출자가 전달한 라벨을 유지한다.
-- `MulimiUISystemTests`는 실제 framework 색상 로드, 라이트·다크 RGBA 값, 모션·글씨 크기 정책과 컴포넌트 렌더링을 확인한다. 실제 탭 동작과 접근성 트리는 시뮬레이터에서도 확인한다.
+- 모션, 투명도, 선택 상태의 접근성 표시는 시스템 Picker를 따른다.
+- 접근성 글자 크기에선 글자가 커지는 시스템 메뉴 스타일로 같은 항목을 선택한다.
+- `MulimiUISystemTests`는 실제 framework 색상 로드, 라이트·다크 RGBA 값과 물방울 반사 효과 렌더링을 확인한다. 탭 전환과 접근성 표시는 시뮬레이터에서 확인한다. [탭 선택기 검증](validation/native-tab-pickers/README.md)
 - `make arch-check`는 `scripts/check-ui-boundaries.py`로 Swift import와 Tuist의 리터럴 `.target/.project/.external` 선언을 검사한다. 동적으로 계산한 의존 목록을 해석하는 Swift 파서는 아니므로 UI 모듈 의존성은 manifest에 명시적으로 선언한다.
 - `python3 scripts/test-ui-boundaries.py`는 앱/Presentation의 Foundation 직접 사용, 두 UI 모듈의 역방향 의존, Domain UI 의존과 레거시 DesignSystem 사용을 회귀 검사한다. CI lint job에서도 실행한다.
 

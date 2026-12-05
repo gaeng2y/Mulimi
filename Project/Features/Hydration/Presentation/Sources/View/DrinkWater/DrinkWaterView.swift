@@ -17,10 +17,12 @@ import UIKit
 
 public struct DrinkWaterView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.openURL) private var openURL
     @Environment(\.requestReview) private var requestReview
     @Environment(\.scenePhase) private var scenePhase
+    @ScaledMetric(relativeTo: .largeTitle) private var glassCountSize = 46.0
     private var viewModel: DrinkWaterViewModel
     private let starterPlanViewModel: HydrationStarterPlanViewModel?
     private let onStarterPlanAction: () -> Void
@@ -48,71 +50,18 @@ public struct DrinkWaterView: View {
     public var body: some View {
         ZStack {
             Color.background
+                .overlay {
+                    RadialGradient(
+                        colors: [Color.accent.opacity(colorScheme == .dark ? 0.16 : 0.07), .clear],
+                        center: UnitPoint(x: 0.5, y: 0.56),
+                        startRadius: 32,
+                        endRadius: 460
+                    )
+                }
                 .ignoresSafeArea()
 
             GeometryReader { proxy in
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 28) {
-                        if viewModel.hasReadError {
-                            HydrationReadFailureView(
-                                showsPreviousData: viewModel.hasCurrentIntake,
-                                isLoading: viewModel.isRefreshing,
-                                retry: { await viewModel.refreshState() }
-                            )
-                            .padding(.horizontal, 24)
-                        }
-
-                        if let starterPlanViewModel, starterPlanViewModel.isAvailable {
-                            HydrationStarterPlanCard(viewModel: starterPlanViewModel) {
-                                viewModel.cancelPendingAppReviewRequest()
-                                onStarterPlanAction()
-                            }
-                            .padding(.top, 8)
-                            .padding(.horizontal, 24)
-                        }
-
-                        if viewModel.hasCurrentIntake, !viewModel.hasReadError, viewModel.isComebackCardVisible {
-                            comebackSummary
-                                .padding(.top, isStarterPlanVisible ? 0 : 8)
-                                .padding(.horizontal, 24)
-                                .accessibilityElement(children: .contain)
-                        }
-
-                        Spacer(minLength: 0)
-
-                        if viewModel.hasCurrentIntake {
-                            waterDropArea(in: proxy.size)
-
-                            progressSummary
-                                .padding(.horizontal, 24)
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel(progressAccessibilityLabel)
-                        } else if !viewModel.hasReadError {
-                            ProgressView()
-                        }
-
-                        Spacer(minLength: 0)
-
-                        if !isStarterPlanVisible {
-                            actionButtons
-                                .disabled(!viewModel.hasCurrentIntake || viewModel.hasReadError || viewModel.isRefreshing)
-                                .padding(.horizontal, 24)
-                                .padding(.bottom, 24)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: proxy.size.height, alignment: .top)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-            }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if isStarterPlanVisible {
-                actionButtons
-                    .disabled(!viewModel.hasCurrentIntake || viewModel.hasReadError || viewModel.isRefreshing)
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 12)
-                    .background(Color.background)
+                hydrationLayout(in: proxy.size)
             }
         }
         .task {
@@ -262,200 +211,251 @@ public struct DrinkWaterView: View {
         )
     }
 
-    private var usesExpandedVerticalLayout: Bool {
-        dynamicTypeSize.isAccessibilitySize
+    private var isComebackBannerVisible: Bool {
+        viewModel.hasCurrentIntake && !viewModel.hasReadError && viewModel.isComebackCardVisible
     }
 
-    private func waterDropArea(in size: CGSize) -> some View {
-        GeometryReader { proxy in
-            let dropSize = min(proxy.size.width, proxy.size.height) * 0.88
+    private func hydrationLayout(in size: CGSize) -> some View {
+        let bannerHeight = min(size.height * 0.30, 200)
+        // The heart and cloud need room for their wider outlines.
+        let widthLimit = size.width * (viewModel.mainIcon == .drop ? 1.0 : 0.90)
+        let heightLimit = max(size.height * 0.61, 260)
+        let dropSize = max(1, min(widthLimit, heightLimit, 460))
+        let dropHeight = viewModel.mainIcon == .drop && !dynamicTypeSize.isAccessibilitySize
+            ? min(heightLimit, dropSize * 1.12)
+            : dropSize
+        // The overlay can cover the top of the artwork while leaving its controls reachable.
+        let bannerClearance = max(0, bannerHeight - dropHeight * 0.28)
 
-            WaterDropView(
-                appearance: viewModel.mainIcon,
-                progress: viewModel.progress,
-                reduceMotion: reduceMotion
-            )
-            .frame(
-                width: dropSize,
-                height: dropSize,
-                alignment: .center
-            )
-            .frame(
-                width: proxy.size.width,
-                height: proxy.size.height,
-                alignment: .center
-            )
+        return ScrollView(showsIndicators: false) {
+            VStack(spacing: 16) {
+                if viewModel.hasReadError {
+                    HydrationReadFailureView(
+                        showsPreviousData: viewModel.hasCurrentIntake,
+                        isLoading: viewModel.isRefreshing,
+                        retry: { await viewModel.refreshState() }
+                    )
+                    .padding(.horizontal, 24)
+                }
+
+                if viewModel.hasCurrentIntake {
+                    progressSummary
+                        .padding(.horizontal, 24)
+                }
+
+                VStack(spacing: 0) {
+                    Spacer(minLength: bannerClearance)
+
+                    if viewModel.hasCurrentIntake {
+                        WaterDropView(
+                            appearance: viewModel.mainIcon,
+                            progress: viewModel.progress,
+                            reduceMotion: reduceMotion,
+                            controls: dropControls
+                        )
+                        .frame(width: dropSize, height: dropHeight)
+
+                        if dynamicTypeSize.isAccessibilitySize {
+                            glassCount.padding(.top, 12)
+                        }
+                    } else if !viewModel.hasReadError {
+                        ProgressView()
+                    }
+
+                    Spacer(minLength: 0)
+                }
+                .frame(maxWidth: .infinity)
+                .overlay(alignment: .top) {
+                    if isStarterPlanVisible || isComebackBannerVisible {
+                        ViewThatFits(in: .vertical) {
+                            hydrationBanners
+                            ScrollView {
+                                hydrationBanners
+                            }
+                        }
+                        .frame(maxWidth: 500)
+                        .frame(maxHeight: bannerHeight, alignment: .top)
+                        .padding(.horizontal, 16)
+                        .accessibilitySortPriority(1)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 20)
+            .frame(minHeight: size.height, alignment: .top)
         }
-        .frame(height: waterDropAreaHeight(for: size))
+        .scrollBounceBehavior(.basedOnSize)
+        .clipped()
     }
 
-    private func waterDropAreaHeight(for size: CGSize) -> CGFloat {
-        if dynamicTypeSize.isAccessibilitySize {
-            return min(max(size.height * 0.30, 190), 270)
-        }
+    private var hydrationBanners: some View {
+        GlassEffectContainer(spacing: 6) {
+            VStack(spacing: 8) {
+                if let starterPlanViewModel, starterPlanViewModel.isAvailable {
+                    HydrationStarterPlanCard(viewModel: starterPlanViewModel) {
+                        viewModel.cancelPendingAppReviewRequest()
+                        onStarterPlanAction()
+                    }
+                }
 
-        if size.height < 700 || size.width < 360 {
-            return min(max(size.height * 0.36, 220), 300)
+                if isComebackBannerVisible {
+                    comebackBanner
+                }
+            }
         }
+    }
 
-        return min(max(size.height * 0.42, 300), 400)
+    private var dropControls: some View {
+        VStack(spacing: 12) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                glassCount
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+
+            recordControl
+        }
+    }
+
+    private var glassCount: some View {
+        Text(L10n.tr("drinkWaterGlassCountFormat", viewModel.drinkWaterCount))
+            .font(.system(size: glassCountSize, weight: .semibold, design: .rounded))
+            .monospacedDigit()
+            .multilineTextAlignment(.center)
     }
 
     private var progressSummary: some View {
-        VStack(spacing: 8) {
-            if usesExpandedVerticalLayout {
-                VStack(spacing: 4) {
-                    Text(L10n.tr("drinkWaterGlassCountFormat", viewModel.drinkWaterCount))
-                        .font(.title)
-                    Text(viewModel.mililiters)
-                        .font(.callout)
-                }
-            } else {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(L10n.tr("drinkWaterGlassCountFormat", viewModel.drinkWaterCount))
-                        .font(.title)
-                    Text(viewModel.mililiters)
-                        .font(.callout)
-                }
+        let amounts = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(L10n.tr("drinkWaterTodayIntakeTitle"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            amounts {
+                Text(viewModel.mililiters)
+                    .font(.largeTitle.weight(.semibold))
+
+                Text(L10n.tr("drinkWaterGoalFormat", Int(viewModel.dailyLimit.rounded())))
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(.primary.opacity(0.72))
             }
+            .monospacedDigit()
+        }
+        .frame(maxWidth: 500, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(progressAccessibilityLabel)
+    }
 
-            if usesExpandedVerticalLayout {
-                VStack(spacing: 4) {
-                    goalText
-                    completionText
-                }
-            } else {
-                HStack(alignment: .firstTextBaseline) {
-                    goalText
-                    completionText
-                }
+    private var comebackBanner: some View {
+        HydrationBanner(
+            title: viewModel.nextActionHeadline,
+            message: viewModel.nextActionDescription,
+            systemImage: "drop.fill"
+        ) {
+            Button {
+                viewModel.dismissComeback()
+            } label: {
+                HydrationBannerAccessory(systemImage: "xmark")
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.tr("drinkWaterComebackDismissTitle"))
         }
+        .accessibilityElement(children: .contain)
     }
 
-    private var goalText: some View {
-        Text(L10n.tr("drinkWaterGoalFormat", Int(viewModel.dailyLimit.rounded())))
-            .font(.caption)
-            .foregroundColor(.secondary)
+    private var canManageRecords: Bool {
+        viewModel.hasCurrentIntake && !viewModel.hasReadError && !viewModel.isRefreshing && !viewModel.isRecording
     }
 
-    @ViewBuilder
-    private var completionText: some View {
-        if viewModel.isLimitReached {
-            Text(L10n.tr("drinkWaterCompleteLabel"))
-                .font(.caption)
-                .foregroundColor(.green)
-                .fontWeight(.semibold)
-        }
-    }
-
-    private var comebackSummary: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Label(
-                    viewModel.nextActionBadgeText,
-                    systemImage: "drop.circle.fill"
-                )
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.accent)
-
-                Spacer()
+    private var recordControl: some View {
+        // The goal disables recording while the enclosing control can still present its menu.
+        ZStack {
+            if viewModel.isLimitReached {
+                recordControlLabel
+            } else {
                 Button {
-                    viewModel.dismissComeback()
+                    Task {
+                        guard canManageRecords, !viewModel.isLimitReached else { return }
+                        await viewModel.drinkWater()
+                        await onRecordAttemptFinished()
+                    }
                 } label: {
-                    Image(systemName: "xmark")
-                        .frame(minWidth: 44, minHeight: 44)
+                    recordControlLabel
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(L10n.tr("drinkWaterComebackDismissTitle"))
+                .disabled(!canManageRecords)
             }
-
-            Text(viewModel.nextActionHeadline)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Text(viewModel.nextActionDescription)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color(uiColor: .systemBackground).opacity(0.72))
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(Color.accent.opacity(0.16), lineWidth: 1)
+        .contentShape(Capsule())
+        .contextMenu {
+            if canManageRecords {
+                if let recentRecord = viewModel.recentRecordUndo {
+                    Section(recentRecord.description) {
+                        undoButton(for: recentRecord)
+                    }
+                }
+                resetButton
+            }
+        }
+        .accessibilityLabel(recordControlAccessibilityLabel)
+        .accessibilityHint(recordControlAccessibilityHint)
+        .accessibilityActions {
+            if canManageRecords {
+                if let recentRecord = viewModel.recentRecordUndo {
+                    undoButton(for: recentRecord)
+                }
+                resetButton
+            }
         }
     }
 
-    private var actionButtons: some View {
-        HStack(alignment: .center, spacing: 12) {
-            defaultDrinkButton
-            overflowMenu
-        }
-    }
+    private var recordControlLabel: some View {
+        let glass: Glass = canManageRecords && !viewModel.isLimitReached
+            ? .regular.tint(Color.accent.opacity(0.22)).interactive()
+            : .regular
 
-    private var defaultDrinkButton: some View {
-        Button {
-            Task {
-                await viewModel.drinkWater()
-                await onRecordAttemptFinished()
-            }
-        } label: {
-            defaultDrinkButtonContent
-                .font(.headline)
-                .fontWeight(.bold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 50)
-                .background(defaultDrinkButtonBackground)
-                .foregroundColor(.white)
-                .cornerRadius(10)
-        }
-        .disabled(viewModel.isLimitReached || viewModel.isRecording)
-        .accessibilityLabel(defaultDrinkButtonAccessibilityLabel)
-        .accessibilityHint(L10n.tr("drinkWaterDefaultRecordAccessibilityHint"))
+        return recordControlContent
+            .font(.headline.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
+            .frame(minHeight: 48)
+            .foregroundStyle(.primary)
+            .glassEffect(glass, in: Capsule())
+            .contentShape(Capsule())
     }
 
     @ViewBuilder
-    private var defaultDrinkButtonContent: some View {
+    private var recordControlContent: some View {
         if viewModel.isRecording {
             HStack(spacing: 8) {
                 ProgressView()
                     .controlSize(.small)
-                    .tint(.white)
                     .accessibilityHidden(true)
                 Text(L10n.tr("drinkWaterRecordingTitle"))
             }
         } else if let feedbackMessage = viewModel.recordSuccessFeedbackMessage {
-            Label(feedbackMessage, systemImage: "checkmark.circle.fill")
+            recordLabel(feedbackMessage, systemImage: "checkmark.circle.fill")
+        } else if viewModel.isLimitReached {
+            recordLabel(L10n.tr("drinkWaterButtonReachedTitle"), systemImage: "checkmark")
         } else {
-            Text(
-                viewModel.isLimitReached ?
-                L10n.tr("drinkWaterButtonReachedTitle") :
-                L10n.tr("drinkWaterButtonTitle")
-            )
+            recordLabel(L10n.tr("drinkWaterButtonTitle"), systemImage: "plus")
         }
     }
 
-    private var defaultDrinkButtonBackground: Color {
-        if viewModel.recordSuccessFeedbackMessage != nil {
-            return .green
+    private func recordLabel(_ title: String, systemImage: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Label(title, systemImage: systemImage)
+                .fixedSize(horizontal: true, vertical: false)
+            Text(title)
         }
-
-        if viewModel.isLimitReached || viewModel.hasReadError || !viewModel.hasCurrentIntake {
-            return .gray
-        }
-
-        return .accent
     }
 
-    private var defaultDrinkButtonAccessibilityLabel: String {
+    private var recordControlAccessibilityLabel: String {
         if viewModel.isRecording {
             return L10n.tr("drinkWaterRecordingAccessibilityLabel")
         }
@@ -464,50 +464,43 @@ public struct DrinkWaterView: View {
             return L10n.tr("drinkWaterRecordSuccessAccessibilityLabel")
         }
 
+        if viewModel.isLimitReached {
+            return L10n.tr("drinkWaterButtonReachedTitle")
+        }
+
         return L10n.tr(
             "drinkWaterDefaultRecordAccessibilityLabelFormat",
             L10n.tr("commonMilliliterFormat", HydrationServing.defaultGlassVolumeML)
         )
     }
 
-    private var overflowMenu: some View {
-        Menu {
-            if let recentRecordUndo = viewModel.recentRecordUndo {
-                Section(recentRecordUndo.description) {
-                    Button {
-                        Task {
-                            await viewModel.undoRecentRecord()
-                        }
-                    } label: {
-                        Label(
-                            recentRecordUndo.actionTitle,
-                            systemImage: "arrow.uturn.backward"
-                        )
-                    }
-                }
-            }
+    private var recordControlAccessibilityHint: String {
+        guard canManageRecords else { return "" }
+        let managementHint = L10n.tr("drinkWaterMoreActionsAccessibilityHint")
+        if viewModel.isLimitReached {
+            return managementHint
+        }
+        return "\(L10n.tr("drinkWaterDefaultRecordAccessibilityHint")) \(managementHint)"
+    }
 
-            Button(role: .destructive) {
-                isResetConfirmationPresented = true
-            } label: {
-                Label(
-                    L10n.tr("commonResetTitle"),
-                    systemImage: "trash"
-                )
+    private func undoButton(for recentRecord: RecentHydrationRecordUndoModel) -> some View {
+        Button {
+            Task {
+                guard canManageRecords, viewModel.recentRecordUndo?.id == recentRecord.id else { return }
+                await viewModel.undoRecentRecord()
             }
         } label: {
-            Image(systemName: "ellipsis")
-                .font(.headline)
-                .frame(width: 56)
-                .frame(minHeight: 50)
-                .foregroundColor(.primary)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color.secondary.opacity(0.12))
-                )
+            Label(recentRecord.actionTitle, systemImage: "arrow.uturn.backward")
         }
-        .accessibilityLabel(L10n.tr("drinkWaterMoreActionsAccessibilityLabel"))
-        .accessibilityHint(L10n.tr("drinkWaterMoreActionsAccessibilityHint"))
+    }
+
+    private var resetButton: some View {
+        Button(role: .destructive) {
+            guard canManageRecords else { return }
+            isResetConfirmationPresented = true
+        } label: {
+            Label(L10n.tr("commonResetTitle"), systemImage: "trash")
+        }
     }
 
     private func openSettings() {
@@ -519,78 +512,75 @@ public struct DrinkWaterView: View {
     }
 }
 
-fileprivate struct WaterDropView: View {
+private struct WaterDropView<Controls: View>: View {
     let appearance: MainIcon
     let progress: CGFloat
     let reduceMotion: Bool
+    let controls: Controls
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { context in
-            GeometryReader { proxy in
-                let size = CGSize(
-                    width: max(proxy.size.width, 1),
-                    height: max(proxy.size.height, 1)
-                )
-                let time = reduceMotion ?
+        GeometryReader { proxy in
+            WaterDropArtwork(
+                appearance: appearance,
+                progress: progress,
+                reduceMotion: reduceMotion,
+                size: proxy.size
+            )
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.65), value: progress)
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+            .overlay {
+                controls
+                    .frame(maxWidth: proxy.size.width * 0.66)
+                    .offset(y: appearance == .drop ? proxy.size.height * 0.12 : 0)
+            }
+        }
+    }
+}
+
+private struct WaterDropArtwork: View, Animatable {
+    @Environment(\.colorScheme) private var colorScheme
+
+    let appearance: MainIcon
+    nonisolated var progress: CGFloat
+    let reduceMotion: Bool
+    let size: CGSize
+
+    nonisolated var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || progress == 0)) { context in
+            let time = reduceMotion ?
                 0 :
                 context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10_000)
 
-                ZStack {
-                    dropBackground
-                    waterSurface(time: time, size: size)
-                    dropHighlights
-                }
-                .frame(
-                    width: proxy.size.width,
-                    height: proxy.size.height,
-                    alignment: .center
+            ZStack {
+                Color(uiColor: .secondarySystemGroupedBackground)
+                LinearGradient(
+                    colors: [Color.accent.opacity(0.05), Color.accent.opacity(0.20)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
                 )
+                if progress > 0 {
+                    waterSurface(time: time)
+                        .opacity(colorScheme == .dark ? 0.36 : 0.62)
+                        .transition(.identity)
+                }
             }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private var dropBackground: some View {
-        Image(systemName: appearance.fillSystemImage)
-            .resizable()
-            .renderingMode(.template)
-            .aspectRatio(contentMode: .fit)
-            .foregroundColor(.white)
-            .scaleEffect(x: 1.1, y: 1.1)
-            .offset(y: -1)
-    }
-
-    private var dropHighlights: some View {
-        ZStack {
-            dropSymbol
-                .foregroundColor(.white.opacity(0.16))
-                .scaleEffect(1.015)
-
-            LinearGradient(
-                colors: [
-                    Color.white.opacity(0.45),
-                    Color.white.opacity(0.03),
-                    Color.clear
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            .frame(width: size.width, height: size.height)
             .mask {
-                dropSymbol
+                Image(systemName: appearance.fillSystemImage)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
             }
-            .blendMode(.screen)
-            .opacity(0.55)
+            .shadow(color: Color.accent.opacity(0.12), radius: 18, y: 10)
         }
     }
 
-    private var dropSymbol: some View {
-        Image(systemName: appearance.fillSystemImage)
-            .resizable()
-            .renderingMode(.template)
-            .aspectRatio(contentMode: .fit)
-    }
-
-    private func waterSurface(time: TimeInterval, size: CGSize) -> some View {
+    private func waterSurface(time: TimeInterval) -> some View {
         let library = ShaderLibrary.bundle(Bundle(for: HydrationPresentationShaderBundleToken.self))
         let shaderTime = Float(time)
         let shaderProgress = Float(progress)
@@ -599,13 +589,13 @@ fileprivate struct WaterDropView: View {
         return ZStack {
             WaterWaveView(
                 progress: progress,
-                waveHeight: 0.055,
+                waveHeight: 0.035,
                 offset: wavePhase
             )
             .fill(
                 LinearGradient(
                     colors: [
-                        Color.cyan.opacity(0.9),
+                        Color.accent,
                         Color.teal
                     ],
                     startPoint: .top,
@@ -627,18 +617,13 @@ fileprivate struct WaterDropView: View {
                     .float2(size)
                 )
             )
-            .mask {
-                Image(systemName: appearance.fillSystemImage)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-            }
 
             WaterWaveView(
                 progress: progress,
-                waveHeight: 0.025,
+                waveHeight: 0.018,
                 offset: -wavePhase * 0.62 + 140
             )
-            .fill(Color.white.opacity(0.28))
+            .fill(Color.white.opacity(0.16))
             .distortionEffect(
                 library.mulimiWaterDistortion(
                     .float(shaderTime + 3.7),
@@ -647,14 +632,8 @@ fileprivate struct WaterDropView: View {
                 ),
                 maxSampleOffset: CGSize(width: 8, height: 5)
             )
-            .mask {
-                Image(systemName: appearance.fillSystemImage)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-            }
         }
         .compositingGroup()
-        .waterDropGlareEffect()
     }
 }
 

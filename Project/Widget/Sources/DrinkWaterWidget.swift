@@ -1,4 +1,3 @@
-import AccountDomain
 import HydrationDomain
 import Localization
 import SwiftUI
@@ -6,80 +5,71 @@ import Utils
 import WidgetKit
 
 struct DrinkWaterWidgetEntryView: View {
+    @Environment(\.widgetRenderingMode) private var renderingMode
     let entry: DrinkWaterEntry
 
-    private var accentColor: Color {
-        entry.isLimitReached ? .green : .accentColor
-    }
-
     var body: some View {
-        Group {
+        VStack(alignment: .leading, spacing: 2) {
             if entry.hasReadError {
-                VStack(alignment: .leading, spacing: 12) {
-                    Label(L10n.tr("hydrationReadFailureTitle"), systemImage: "exclamationmark.triangle")
-                        .font(.headline)
-                    Text(L10n.tr("hydrationReadOpenAppTitle"))
+                Text(L10n.tr("hydrationReadFailureTitle"))
+                    .font(.headline)
+                Text(L10n.tr("hydrationReadOpenAppTitle"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.tr("widgetWaterToday"))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text(entry.intakeML, format: .number)
+                            .font(.largeTitle.bold())
+                        Text(verbatim: "mL")
+                            .font(.caption.bold())
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(entry.intakeText)
+                    Text(L10n.tr("widgetGoalFormat", Int(entry.dailyLimit.rounded()).formatted()))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-            } else {
-                hydrationContent
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityElement(children: .combine)
+
+                Spacer(minLength: 0)
+                HStack {
+                    Spacer(minLength: 0)
+                    if entry.isLimitReached {
+                        Label(L10n.tr("insightWeeklyReportAchievedTitle"), systemImage: "checkmark")
+                            .font(.caption.bold())
+                    } else {
+                        logButton
+                    }
+                }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .widgetURL(URL(string: "mulimi://hydration/record"))
     }
 
-    private var hydrationContent: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: entry.mainIconSymbol)
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundColor(.accentColor)
-
-                Spacer()
-
-                Button(intent: LogWaterAppIntent()) {
-                    HStack(spacing: 4) {
-                        Image(systemName: entry.isLimitReached ? "checkmark.circle.fill" : "plus.circle.fill")
-                            .font(.system(size: 12, weight: .medium))
-                        Text(entry.isLimitReached ? "완료" : "마시기")
-                            .font(.system(size: 11, weight: .semibold))
-                    }
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(accentColor)
-                    )
+    private var logButton: some View {
+        let glass = HydrationServing.defaultGlassVolumeML
+        return Button(intent: LogWaterAppIntent()) {
+            Text(verbatim: "+ \(glass.formatted()) mL")
+                .font(.subheadline.bold())
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 12)
+                .frame(minWidth: 44, minHeight: 44)
+                .background {
+                    Capsule()
+                        .fill(renderingMode == .fullColor ? Color.teal.opacity(0.35) : Color.primary.opacity(0.2))
+                        .widgetAccentable()
                 }
-                .buttonStyle(.plain)
-                .disabled(entry.isLimitReached)
-            }
-
-            Text("\(entry.mililiters.formatted())ml")
-                .font(.system(size: 25, weight: .bold, design: .rounded))
-                .foregroundColor(.primary)
-
-            Text("\(entry.numberOfGlasses)잔 / 목표 \(entry.dailyLimitText)ml")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundColor(.secondary)
-
-            Text(entry.nextActionSummaryText)
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundColor(accentColor)
-                .lineLimit(1)
-                .minimumScaleFactor(0.82)
-
-            Spacer()
-
-            ProgressView(value: entry.progressFraction)
-                .progressViewStyle(.linear)
-                .tint(accentColor)
-                .scaleEffect(y: 1.5)
+                .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(12)
+        .buttonStyle(.plain)
+        .accessibilityLabel(L10n.tr("widgetLogWaterFormat", glass))
     }
 }
 
@@ -93,10 +83,10 @@ struct DrinkWaterWidget: Widget {
             provider: DrinkWaterWidgetProvider()
         ) { entry in
             DrinkWaterWidgetEntryView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(Color(uiColor: .systemBackground), for: .widget)
         }
-        .configurationDisplayName("물 마시기")
-        .description("홈 화면에서 오늘 마신 물의 양을 확인하고 기록하세요")
+        .configurationDisplayName(Text(L10n.tr("widgetHomeName")))
+        .description(Text(L10n.tr("widgetHomeDescription")))
         .supportedFamilies([.systemSmall])
     }
 }
@@ -104,34 +94,8 @@ struct DrinkWaterWidget: Widget {
 #Preview(as: .systemSmall) {
     DrinkWaterWidget()
 } timeline: {
-    DrinkWaterEntry(
-        date: .now,
-        currentIntakeML: 0,
-        dailyLimit: 2000,
-        mainIconSymbol: "drop.fill",
-        nextActionGuide: HydrationNextActionGuide.make(
-            currentIntakeML: 0,
-            dailyGoalML: 2_000
-        )
-    )
-    DrinkWaterEntry(
-        date: .now,
-        currentIntakeML: 1_000,
-        dailyLimit: 2000,
-        mainIconSymbol: "heart.fill",
-        nextActionGuide: HydrationNextActionGuide.make(
-            currentIntakeML: 1_000,
-            dailyGoalML: 2_000
-        )
-    )
-    DrinkWaterEntry(
-        date: .now,
-        currentIntakeML: 2_000,
-        dailyLimit: 2000,
-        mainIconSymbol: "cloud.fill",
-        nextActionGuide: HydrationNextActionGuide.make(
-            currentIntakeML: 2_000,
-            dailyGoalML: 2_000
-        )
-    )
+    DrinkWaterEntry.example
+    DrinkWaterEntry(date: .now, currentIntakeML: 0, dailyLimit: 2_000, mainIconSymbol: "drop.fill")
+    DrinkWaterEntry(date: .now, currentIntakeML: 2_000, dailyLimit: 2_000, mainIconSymbol: "drop.fill")
+    DrinkWaterEntry.unavailable(date: .now)
 }

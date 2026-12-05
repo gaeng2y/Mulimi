@@ -69,7 +69,7 @@ struct ContentView: View {
                 drinkWaterView
                     .tag(AppTab.drink)
                     .tabItem {
-                        Label(L10n.tr("drinkTitle"), systemImage: "waterbottle")
+                        Label(L10n.tr("drinkTitle"), systemImage: "drop.fill")
                     }
 
                 HydrationRecordListView(

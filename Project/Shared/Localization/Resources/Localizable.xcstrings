@@ -1,6 +1,159 @@
 {
   "sourceLanguage" : "ko",
   "strings" : {
+    "widgetWaterToday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water today"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 마신 물"
+          }
+        }
+      }
+    },
+    "widgetGoalFormat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal %@ mL"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목표 %@ mL"
+          }
+        }
+      }
+    },
+    "widgetIntakeFormat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water today, %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 마신 물 %@"
+          }
+        }
+      }
+    },
+    "widgetLogWaterFormat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log %lld milliliters of water"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "물 %lld밀리리터 기록"
+          }
+        }
+      }
+    },
+    "widgetGoalProgress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily goal progress"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 목표 달성률"
+          }
+        }
+      }
+    },
+    "widgetHomeName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log Water"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "물 마시기"
+          }
+        }
+      }
+    },
+    "widgetHomeDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See today’s water intake and log a glass."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈 화면에서 오늘 마신 물의 양을 확인하고 기록하세요"
+          }
+        }
+      }
+    },
+    "widgetLockName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water on Lock Screen"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠금화면 물 마시기"
+          }
+        }
+      }
+    },
+    "widgetLockDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See today’s water intake on the Lock Screen."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠금화면에서 오늘 마신 물의 양을 빠르게 확인하세요"
+          }
+        }
+      }
+    },
     "hydrationReadFailureTitle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -596,7 +749,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "쉬었던 날은 괜찮아요. 아래 ‘%@’ 버튼으로 오늘 한 잔을 남겨보세요."
+            "value" : "쉬었던 날은 괜찮아요. ‘%@’로 한 잔을 기록해 보세요."
           }
         }
       }
@@ -2042,6 +2195,17 @@
         }
       }
     },
+    "drinkWaterTodayIntakeTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 섭취량"
+          }
+        }
+      }
+    },
     "drinkWaterProgressAccessibilityLabelFormat" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2389,18 +2553,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "되돌리기, 초기화 같은 기록 관리 메뉴를 엽니다."
-          }
-        }
-      }
-    },
-    "drinkWaterMoreActionsAccessibilityLabel" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "더 보기"
+            "value" : "길게 누르거나 동작 메뉴에서 최근 기록을 되돌리거나 초기화할 수 있습니다."
           }
         }
       }
@@ -3673,6 +3826,12 @@
     "insightWeeklyReportAchievedTitle" : {
       "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal reached"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6778,7 +6937,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계정과 연결된 데이터를 영구적으로 삭제합니다."
+            "value" : "로그인 정보와 루틴을 삭제하고 알림을 끕니다."
           }
         }
       }
@@ -6845,17 +7004,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "중지"
-          }
-        }
-      }
-    },
-    "settingWithdrawalDescription" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계정을 영구적으로 삭제합니다"
           }
         }
       }
@@ -6932,7 +7080,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 작업은 되돌릴 수 없습니다. 모든 데이터가 영구적으로 삭제됩니다."
+            "value" : "로그인 정보와 루틴이 삭제되고 수분·루틴 알림이 꺼집니다. 건강 앱의 물 섭취 기록과 목표량 등 앱 설정은 유지됩니다. 이 작업은 되돌릴 수 없습니다."
           }
         }
       }
@@ -6954,29 +7102,40 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계정 정보 삭제"
+            "value" : "로그인 정보 삭제"
           }
         }
       }
     },
-    "withdrawalDeletePreferencesItem" : {
+    "withdrawalDeleteRoutinesItem" : {
       "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "개인 설정 정보 삭제"
+            "value" : "루틴 삭제 및 수분·루틴 알림 해제"
           }
         }
       }
     },
-    "withdrawalDeleteRecordsItem" : {
+    "withdrawalKeepHealthRecordsItem" : {
       "extractionState" : "manual",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장된 물 섭취 기록 삭제"
+            "value" : "물 섭취 기록은 건강 앱에 유지 (건강 앱에서 삭제 가능)"
+          }
+        }
+      }
+    },
+    "withdrawalKeepPreferencesItem" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목표량·메인 아이콘 등 앱 설정 유지"
           }
         }
       }
@@ -6987,7 +7146,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계정을 삭제하면 모든 데이터가 영구적으로 삭제되며 복구할 수 없습니다."
+            "value" : "탈퇴하면 이 기기의 로그인 정보와 루틴이 삭제되고 수분·루틴 알림이 꺼집니다. 되돌릴 수 없어요."
           }
         }
       }

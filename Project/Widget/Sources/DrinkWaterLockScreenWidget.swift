@@ -1,29 +1,19 @@
-import AccountDomain
-import HydrationDomain
 import Localization
 import SwiftUI
 import WidgetKit
 
 struct DrinkWaterLockScreenWidgetEntryView: View {
     @Environment(\.widgetFamily) private var widgetFamily
-
     let entry: DrinkWaterEntry
-
-    private var accentColor: Color {
-        entry.isLimitReached ? .green : .accentColor
-    }
 
     var body: some View {
         Group {
             if entry.hasReadError {
                 if widgetFamily == .accessoryCircular {
                     Image(systemName: "exclamationmark.triangle")
-                        .font(.title2)
-                        .accessibilityLabel(L10n.tr("hydrationReadFailureTitle"))
-                        .accessibilityHint(L10n.tr("hydrationReadOpenAppTitle"))
+                        .accessibilityLabel(L10n.tr("hydrationReadOpenAppDescription"))
                 } else {
-                    Label(L10n.tr("hydrationReadFailureTitle"), systemImage: "exclamationmark.triangle")
-                        .font(.caption)
+                    Label(L10n.tr("hydrationReadOpenAppTitle"), systemImage: "exclamationmark.triangle")
                 }
             } else {
                 hydrationContent
@@ -36,62 +26,33 @@ struct DrinkWaterLockScreenWidgetEntryView: View {
     private var hydrationContent: some View {
         switch widgetFamily {
         case .accessoryInline:
-            inlineView
+            Label(entry.intakeText, systemImage: entry.mainIconSymbol)
+                .accessibilityLabel(L10n.tr("widgetIntakeFormat", entry.intakeText))
         case .accessoryCircular:
-            circularView
-        case .accessoryRectangular:
-            rectangularView
-        default:
-            rectangularView
-        }
-    }
-
-    private var inlineView: some View {
-        Label("\(entry.mililiters.formatted())ml", systemImage: entry.mainIconSymbol)
-    }
-
-    private var circularView: some View {
-        Gauge(value: entry.progressFraction) {
-            EmptyView()
-        } currentValueLabel: {
-            VStack(spacing: 0) {
-                Text("\(entry.mililiters)")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .minimumScaleFactor(0.6)
-
-                Text("ml")
-                    .font(.system(size: 8, weight: .semibold))
-                    .foregroundStyle(.secondary)
+            Gauge(value: entry.progressFraction) {
+                Image(systemName: "drop.fill")
+            } currentValueLabel: {
+                VStack(spacing: 0) {
+                    Image(systemName: "drop.fill")
+                        .font(.caption2)
+                    Text(entry.progressText)
+                        .font(.caption.bold())
+                }
             }
-        }
-        .gaugeStyle(.accessoryCircularCapacity)
-        .tint(accentColor)
-    }
-
-    private var rectangularView: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
-                Image(systemName: entry.mainIconSymbol)
-                    .foregroundStyle(accentColor)
-
-                Text("오늘 수분")
+            .gaugeStyle(.accessoryCircularCapacity)
+            .accessibilityLabel(L10n.tr("widgetGoalProgress"))
+            .accessibilityValue(entry.progressText)
+        default:
+            VStack(alignment: .leading, spacing: 1) {
+                Text(L10n.tr("widgetWaterToday"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
-
-                Spacer(minLength: 4)
-
-                Text("\(entry.percentage)%")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(accentColor)
+                Text(entry.intakeText)
+                    .font(.title2.bold())
             }
-
-            Text("\(entry.mililiters.formatted())ml")
-                .font(.system(size: 22, weight: .bold, design: .rounded))
-                .minimumScaleFactor(0.7)
-
-            Text("\(entry.numberOfGlasses)잔 · 목표 \(entry.dailyLimitText)ml")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityElement(children: .combine)
         }
     }
 }
@@ -108,8 +69,8 @@ struct DrinkWaterLockScreenWidget: Widget {
             DrinkWaterLockScreenWidgetEntryView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("잠금화면 물 마시기")
-        .description("잠금화면에서 오늘 마신 물의 양을 빠르게 확인하세요")
+        .configurationDisplayName(Text(L10n.tr("widgetLockName")))
+        .description(Text(L10n.tr("widgetLockDescription")))
         .supportedFamilies([.accessoryInline, .accessoryCircular, .accessoryRectangular])
     }
 }
@@ -117,44 +78,17 @@ struct DrinkWaterLockScreenWidget: Widget {
 #Preview(as: .accessoryRectangular) {
     DrinkWaterLockScreenWidget()
 } timeline: {
-    DrinkWaterEntry(
-        date: .now,
-        currentIntakeML: 1_250,
-        dailyLimit: 2000,
-        mainIconSymbol: "drop.fill",
-        nextActionGuide: HydrationNextActionGuide.make(
-            currentIntakeML: 1_250,
-            dailyGoalML: 2_000
-        )
-    )
+    DrinkWaterEntry.example
 }
 
 #Preview(as: .accessoryCircular) {
     DrinkWaterLockScreenWidget()
 } timeline: {
-    DrinkWaterEntry(
-        date: .now,
-        currentIntakeML: 1_500,
-        dailyLimit: 2000,
-        mainIconSymbol: "heart.fill",
-        nextActionGuide: HydrationNextActionGuide.make(
-            currentIntakeML: 1_500,
-            dailyGoalML: 2_000
-        )
-    )
+    DrinkWaterEntry.example
 }
 
 #Preview(as: .accessoryInline) {
     DrinkWaterLockScreenWidget()
 } timeline: {
-    DrinkWaterEntry(
-        date: .now,
-        currentIntakeML: 750,
-        dailyLimit: 2000,
-        mainIconSymbol: "cloud.fill",
-        nextActionGuide: HydrationNextActionGuide.make(
-            currentIntakeML: 750,
-            dailyGoalML: 2_000
-        )
-    )
+    DrinkWaterEntry(date: .now, currentIntakeML: 1_250, dailyLimit: 2_000, mainIconSymbol: "heart.fill")
 }
