@@ -15,7 +15,8 @@ Mulimi의 루트 내비게이션 구조를 `ContentView + AppCoordinator` 기준
 - 전역 `NavigationStack`은 `ContentView`
 - 전역 이동은 `AppCoordinator` (App 레이어 `MulimiNavigation` 타깃)
 - feature는 `AppCoordinator`/`AppRoute`를 직접 참조하지 않는다. feature 화면에서 시작하는 push는 feature 소유 라우트 값(예: Account의 `AccountRoute`)을 `NavigationLink(value:)`로 밀거나, App이 배선한 클로저로 의도만 전달한다.
-- App 내부에서만 push하는 목적지(딥링크, 클로저 배선)는 `AppRoute`
+- 탭 선택은 `AppCoordinator.selectedTab`에 바인딩한다. 위젯·수분 알림의 기록 딥링크는 `showDrinkTab()`으로 전역 시트, 시트 종료 후 예약된 이동, push 스택을 정리하고 첫 번째 탭을 선택한다.
+- App 내부에서 push하거나 시트로 표시하는 목적지는 `AppRoute`
 - 탭 내부에 별도 전역 `NavigationStack`을 새로 만들지 않는다
 
 ## Where to look

@@ -18,17 +18,7 @@ import SwiftUI
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
 
-    private enum AppTab: Hashable {
-        case drink
-        case history
-        case insight
-        case challenge
-        case profile
-    }
-
     @State private var appCoordinator: AppCoordinator
-    @State private var selectedTab: AppTab = .drink
-    @State private var pendingRouteAfterSheet: AppRoute?
     @State private var drinkWaterViewModel: DrinkWaterViewModel
     @State private var starterPlanViewModel: HydrationStarterPlanViewModel
     @State private var hydrationRecordListViewModel: HydrationRecordListViewModel
@@ -65,7 +55,7 @@ struct ContentView: View {
                 set: { appCoordinator.path = $0 }
             )
         ) {
-            TabView(selection: $selectedTab) {
+            TabView(selection: $appCoordinator.selectedTab) {
                 drinkWaterView
                     .tag(AppTab.drink)
                     .tabItem {
@@ -75,7 +65,7 @@ struct ContentView: View {
                 HydrationRecordListView(
                     viewModel: hydrationRecordListViewModel,
                     onRecordAction: {
-                        selectedTab = .drink
+                        appCoordinator.selectedTab = .drink
                     }
                 )
                     .tag(AppTab.history)
@@ -92,7 +82,7 @@ struct ContentView: View {
                         appCoordinator.pushRoute(AccountRoute.setting(.dailyLimit))
                     },
                     onRecordAction: {
-                        selectedTab = .drink
+                        appCoordinator.selectedTab = .drink
                     }
                 )
                     .tag(AppTab.insight)
@@ -135,12 +125,7 @@ struct ContentView: View {
                 get: { appCoordinator.presentedRoute },
                 set: { appCoordinator.presentedRoute = $0 }
             ),
-            onDismiss: {
-                if let route = pendingRouteAfterSheet {
-                    pendingRouteAfterSheet = nil
-                    appCoordinator.push(route)
-                }
-            }
+            onDismiss: appCoordinator.sheetDidDismiss
         ) { route in
             NavigationStack {
                 destinationView(for: route)
@@ -151,7 +136,7 @@ struct ContentView: View {
         .task {
             await refreshSelectedTab()
         }
-        .task(id: selectedTab) {
+        .task(id: appCoordinator.selectedTab) {
             await refreshSelectedTab()
         }
         .task(id: scenePhase == .active && appCoordinator.path.isEmpty && appCoordinator.presentedRoute == nil) {
@@ -165,7 +150,7 @@ struct ContentView: View {
                     drinkWaterViewModel.endComebackPresentation()
                     return
                 }
-                selectedTab = .drink
+                appCoordinator.selectedTab = .drink
             }
         }
         .onChange(of: scenePhase) { _, newPhase in
@@ -198,19 +183,12 @@ struct ContentView: View {
     @ViewBuilder
     private func destinationView(for route: AppRoute) -> some View {
         switch route {
-        case .hydrationLogging:
-            drinkWaterView
         case .hydrationStarterPlan:
             HydrationStarterPlanView(
                 viewModel: starterPlanViewModel,
-                onRecordAction: {
-                    selectedTab = .drink
-                    appCoordinator.resetPath()
-                    appCoordinator.dismissSheet()
-                },
+                onRecordAction: appCoordinator.showDrinkTab,
                 onRoutineAction: {
-                    pendingRouteAfterSheet = .profileRoutineAction(.create)
-                    appCoordinator.dismissSheet()
+                    appCoordinator.dismissSheet(thenPush: .profileRoutineAction(.create))
                 }
             )
         case let .profileRoutineAction(action):
@@ -251,7 +229,7 @@ struct ContentView: View {
 
     @MainActor
     private func refreshSelectedTab() async {
-        switch selectedTab {
+        switch appCoordinator.selectedTab {
         case .drink:
             await drinkWaterViewModel.refreshState()
             await starterPlanViewModel.refresh()

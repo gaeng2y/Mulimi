@@ -2,14 +2,11 @@ import Foundation
 import RoutineDomain
 
 public enum AppRoute: NavigationRoute, Sendable {
-    case hydrationLogging
     case hydrationStarterPlan
     case profileRoutineAction(RoutineActionIntent)
 
     public var id: String {
         switch self {
-        case .hydrationLogging:
-            return "hydration_logging"
         case .hydrationStarterPlan:
             return "hydration_starter_plan"
         case let .profileRoutineAction(action):
@@ -21,7 +18,7 @@ public enum AppRoute: NavigationRoute, Sendable {
         switch self {
         case .hydrationStarterPlan:
             return .sheet
-        case .hydrationLogging, .profileRoutineAction:
+        case .profileRoutineAction:
             return .push
         }
     }
