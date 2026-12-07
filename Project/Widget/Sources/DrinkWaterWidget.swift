@@ -17,25 +17,10 @@ struct DrinkWaterWidgetEntryView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.tr("widgetWaterToday"))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text(entry.intakeML, format: .number)
-                            .font(.largeTitle.bold())
-                        Text(verbatim: "mL")
-                            .font(.caption.bold())
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(entry.intakeText)
-                    Text(L10n.tr("widgetGoalFormat", Int(entry.dailyLimit.rounded()).formatted()))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    intakeSummary
+                    waterLevel
                 }
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .accessibilityElement(children: .combine)
 
                 Spacer(minLength: 0)
                 HStack {
@@ -51,6 +36,42 @@ struct DrinkWaterWidgetEntryView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .widgetURL(URL(string: "mulimi://hydration/record"))
+    }
+
+    private var intakeSummary: some View {
+        let amount = Text(entry.intakeML, format: .number).font(.title.bold())
+        let unit = Text(verbatim: "mL").font(.caption.bold())
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(L10n.tr("widgetWaterToday"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Text("\(amount) \(unit)")
+                .accessibilityLabel(entry.intakeText)
+            Text(L10n.tr("widgetGoalFormat", Int(entry.dailyLimit.rounded()).formatted()))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var waterLevel: some View {
+        let symbol = Image(systemName: entry.mainIconSymbol).resizable().scaledToFit()
+        return symbol
+            .foregroundStyle(.secondary)
+            .overlay {
+                symbol
+                    .symbolVariant(.fill)
+                    .foregroundStyle(renderingMode == .fullColor ? Color.teal : Color.primary)
+                    .mask {
+                        Rectangle().scaleEffect(x: 1, y: entry.progressFraction, anchor: .bottom)
+                    }
+                    .widgetAccentable()
+            }
+            .frame(width: 36, height: 48)
+            .accessibilityHidden(true)
     }
 
     private var logButton: some View {
@@ -95,7 +116,8 @@ struct DrinkWaterWidget: Widget {
     DrinkWaterWidget()
 } timeline: {
     DrinkWaterEntry.example
-    DrinkWaterEntry(date: .now, currentIntakeML: 0, dailyLimit: 2_000, mainIconSymbol: "drop.fill")
-    DrinkWaterEntry(date: .now, currentIntakeML: 2_000, dailyLimit: 2_000, mainIconSymbol: "drop.fill")
+    DrinkWaterEntry(date: .now, currentIntakeML: 0, dailyLimit: 2_000, mainIconSymbol: "drop")
+    DrinkWaterEntry(date: .now, currentIntakeML: 2_000, dailyLimit: 2_000, mainIconSymbol: "drop")
+    DrinkWaterEntry(date: .now, currentIntakeML: 2_250, dailyLimit: 2_000, mainIconSymbol: "drop")
     DrinkWaterEntry.unavailable(date: .now)
 }
