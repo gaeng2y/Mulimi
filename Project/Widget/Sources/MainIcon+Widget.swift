@@ -1,14 +1,14 @@
 import AccountDomain
 
 extension MainIcon {
-    var fillSystemImage: String {
+    var systemImage: String {
         switch self {
         case .drop:
-            return "drop.fill"
+            return "drop"
         case .heart:
-            return "heart.fill"
+            return "heart"
         case .cloud:
-            return "cloud.fill"
+            return "cloud"
         }
     }
 }

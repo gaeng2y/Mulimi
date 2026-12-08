@@ -43,7 +43,7 @@ struct DrinkWaterWidgetProvider: AppIntentTimelineProvider {
 
     private func makeEntry(date: Date) async -> DrinkWaterEntry {
         let dailyLimit = userPreferencesUseCase.getDailyWaterLimit()
-        let mainIconSymbol = userPreferencesUseCase.getMainIcon().fillSystemImage
+        let mainIconSymbol = userPreferencesUseCase.getMainIcon().systemImage
 
         do {
             let intake = try await waterUseCase.currentWaterIntakeML
@@ -70,7 +70,7 @@ struct DrinkWaterEntry: TimelineEntry {
 
 extension DrinkWaterEntry {
     static var example: Self {
-        .init(date: .now, currentIntakeML: 1_250, dailyLimit: 2_000, mainIconSymbol: "drop.fill")
+        .init(date: .now, currentIntakeML: 1_250, dailyLimit: 2_000, mainIconSymbol: "drop")
     }
 
     static func unavailable(date: Date) -> Self {

@@ -31,7 +31,7 @@ Mulimi 문서 허브다. 코드와 문서가 충돌하면 코드를 먼저 확�
 - [Product Specs Index](product-specs/index.md)
 - [SignIn, Onboarding, HealthKit Gate](product-specs/sign-in-onboarding-healthkit.md)
 - [Onboarding and HealthKit Conversion Experiments](product-specs/onboarding-healthkit-conversion-experiments.md)
-- [Hydration Logging](product-specs/hydration-logging.md)
+- [Hydration Logging](product-specs/hydration-logging.md) · [홈 위젯 수위 표시 검증](validation/issue-381/README.md)
 - [Routine Notifications](product-specs/routine-notifications.md)
 - [Challenge and Insight](product-specs/challenge-insight.md)
 - [Analytics Events](product-specs/analytics-events.md)

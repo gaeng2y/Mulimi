@@ -27,6 +27,7 @@ struct DrinkWaterLockScreenWidgetEntryView: View {
         switch widgetFamily {
         case .accessoryInline:
             Label(entry.intakeText, systemImage: entry.mainIconSymbol)
+                .symbolVariant(.fill)
                 .accessibilityLabel(L10n.tr("widgetIntakeFormat", entry.intakeText))
         case .accessoryCircular:
             Gauge(value: entry.progressFraction) {
@@ -90,5 +91,5 @@ struct DrinkWaterLockScreenWidget: Widget {
 #Preview(as: .accessoryInline) {
     DrinkWaterLockScreenWidget()
 } timeline: {
-    DrinkWaterEntry(date: .now, currentIntakeML: 1_250, dailyLimit: 2_000, mainIconSymbol: "heart.fill")
+    DrinkWaterEntry(date: .now, currentIntakeML: 1_250, dailyLimit: 2_000, mainIconSymbol: "heart")
 }
