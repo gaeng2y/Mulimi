@@ -60,7 +60,7 @@
   - Repository 구현체, HealthKit/UserDefaults/iCloud KVS 연동
 - `Features`
   - `Account`, `Hydration`, `Routine`, `Challenge`의 `Domain / Data / Presentation` 수직 모듈
-  - `HydrationReminder`는 공개 계약·모델을 분리하고 유스케이스 구현, 데이터, 화면을 각각 독립 타깃으로 조립합니다. 테스트 대역은 `HydrationReminderTesting`에 둡니다.
+  - `HydrationReminder`는 `Interface`, `Implement`, `Model`, `Testing` 네 프레임워크를 사용합니다. 유스케이스 구현, 데이터, 화면은 `Implement`의 하위 폴더입니다. 테스트 대역은 `HydrationReminderTesting`에 둡니다.
   - `WatchHydration`은 watchOS 전용 3개 레이어
 - `Core`
   - `Analytics`, `Platform`, `CloudKit`, `HealthKit`, `Keychain` 시스템 인프라

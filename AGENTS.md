@@ -46,7 +46,7 @@ Mulimi에 새로 들어온 AI 에이전트를 위한 온보딩 문서다. 이 �
 - `250ml = 1잔` 규칙은 `HydrationServing`으로만 다룬다. 하드코딩한 `250`을 새로 추가하지 않는다.
 - 목표 수분량은 `iCloud KVS + App Group UserDefaults mirror` 정책을 따른다.
 - `mainIcon`은 App Group 설정값이다. `mainAppearance`를 새로 확장하지 않는다.
-- 기능은 `Project/Features/<Feature>`에 둔다. #373 이관 모듈의 `Implement/{Domain,Data,Presentation}`은 각각 별도 타깃으로 `Interface → Model`에 의존하고, 테스트 대역은 `Testing`에 둔다. 미이관 기능은 `Presentation/Data → Domain` 구조를 따른다.
+- 기능은 `Project/Features/<Feature>`에 둔다. #373 이관 모듈의 `Interface / Implement / Model / Testing`은 각각 하나의 프레임워크 타깃이다. Domain·Data·Presentation은 `Implement` 내부 폴더로 구분한다. 구현은 `Interface → Model`에 의존하고, 테스트 대역은 `Testing`에 둔다. 미이관 기능은 `Presentation/Data → Domain` 구조를 따른다.
 - 새 framework 타깃 이름은 Apple 시스템·프라이빗 프레임워크와 겹치지 않게 한다(`CoreAnalytics`, `CoreNavigation` 등 금지). 겹치면 시뮬레이터 dyld가 시스템 의존성을 우리 프레임워크로 잘못 로드해 테스트 번들이 깨진다. Core 모듈은 `Mulimi*` 접두사를 쓴다.
 - 신체 정보는 `HealthKit` 기준이다. 직접 입력 플로우를 새로 되살리지 않는다.
 - Watch 실행 타깃은 `MulimiWatch` 단일 `.app`이다. WatchKit 확장 타깃을 다시 도입하지 않는다.
@@ -110,7 +110,7 @@ Mulimi에 새로 들어온 AI 에이전트를 위한 온보딩 문서다. 이 �
 - 기능 검증:
   - `xcodebuild test -workspace Mulimi.xcworkspace -scheme <Feature>Domain -destination 'platform=iOS Simulator,id=<SIM_ID>' -sdk iphonesimulator`
   - 테스트가 있는 기능은 같은 방식으로 `<Feature>Data`, `<Feature>Presentation` 스킴을 실행한다.
-  - 역할별로 이관한 수분 리마인더의 구현 테스트 스킴은 `HydrationReminderDomainImplement`, `HydrationReminderDataImplement`, `HydrationReminderPresentation`이다.
+  - 역할별로 이관한 수분 리마인더의 구현 테스트 스킴은 `HydrationReminderImplement`이다.
 - 앱 빌드:
   - `xcodebuild build -workspace Mulimi.xcworkspace -scheme Mulimi -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO`
 

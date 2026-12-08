@@ -75,7 +75,7 @@ Icon Composer 유형 보정과 실제 앱 Resources 연결을 확인할 때는 �
 
 1. Xcode 선택, `Secrets.xcconfig` 준비, mise·Tuist 설치, `tuist install`. 같은 저장소 PR·수동 실행은 OIDC 인증과 `make tuist-cache` 후 `tuist generate --no-open --configuration Debug`를 실행한다. fork PR은 클라우드 기능을 끄고 생성한다.
 2. Icon Composer 유형 보정과 회귀 테스트·실제 `Mulimi` 타깃 Resources 연결 검사.
-3. iOS Simulator 스킴 16개를 실행한다. `MulimiUISystem`, `MulimiNavigation`, `AccountDomain`, `AccountPresentation`, `Hydration`·`Routine`·`Challenge`의 `Domain`·`Data`·`Presentation`, 그리고 `HydrationReminderDomainImplement`, `HydrationReminderDataImplement`, `HydrationReminderPresentation`이다.
+3. iOS Simulator 스킴 14개를 실행한다. `MulimiUISystem`, `MulimiNavigation`, `AccountDomain`, `AccountPresentation`, `Hydration`·`Routine`·`Challenge`의 `Domain`·`Data`·`Presentation`, 그리고 `HydrationReminderImplement`이다.
 4. watchOS 26+ Simulator에서 `WatchHydrationTests`. 사용 가능한 기기가 없으면 실패한다.
 
 CI의 iOS 스킴은 서명을 끈 Simulator 테스트이며 Watch는 watchOS Simulator에서 실행한다. 실제 HealthKit 권한·동기화·VoiceOver와 Cloud archive 결과는 별도로 보고한다. 트리거·draft·문서 PR 처리 조건은 [하네스 자동화 표](../harness-engineering.md#automation-harness)를 따른다.
