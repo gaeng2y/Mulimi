@@ -18,8 +18,10 @@ struct DrinkWaterApp: App {
 
     var body: some Scene {
         WindowGroup {
+            let appSession = DIContainer.shared.resolve(AppSession.self)
+            let coordinator = DIContainer.shared.resolve(AppCoordinator.self)
             RootView(
-                appSession: DIContainer.shared.resolve(AppSession.self),
+                appSession: appSession,
                 authenticationViewModel: DIContainer.shared.resolve(AuthenticationViewModel.self),
                 onboardingViewModel: DIContainer.shared.resolve(OnboardingViewModel.self),
                 hydrationReminderPermissionViewModel: DIContainer.shared.resolve(
@@ -30,7 +32,12 @@ struct DrinkWaterApp: App {
                 ContentView()
             }
             .onOpenURL { url in
-                DIContainer.shared.resolve(AppCoordinator.self).handleDeepLink(url)
+                coordinator.handleDeepLink(url)
+            }
+            .onChange(of: appSession.isAuthenticated) { _, isAuthenticated in
+                if !isAuthenticated {
+                    coordinator.showDrinkTab()
+                }
             }
         }
     }

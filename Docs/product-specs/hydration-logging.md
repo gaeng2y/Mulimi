@@ -122,7 +122,7 @@ Watch SE 3 40mm/watchOS 26.5에서 실제 View·ViewModel과 임시 테스트 Us
 - 홈 화면의 작은 위젯은 오늘 섭취량과 목표량을 표시한다. 정상 조회한 0 mL부터 하단 버튼으로 기본 한 잔을 기록하며, 목표에 도달하거나 초과하면 버튼 자리에 ‘목표 달성’을 표시한다.
 - 버튼의 탭 영역은 최소 44 × 44 pt다. 라이트·다크에서는 청록색으로 채우고, 투명·틴트 모드에서는 WidgetKit의 시스템 색을 따른다. [Apple의 위젯 렌더링 지침](https://developer.apple.com/documentation/widgetkit/optimizing-your-widget-for-accented-rendering-mode-and-liquid-glass)
 - 잠금 화면 인라인은 설정한 `mainIcon`과 섭취량, 원형은 물방울과 목표 달성률, 직사각형은 ‘오늘 마신 물’과 섭취량을 표시한다.
-- 위젯 본문을 누르면 `mulimi://hydration/record`로 수분 기록 화면을 연다. 조회 실패·자정 만료 상태에서는 앱에서 다시 확인하도록 안내한다.
+- 홈·잠금 화면 위젯 본문을 누르면 `mulimi://hydration/record`로 첫 번째 ‘섭취’ 탭을 연다. 열려 있는 전역 시트와 상세 화면을 닫고 탭의 루트로 돌아온다. 반복해서 열어도 섭취량은 그대로이며, 홈 위젯의 한 잔 버튼을 누르면 앱을 열지 않고 기록한다. 조회 실패·자정 만료 상태에서는 앱에서 다시 확인하도록 안내한다.
 
 ## Control Widget Experiment (#322)
 
