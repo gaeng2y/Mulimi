@@ -84,13 +84,13 @@ class UIBoundaryTests(unittest.TestCase):
         path = "Project/Features/HydrationReminder/Project.swift"
         contract = self.manifest("HydrationReminderInterface", "HydrationReminderModel")
         for target, dependency, allowed in (
-            ("HydrationReminderDomainImplement", "HydrationReminderInterface", True),
-            ("HydrationReminderDomainImplement", "HydrationReminderDataImplement", False),
+            ("HydrationReminderImplement", "HydrationReminderInterface", True),
+            ("HydrationReminderDomainImplement", "HydrationReminderInterface", False),
             ("HydrationReminderModel", "HydrationReminderInterface", False),
             ("HydrationReminderPresentation", "HydrationReminderDataImplement", False),
-            ("HydrationReminderDataImplement", "HydrationReminderTesting", False),
+            ("HydrationReminderImplement", "HydrationReminderTesting", False),
             ("Mulimi", "DependencyInjectionPreview", False),
-            ("HydrationReminderPresentationTests", "HydrationReminderTesting", True),
+            ("HydrationReminderImplementTests", "HydrationReminderTesting", True),
         ):
             with self.subTest(target=target, dependency=dependency):
                 errors = self.inspect(path, contract + "\n" + self.manifest(target, dependency))
@@ -101,7 +101,7 @@ class UIBoundaryTests(unittest.TestCase):
             ("Model", "HealthKit"),
             ("Interface", "Localization"),
             ("Implement/Domain", "UserNotifications"),
-            ("Implement/Presentation", "HydrationReminderDataImplement"),
+            ("Implement/Presentation", "OtherImplement"),
             ("Implement/Presentation", "HydrationReminderTesting"),
         ):
             with self.subTest(directory=directory, imported=imported):
@@ -114,8 +114,8 @@ class UIBoundaryTests(unittest.TestCase):
             (root / "Project/Features/HydrationReminder/Implement").mkdir(parents=True)
             account = root / "Project/Features/Account"
             account.mkdir()
-            (account / "Project.swift").write_text(self.manifest("AccountPresentation", "HydrationReminderDomainImplement"))
-            (account / "View.swift").write_text("import HydrationReminderPresentation")
+            (account / "Project.swift").write_text(self.manifest("AccountPresentation", "HydrationReminderImplement"))
+            (account / "View.swift").write_text("import HydrationReminderImplement")
             self.assertEqual(len(checker.check(root)), 2)
 
     def test_comments_and_strings_are_not_imports(self):

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-import HydrationReminderDomainImplement
+import HydrationReminderImplement
 import HydrationReminderModel
 
 @Suite("HydrationReminderUseCase Tests")

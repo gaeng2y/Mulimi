@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import UserNotifications
-@testable import HydrationReminderDataImplement
+@testable import HydrationReminderImplement
 
 struct HydrationReminderNotificationTests {
     @Test("Release에서도 잠금 해제 후 백그라운드로 동작하는 기록 액션 하나만 제공한다")

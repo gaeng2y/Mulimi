@@ -64,19 +64,18 @@ def target_declarations(source):
 def check_feature_dependency(role, dependency):
     if role in {"Model", "Interface"} and dependency not in {"Swift", "Foundation"} and not dependency.endswith("Model"):
         return f"{role} can only share values from model modules, found {dependency}."
-    if role == "DomainImplement" and dependency in SYSTEM_OR_UI_MODULES:
+    if role == "Domain" and dependency in SYSTEM_OR_UI_MODULES:
         return f"{role} must not depend on {dependency}."
-    if role in {"Interface", "Model", "DomainImplement", "DataImplement", "Presentation", "Testing"}:
-        if dependency.endswith(("DomainImplement", "DataImplement", "Presentation")):
+    if role in {"Interface", "Model", "Implement", "Domain", "Data", "Presentation", "Testing"}:
+        if dependency.endswith(("Implement", "Presentation")):
             return f"{role} must use the contract instead of {dependency}."
 
 
 def check(root):
     errors = []
     migrated_implementations = {
-        directory.parent.name + suffix
+        directory.parent.name + "Implement"
         for directory in (root / "Project/Features").glob("*/Implement") if directory.is_dir()
-        for suffix in ("DomainImplement", "DataImplement", "Presentation")
     }
     for path in sorted((root / "Project").rglob("*.swift")):
         if any(part in {"Derived", ".build"} or part.endswith(".xcodeproj") for part in path.parts):
@@ -92,6 +91,8 @@ def check(root):
             targets = list(target_declarations(source))
             migrated = feature and any(name == feature + "Interface" for name, _, _ in targets)
             for name, dependencies, line in targets:
+                if migrated and not name.endswith("Tests") and name.removeprefix(feature) not in {"Interface", "Implement", "Model", "Testing"}:
+                    report(line, f"{name} must use a supported feature role.")
                 if name == "DesignSystem":
                     report(line, "The legacy DesignSystem target must not be restored.")
                 for dependency in dependencies:
@@ -117,8 +118,7 @@ def check(root):
         feature_path = relative.parts[3:] if feature else ()
         role = feature_path[0] if feature_path else None
         if role == "Implement":
-            layer = feature_path[1]
-            role = layer + "Implement" if layer in {"Domain", "Data"} else layer
+            role = feature_path[1]
         elif role not in {"Interface", "Model", "Testing"}:
             role = None
         items = tokens(source)

@@ -5,7 +5,7 @@ import HydrationReminderTesting
 import Localization
 import Testing
 
-@testable import HydrationReminderPresentation
+@testable import HydrationReminderImplement
 
 @Suite("HydrationReminderPermissionViewModel Tests")
 struct HydrationReminderPermissionViewModelTests {

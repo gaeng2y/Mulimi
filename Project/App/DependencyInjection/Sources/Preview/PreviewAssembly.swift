@@ -11,7 +11,7 @@ import MulimiAnalytics
 import HydrationDomain
 import RoutineDomain
 import HydrationReminderInterface
-import HydrationReminderPresentation
+import HydrationReminderImplement
 import AccountPresentation
 import ChallengePresentation
 import MulimiPlatform

@@ -82,11 +82,7 @@ let project = Project(
                 .project(target: "HydrationDomain", path: .relativeToRoot("Project/Features/Hydration")),
                 .project(target: "HydrationPresentation", path: .relativeToRoot("Project/Features/Hydration")),
                 .project(
-                    target: "HydrationReminderDataImplement",
-                    path: .relativeToRoot("Project/Features/HydrationReminder")
-                ),
-                .project(
-                    target: "HydrationReminderPresentation",
+                    target: "HydrationReminderImplement",
                     path: .relativeToRoot("Project/Features/HydrationReminder")
                 ),
                 .project(target: "RoutinePresentation", path: .relativeToRoot("Project/Features/Routine")),

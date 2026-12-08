@@ -1,7 +1,7 @@
 import AccountDomain
 import DependencyInjection
 import HydrationPresentation
-import HydrationReminderDataImplement
+import HydrationReminderImplement
 import MulimiAnalytics
 import MulimiNavigation
 import OSLog

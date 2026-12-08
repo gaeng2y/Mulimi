@@ -53,15 +53,7 @@ let project = Project(
                     path: .relativeToRoot("Project/Features/HydrationReminder")
                 ),
                 .project(
-                    target: "HydrationReminderDomainImplement",
-                    path: .relativeToRoot("Project/Features/HydrationReminder")
-                ),
-                .project(
-                    target: "HydrationReminderDataImplement",
-                    path: .relativeToRoot("Project/Features/HydrationReminder")
-                ),
-                .project(
-                    target: "HydrationReminderPresentation",
+                    target: "HydrationReminderImplement",
                     path: .relativeToRoot("Project/Features/HydrationReminder")
                 ),
                 .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine")),
@@ -125,7 +117,7 @@ let project = Project(
                     path: .relativeToRoot("Project/Features/HydrationReminder")
                 ),
                 .project(
-                    target: "HydrationReminderPresentation",
+                    target: "HydrationReminderImplement",
                     path: .relativeToRoot("Project/Features/HydrationReminder")
                 ),
                 .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine")),

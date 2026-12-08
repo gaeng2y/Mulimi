@@ -10,7 +10,7 @@ import ChallengeDomain
 import MulimiAnalytics
 import HydrationDomain
 import RoutineDomain
-import HydrationReminderDomainImplement
+import HydrationReminderImplement
 import HydrationReminderInterface
 import Swinject
 

@@ -8,7 +8,7 @@ import HydrationPresentation
 //  Copyright © 2025 gaeng2y. All rights reserved.
 //
 
-import HydrationReminderPresentation
+import HydrationReminderImplement
 import SwiftUI
 
 public struct RootView<Content: View>: View {
