@@ -13,7 +13,7 @@ import HydrationDomain
 import HydrationPresentation
 import RoutineDomain
 import RoutinePresentation
-import HydrationReminderDomain
+import HydrationReminderInterface
 import SwiftUI
 
 @Observable

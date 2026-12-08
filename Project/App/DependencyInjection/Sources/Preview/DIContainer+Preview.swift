@@ -7,6 +7,9 @@
 
 import DependencyInjection
 
+public typealias DIContainer = DependencyInjection.DIContainer
+public typealias DIEnvironment = DependencyInjection.DIEnvironment
+
 public extension DIContainer {
     static let preview: DIContainer = {
         DIContainer(assemblies: [PreviewAssembly()])

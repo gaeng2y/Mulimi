@@ -74,13 +74,13 @@ done
 report_violation "ViewModels must not directly reference other ViewModel types." "$CROSS_VIEWMODEL_REFERENCES"
 
 FEATURE_REVERSE_IMPORTS="$(
-  rg -n '^\s*import\s+\w+(Data|Presentation)\b' \
+  rg -n '^\s*import\s+\w+(Data|DataImplement|Presentation)\b' \
     Project/Features \
     Project/Core \
     --glob '**/Domain/**' \
     --glob '!**/Tests/**' \
     || true
-  rg -n '^\s*import\s+\w+Data\b' \
+  rg -n '^\s*import\s+\w+(Data|DataImplement|DomainImplement)\b' \
     Project/Features \
     Project/Core \
     --glob '**/Presentation/**' \

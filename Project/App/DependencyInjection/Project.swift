@@ -49,11 +49,15 @@ let project = Project(
                 .project(target: "HydrationData", path: .relativeToRoot("Project/Features/Hydration")),
                 .project(target: "HydrationPresentation", path: .relativeToRoot("Project/Features/Hydration")),
                 .project(
-                    target: "HydrationReminderDomain",
+                    target: "HydrationReminderInterface",
                     path: .relativeToRoot("Project/Features/HydrationReminder")
                 ),
                 .project(
-                    target: "HydrationReminderData",
+                    target: "HydrationReminderDomainImplement",
+                    path: .relativeToRoot("Project/Features/HydrationReminder")
+                ),
+                .project(
+                    target: "HydrationReminderDataImplement",
                     path: .relativeToRoot("Project/Features/HydrationReminder")
                 ),
                 .project(
@@ -99,7 +103,7 @@ let project = Project(
             product: .framework,
             bundleId: "\(bundleId).DependencyInjection.Preview",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Sources/Preview/**", "Sources/Core/**"],
+            sources: ["Sources/Preview/**"],
             dependencies: [
                 .target(name: "DependencyInjection"),
                 .external(name: "Swinject"),
@@ -113,7 +117,11 @@ let project = Project(
                 .project(target: "HydrationDomain", path: .relativeToRoot("Project/Features/Hydration")),
                 .project(target: "HydrationPresentation", path: .relativeToRoot("Project/Features/Hydration")),
                 .project(
-                    target: "HydrationReminderDomain",
+                    target: "HydrationReminderInterface",
+                    path: .relativeToRoot("Project/Features/HydrationReminder")
+                ),
+                .project(
+                    target: "HydrationReminderTesting",
                     path: .relativeToRoot("Project/Features/HydrationReminder")
                 ),
                 .project(
@@ -132,7 +140,7 @@ let project = Project(
             product: .framework,
             bundleId: "\(bundleId).DependencyInjection.Testing",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Sources/Testing/**", "Sources/Core/**"],
+            sources: ["Sources/Testing/**"],
             dependencies: [
                 .target(name: "DependencyInjection"),
                 .external(name: "Swinject"),
@@ -141,7 +149,11 @@ let project = Project(
                 .project(target: "MulimiAnalytics", path: .relativeToRoot("Project/Core/Analytics")),
                 .project(target: "HydrationDomain", path: .relativeToRoot("Project/Features/Hydration")),
                 .project(
-                    target: "HydrationReminderDomain",
+                    target: "HydrationReminderInterface",
+                    path: .relativeToRoot("Project/Features/HydrationReminder")
+                ),
+                .project(
+                    target: "HydrationReminderTesting",
                     path: .relativeToRoot("Project/Features/HydrationReminder")
                 ),
                 .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine"))

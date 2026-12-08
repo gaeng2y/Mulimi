@@ -9,6 +9,9 @@ import sys
 FOUNDATION = "DesignSystemFoundation"
 UI_SYSTEM = "MulimiUISystem"
 UI_MODULES = {FOUNDATION, UI_SYSTEM, "DesignSystem"}
+SYSTEM_OR_UI_MODULES = UI_MODULES | {
+    "SwiftUI", "UIKit", "WidgetKit", "UserNotifications", "HealthKit", "AlarmKit", "CloudKit", "Localization",
+}
 TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|[A-Za-z_]\w*|[^\s]', re.S)
 IMPORT_KINDS = {"typealias", "struct", "class", "enum", "protocol", "let", "var", "func"}
 
@@ -58,8 +61,23 @@ def target_declarations(source):
         yield name, dependencies, body[0][1]
 
 
+def check_feature_dependency(role, dependency):
+    if role in {"Model", "Interface"} and dependency not in {"Swift", "Foundation"} and not dependency.endswith("Model"):
+        return f"{role} can only share values from model modules, found {dependency}."
+    if role == "DomainImplement" and dependency in SYSTEM_OR_UI_MODULES:
+        return f"{role} must not depend on {dependency}."
+    if role in {"Interface", "Model", "DomainImplement", "DataImplement", "Presentation", "Testing"}:
+        if dependency.endswith(("DomainImplement", "DataImplement", "Presentation")):
+            return f"{role} must use the contract instead of {dependency}."
+
+
 def check(root):
     errors = []
+    migrated_implementations = {
+        directory.parent.name + suffix
+        for directory in (root / "Project/Features").glob("*/Implement") if directory.is_dir()
+        for suffix in ("DomainImplement", "DataImplement", "Presentation")
+    }
     for path in sorted((root / "Project").rglob("*.swift")):
         if any(part in {"Derived", ".build"} or part.endswith(".xcodeproj") for part in path.parts):
             continue
@@ -69,11 +87,22 @@ def check(root):
         def report(line, message):
             errors.append(f"{relative}:{line}: error: {message}")
 
+        feature = relative.parts[2] if relative.parts[:2] == ("Project", "Features") else None
         if path.name == "Project.swift":
-            for name, dependencies, line in target_declarations(source):
+            targets = list(target_declarations(source))
+            migrated = feature and any(name == feature + "Interface" for name, _, _ in targets)
+            for name, dependencies, line in targets:
                 if name == "DesignSystem":
                     report(line, "The legacy DesignSystem target must not be restored.")
                 for dependency in dependencies:
+                    if dependency.endswith(("Testing", "Preview")) and not name.endswith(("Tests", "Testing", "Preview")):
+                        report(line, f"{name} must not depend on test or preview support {dependency}.")
+                    if feature and not migrated and not name.endswith("Tests") and dependency in migrated_implementations:
+                        report(line, f"{name} must use the public contract instead of {dependency}.")
+                    if migrated:
+                        violation = check_feature_dependency(name.removeprefix(feature), dependency)
+                        if violation:
+                            report(line, violation)
                     if dependency == "DesignSystem":
                         report(line, f"{name} must use MulimiUISystem instead of DesignSystem.")
                     if name == FOUNDATION or (name == UI_SYSTEM and dependency != FOUNDATION):
@@ -85,6 +114,13 @@ def check(root):
             continue
 
         module = relative.parts[2] if relative.parts[:2] == ("Project", "Shared") else None
+        feature_path = relative.parts[3:] if feature else ()
+        role = feature_path[0] if feature_path else None
+        if role == "Implement":
+            layer = feature_path[1]
+            role = layer + "Implement" if layer in {"Domain", "Data"} else layer
+        elif role not in {"Interface", "Model", "Testing"}:
+            role = None
         items = tokens(source)
         for index, (token, line) in enumerate(items[:-1]):
             if token != "import":
@@ -93,6 +129,14 @@ def check(root):
             if items[next_index][0] in IMPORT_KINDS:
                 next_index += 1
             imported = items[next_index][0]
+            if "Tests" not in relative.parts:
+                if feature and not role and imported in migrated_implementations:
+                    report(line, f"Feature sources must use the public contract instead of {imported}.")
+                if imported.endswith("Testing") and not {"Testing", "Preview", "TestSupport"}.intersection(relative.parts):
+                    report(line, f"Production sources must not import test support {imported}.")
+                violation = check_feature_dependency(role, imported)
+                if violation:
+                    report(line, violation)
             if imported == "DesignSystem":
                 report(line, "Import MulimiUISystem instead of the legacy DesignSystem.")
             if imported == FOUNDATION and module not in {FOUNDATION, UI_SYSTEM}:

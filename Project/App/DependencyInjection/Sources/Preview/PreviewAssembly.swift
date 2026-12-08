@@ -10,7 +10,7 @@ import ChallengeDomain
 import MulimiAnalytics
 import HydrationDomain
 import RoutineDomain
-import HydrationReminderDomain
+import HydrationReminderInterface
 import HydrationReminderPresentation
 import AccountPresentation
 import ChallengePresentation
@@ -92,12 +92,19 @@ public final class PreviewAssembly: Assembly {
 
         // MARK: - ViewModels
         container.register(DrinkWaterViewModel.self) { resolver in
-            DrinkWaterViewModel(
-                waterUseCase: resolver.resolve(DrinkWaterUseCase.self)!,
-                userPreferencesUseCase: resolver.resolve(UserPreferencesUseCase.self)!,
-                nextActionGuideUseCase: resolver.resolve(HydrationNextActionGuideUseCase.self)!,
-                widgetTimelineReloader: resolver.resolve((any WidgetTimelineReloading).self)!
-            )
+            let waterUseCase = resolver.resolve(DrinkWaterUseCase.self)!
+            let userPreferencesUseCase = resolver.resolve(UserPreferencesUseCase.self)!
+            let nextActionGuideUseCase = resolver.resolve(HydrationNextActionGuideUseCase.self)!
+            let widgetTimelineReloader = resolver.resolve((any WidgetTimelineReloading).self)!
+
+            return MainActor.assumeIsolated {
+                DrinkWaterViewModel(
+                    waterUseCase: waterUseCase,
+                    userPreferencesUseCase: userPreferencesUseCase,
+                    nextActionGuideUseCase: nextActionGuideUseCase,
+                    widgetTimelineReloader: widgetTimelineReloader
+                )
+            }
         }
         .inObjectScope(.container)
 
@@ -123,21 +130,34 @@ public final class PreviewAssembly: Assembly {
         }
 
         container.register(HydrationInsightViewModel.self) { resolver in
-            HydrationInsightViewModel(
-                waterUseCase: resolver.resolve(DrinkWaterUseCase.self)!,
-                progressUseCase: resolver.resolve(HydrationProgressUseCase.self)!,
-                routineAdherenceUseCase: resolver.resolve(HydrationRoutineAdherenceUseCase.self)!,
-                routineUseCase: resolver.resolve(RoutineUseCase.self)!
-            )
+            let waterUseCase = resolver.resolve(DrinkWaterUseCase.self)!
+            let progressUseCase = resolver.resolve(HydrationProgressUseCase.self)!
+            let routineAdherenceUseCase = resolver.resolve(HydrationRoutineAdherenceUseCase.self)!
+            let routineUseCase = resolver.resolve(RoutineUseCase.self)!
+
+            return MainActor.assumeIsolated {
+                HydrationInsightViewModel(
+                    waterUseCase: waterUseCase,
+                    progressUseCase: progressUseCase,
+                    routineAdherenceUseCase: routineAdherenceUseCase,
+                    routineUseCase: routineUseCase
+                )
+            }
         }
         .inObjectScope(.container)
 
         container.register(ChallengeViewModel.self) { resolver in
-            ChallengeViewModel(
-                challengeUseCase: resolver.resolve(ChallengeUseCase.self)!,
-                personalizedChallengeUseCase: resolver.resolve(PersonalizedChallengeUseCase.self)!,
-                progressUseCase: resolver.resolve(HydrationProgressUseCase.self)!
-            )
+            let challengeUseCase = resolver.resolve(ChallengeUseCase.self)!
+            let personalizedChallengeUseCase = resolver.resolve(PersonalizedChallengeUseCase.self)!
+            let progressUseCase = resolver.resolve(HydrationProgressUseCase.self)!
+
+            return MainActor.assumeIsolated {
+                ChallengeViewModel(
+                    challengeUseCase: challengeUseCase,
+                    personalizedChallengeUseCase: personalizedChallengeUseCase,
+                    progressUseCase: progressUseCase
+                )
+            }
         }
         .inObjectScope(.container)
 
@@ -195,26 +215,33 @@ public final class PreviewAssembly: Assembly {
         container.register(HealthKitPermissionViewModel.self) { resolver in
             let healthKitUseCase = resolver.resolve(HealthKitUseCase.self)!
 
-            HealthKitPermissionViewModel(
-                healthKitUseCase: healthKitUseCase
-            )
+            return MainActor.assumeIsolated {
+                HealthKitPermissionViewModel(
+                    healthKitUseCase: healthKitUseCase
+                )
+            }
         }
         .inObjectScope(.container)
 
         container.register(BodyProfileViewModel.self) { resolver in
-            MainActor.assumeIsolated {
+            let bodyProfileUseCase = resolver.resolve(BodyProfileUseCase.self)!
+
+            return MainActor.assumeIsolated {
                 BodyProfileViewModel(
-                    bodyProfileUseCase: resolver.resolve(BodyProfileUseCase.self)!
+                    bodyProfileUseCase: bodyProfileUseCase
                 )
             }
         }
         .inObjectScope(.container)
 
         container.register(HydrationGoalRecommendationViewModel.self) { resolver in
-            MainActor.assumeIsolated {
+            let useCase = resolver.resolve(HydrationGoalRecommendationUseCase.self)!
+            let progressUseCase = resolver.resolve(HydrationProgressUseCase.self)!
+
+            return MainActor.assumeIsolated {
                 HydrationGoalRecommendationViewModel(
-                    useCase: resolver.resolve(HydrationGoalRecommendationUseCase.self)!,
-                    progressUseCase: resolver.resolve(HydrationProgressUseCase.self)!
+                    useCase: useCase,
+                    progressUseCase: progressUseCase
                 )
             }
         }

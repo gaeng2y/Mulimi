@@ -1,7 +1,7 @@
 import AccountDomain
 import MulimiAnalytics
 import MulimiPlatform
-import HydrationReminderDomain
+import HydrationReminderTesting
 import RoutineDomain
 import Foundation
 import Testing

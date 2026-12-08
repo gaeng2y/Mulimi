@@ -56,7 +56,7 @@ let project = Project(
                 .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine")),
                 .project(target: "RoutinePresentation", path: .relativeToRoot("Project/Features/Routine")),
                 .project(
-                    target: "HydrationReminderDomain",
+                    target: "HydrationReminderInterface",
                     path: .relativeToRoot("Project/Features/HydrationReminder")
                 ),
                 .project(target: "Localization", path: .relativeToRoot("Project/Shared/Localization"))
@@ -84,7 +84,6 @@ let project = Project(
             sources: .paths([
                 .relativeToCurrentFile("Presentation/Tests/**"),
                 .relativeToRoot("Project/Features/TestSupport/Presentation/MockAnalyticsUseCase.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockHydrationReminderUseCase.swift"),
                 .relativeToRoot("Project/Features/TestSupport/Presentation/MockSignInUseCase.swift"),
                 .relativeToRoot("Project/Features/TestSupport/Presentation/MockUserPreferencesUseCase.swift")
             ]),
@@ -94,7 +93,7 @@ let project = Project(
                 .project(target: "MulimiPlatform", path: .relativeToRoot("Project/Core/Platform")),
                 .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine")),
                 .project(
-                    target: "HydrationReminderDomain",
+                    target: "HydrationReminderTesting",
                     path: .relativeToRoot("Project/Features/HydrationReminder")
                 )
             ]

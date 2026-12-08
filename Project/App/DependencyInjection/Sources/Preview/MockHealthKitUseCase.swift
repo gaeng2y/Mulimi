@@ -35,23 +35,13 @@ public final class MockHealthKitUseCase: HealthKitUseCase, @unchecked Sendable {
         let calendar = Calendar.current
         let today = Date()
 
-        return [
+        return [-1, -3, -5].map { hours in
             HydrationRecord(
                 id: UUID(),
-                amount: 250.0,
-                date: calendar.date(byAdding: .hour, value: -1, to: today) ?? today
-            ),
-            HydrationRecord(
-                id: UUID(),
-                amount: 250.0,
-                date: calendar.date(byAdding: .hour, value: -3, to: today) ?? today
-            ),
-            HydrationRecord(
-                id: UUID(),
-                amount: 250.0,
-                date: calendar.date(byAdding: .hour, value: -5, to: today) ?? today
+                date: calendar.date(byAdding: .hour, value: hours, to: today) ?? today,
+                mililiter: HydrationServing.defaultGlassML
             )
-        ]
+        }
     }
 
     public func fetchBodyProfile() async throws -> BodyProfile {

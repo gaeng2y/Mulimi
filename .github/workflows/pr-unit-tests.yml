@@ -110,7 +110,7 @@ jobs:
             HydrationDomain HydrationData HydrationPresentation \
             RoutineDomain RoutineData RoutinePresentation \
             ChallengeDomain ChallengeData ChallengePresentation \
-            HydrationReminderDomain HydrationReminderData HydrationReminderPresentation; do
+            HydrationReminderDomainImplement HydrationReminderDataImplement HydrationReminderPresentation; do
             echo "Running tests for $SCHEME"
             tuist xcodebuild test \
               -workspace Mulimi.xcworkspace \

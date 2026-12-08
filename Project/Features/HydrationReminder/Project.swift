@@ -19,22 +19,44 @@ let project = Project(
     ),
     targets: [
         .target(
-            name: "HydrationReminderDomain",
+            name: "HydrationReminderModel",
             destinations: .iOS,
             product: .framework,
-            bundleId: "\(bundleId).Domain",
+            bundleId: "\(bundleId).Model",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Domain/Sources/**"]
+            sources: ["Model/Sources/**"]
         ),
         .target(
-            name: "HydrationReminderData",
+            name: "HydrationReminderInterface",
             destinations: .iOS,
             product: .framework,
-            bundleId: "\(bundleId).Data",
+            bundleId: "\(bundleId).Interface",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Data/Sources/**"],
+            sources: ["Interface/Sources/**"],
+            dependencies: [.target(name: "HydrationReminderModel")]
+        ),
+        .target(
+            name: "HydrationReminderDomainImplement",
+            destinations: .iOS,
+            product: .framework,
+            bundleId: "\(bundleId).DomainImplement",
+            deploymentTargets: .iOS("26.0"),
+            sources: ["Implement/Domain/Sources/**"],
             dependencies: [
-                .target(name: "HydrationReminderDomain"),
+                .target(name: "HydrationReminderInterface"),
+                .target(name: "HydrationReminderModel")
+            ]
+        ),
+        .target(
+            name: "HydrationReminderDataImplement",
+            destinations: .iOS,
+            product: .framework,
+            bundleId: "\(bundleId).DataImplement",
+            deploymentTargets: .iOS("26.0"),
+            sources: ["Implement/Data/Sources/**"],
+            dependencies: [
+                .target(name: "HydrationReminderInterface"),
+                .target(name: "HydrationReminderModel"),
                 .project(
                     target: "Localization",
                     path: .relativeToRoot("Project/Shared/Localization")
@@ -51,9 +73,10 @@ let project = Project(
             product: .framework,
             bundleId: "\(bundleId).Presentation",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Presentation/Sources/**"],
+            sources: ["Implement/Presentation/Sources/**"],
             dependencies: [
-                .target(name: "HydrationReminderDomain"),
+                .target(name: "HydrationReminderInterface"),
+                .target(name: "HydrationReminderModel"),
                 .project(
                     target: "MulimiAnalytics",
                     path: .relativeToRoot("Project/Core/Analytics")
@@ -65,26 +88,40 @@ let project = Project(
             ]
         ),
         .target(
-            name: "HydrationReminderDomainTests",
+            name: "HydrationReminderTesting",
+            destinations: .iOS,
+            product: .framework,
+            bundleId: "\(bundleId).Testing",
+            deploymentTargets: .iOS("26.0"),
+            sources: ["Testing/Sources/**"],
+            dependencies: [
+                .target(name: "HydrationReminderInterface"),
+                .target(name: "HydrationReminderModel")
+            ]
+        ),
+        .target(
+            name: "HydrationReminderDomainImplementTests",
             destinations: .iOS,
             product: .unitTests,
             bundleId: "\(bundleId).Domain.Tests",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Domain/Tests/**"],
+            sources: ["Testing/Tests/Domain/**"],
             dependencies: [
-                .target(name: "HydrationReminderDomain")
+                .target(name: "HydrationReminderDomainImplement"),
+                .target(name: "HydrationReminderInterface"),
+                .target(name: "HydrationReminderModel")
             ]
         ),
         .target(
-            name: "HydrationReminderDataTests",
+            name: "HydrationReminderDataImplementTests",
             destinations: .iOS,
             product: .unitTests,
             bundleId: "\(bundleId).Data.Tests",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Data/Tests/**"],
+            sources: ["Testing/Tests/Data/**"],
             dependencies: [
-                .target(name: "HydrationReminderData"),
-                .target(name: "HydrationReminderDomain")
+                .target(name: "HydrationReminderDataImplement"),
+                .target(name: "HydrationReminderModel")
             ]
         ),
         .target(
@@ -94,13 +131,13 @@ let project = Project(
             bundleId: "\(bundleId).Presentation.Tests",
             deploymentTargets: .iOS("26.0"),
             sources: .paths([
-                .relativeToCurrentFile("Presentation/Tests/**"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockAnalyticsUseCase.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockHydrationReminderUseCase.swift")
+                .relativeToCurrentFile("Testing/Tests/Presentation/**"),
+                .relativeToRoot("Project/Features/TestSupport/Presentation/MockAnalyticsUseCase.swift")
             ]),
             dependencies: [
                 .target(name: "HydrationReminderPresentation"),
-                .target(name: "HydrationReminderDomain"),
+                .target(name: "HydrationReminderModel"),
+                .target(name: "HydrationReminderTesting"),
                 .project(
                     target: "MulimiAnalytics",
                     path: .relativeToRoot("Project/Core/Analytics")

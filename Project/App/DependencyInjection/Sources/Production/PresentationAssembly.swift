@@ -16,7 +16,7 @@ import HydrationDomain
 import HydrationPresentation
 import RoutineDomain
 import RoutinePresentation
-import HydrationReminderDomain
+import HydrationReminderInterface
 import HydrationReminderPresentation
 import Swinject
 

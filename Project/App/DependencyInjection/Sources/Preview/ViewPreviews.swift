@@ -83,7 +83,7 @@ import SwiftUI
     let mockUserPreferencesUseCase = MockUserPreferencesUseCase()
     mockUserPreferencesUseCase.setDailyWaterLimit(2000)
 
-    ProfileRoutineView(
+    return ProfileRoutineView(
         viewModel: ProfileRoutineViewModel(
             routineUseCase: mockUseCase,
             routineRecommendationUseCase: mockRecommendationUseCase,

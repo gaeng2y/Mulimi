@@ -80,6 +80,44 @@ class UIBoundaryTests(unittest.TestCase):
         source = '.target(name: "HydrationDomain", product: .framework, dependencies: [.target(name: "MulimiUISystem")])'
         self.assertTrue(self.inspect("Project/Features/Hydration/Project.swift", source))
 
+    def test_migrated_feature_dependencies(self):
+        path = "Project/Features/HydrationReminder/Project.swift"
+        contract = self.manifest("HydrationReminderInterface", "HydrationReminderModel")
+        for target, dependency, allowed in (
+            ("HydrationReminderDomainImplement", "HydrationReminderInterface", True),
+            ("HydrationReminderDomainImplement", "HydrationReminderDataImplement", False),
+            ("HydrationReminderModel", "HydrationReminderInterface", False),
+            ("HydrationReminderPresentation", "HydrationReminderDataImplement", False),
+            ("HydrationReminderDataImplement", "HydrationReminderTesting", False),
+            ("Mulimi", "DependencyInjectionPreview", False),
+            ("HydrationReminderPresentationTests", "HydrationReminderTesting", True),
+        ):
+            with self.subTest(target=target, dependency=dependency):
+                errors = self.inspect(path, contract + "\n" + self.manifest(target, dependency))
+                self.assertEqual(not errors, allowed)
+
+    def test_migrated_source_roles(self):
+        for directory, imported in (
+            ("Model", "HealthKit"),
+            ("Interface", "Localization"),
+            ("Implement/Domain", "UserNotifications"),
+            ("Implement/Presentation", "HydrationReminderDataImplement"),
+            ("Implement/Presentation", "HydrationReminderTesting"),
+        ):
+            with self.subTest(directory=directory, imported=imported):
+                path = f"Project/Features/HydrationReminder/{directory}/Sources/File.swift"
+                self.assertTrue(self.inspect(path, "import " + imported))
+
+    def test_legacy_consumer_of_migrated_feature(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "Project/Features/HydrationReminder/Implement").mkdir(parents=True)
+            account = root / "Project/Features/Account"
+            account.mkdir()
+            (account / "Project.swift").write_text(self.manifest("AccountPresentation", "HydrationReminderDomainImplement"))
+            (account / "View.swift").write_text("import HydrationReminderPresentation")
+            self.assertEqual(len(checker.check(root)), 2)
+
     def test_comments_and_strings_are_not_imports(self):
         source = '// import DesignSystemFoundation\n/* import DesignSystem */\nlet text = "import MulimiUISystem"'
         self.assertEqual(self.inspect("Project/Features/Hydration/Domain/Sources/Entity.swift", source), [])

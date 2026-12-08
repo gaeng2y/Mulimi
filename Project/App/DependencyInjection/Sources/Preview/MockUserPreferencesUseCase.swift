@@ -15,7 +15,7 @@ import RoutineDomain
 public final class MockUserPreferencesUseCase: UserPreferencesUseCase, @unchecked Sendable {
     private var mainIcon: MainIcon = .drop
     private var dailyWaterLimit: Double = 2000
-    private var hasCompletedOnboarding = false
+    private var onboardingCompleted = false
     private var accentColor: String = "blue"
 
     public init() {}
@@ -37,11 +37,11 @@ public final class MockUserPreferencesUseCase: UserPreferencesUseCase, @unchecke
     }
 
     public func hasCompletedOnboarding() -> Bool {
-        hasCompletedOnboarding
+        onboardingCompleted
     }
 
     public func setHasCompletedOnboarding(_ completed: Bool) {
-        hasCompletedOnboarding = completed
+        onboardingCompleted = completed
     }
 
     public func getAccentColor() -> String {

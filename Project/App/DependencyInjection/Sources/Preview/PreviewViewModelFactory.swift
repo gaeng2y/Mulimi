@@ -14,6 +14,7 @@ import SwiftUI
 
 /// Preview 전용 View 확장
 /// DI 모듈에서 Presentation Layer의 View에 대한 Preview 지원
+@MainActor
 public struct PreviewViews {
 
     /// DrinkWaterView Preview 생성

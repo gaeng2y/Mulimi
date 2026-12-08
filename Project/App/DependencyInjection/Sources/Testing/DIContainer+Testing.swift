@@ -6,6 +6,10 @@
 //
 
 import DependencyInjection
+import Swinject
+
+public typealias DIContainer = DependencyInjection.DIContainer
+public typealias DIEnvironment = DependencyInjection.DIEnvironment
 
 public extension DIContainer {
     static let testing: DIContainer = {

@@ -16,8 +16,8 @@ import HydrationData
 import HydrationDomain
 import RoutineData
 import RoutineDomain
-import HydrationReminderData
-import HydrationReminderDomain
+import HydrationReminderDataImplement
+import HydrationReminderInterface
 import Swinject
 import Utils
 

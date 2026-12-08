@@ -10,7 +10,8 @@ import ChallengeDomain
 import MulimiAnalytics
 import HydrationDomain
 import RoutineDomain
-import HydrationReminderDomain
+import HydrationReminderDomainImplement
+import HydrationReminderInterface
 import Swinject
 
 public final class DomainAssembly: Assembly {
