@@ -18,8 +18,8 @@ Mulimi의 `Clean Architecture + MVVM` 경계를 유지한다.
 - `Data`는 외부 시스템과 저장소 연동을 담당한다.
 - `App`은 루트 조립과 타깃 정의를 담당한다.
 - `Widget`과 `Watch`는 앱과 다른 도메인 규칙을 만들지 않는다.
-- 기능 수직 모듈은 `Project/Features/<Feature>/{Domain,Data,Presentation}`에 둔다.
-- 기능 `Presentation`과 `Data`는 자신의 기능 `Domain`을 향해 안쪽으로 의존하고, 기능 간 의존은 명시적인 Domain 또는 공용 Presentation 타깃으로 연결한다.
+- 기능 수직 모듈은 `Project/Features/<Feature>`에 둔다. #373으로 이관한 수분 리마인더에서는 `Interface → Model`을 향해 `Implement/Domain`, `Implement/Data`, `Implement/Presentation`의 세 타깃이 각각 의존한다. [타깃 이관표](../project-architecture-and-dependencies.md#hydration-reminder-migration)
+- 미이관 기능의 `Presentation`과 `Data`는 자신의 기능 `Domain`을 향해 안쪽으로 의존하고, 기능 간 의존은 명시적인 Domain 또는 공용 Presentation 타깃으로 연결한다.
 
 ## Guardrails
 
@@ -33,7 +33,7 @@ Mulimi의 `Clean Architecture + MVVM` 경계를 유지한다.
 ## Checklist
 
 1. 이 변경이 어느 레이어 책임인지 먼저 정한다.
-2. 인터페이스는 `Domain`, 구현은 `Data`, 표현은 `Presentation`에 둔다.
+2. 미이관 기능은 도메인 계약을 `Domain`에 둔다. 이관한 모듈은 공개 계약을 `Interface`, 값 타입을 `Model`, 실행 정책·시스템 연동·화면 상태를 `Implement`의 해당 레이어에 둔다.
 3. 루트 상태가 필요하면 `AppSession`, 루트 내비게이션이 필요하면 `AppCoordinator`를 본다.
 4. `make arch-check`로 구조 위반 여부를 확인한다.
 

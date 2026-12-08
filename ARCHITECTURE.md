@@ -63,7 +63,8 @@ Project/
 
 ### Features
 
-- `Account`, `Hydration`, `Routine`, `Challenge`, `HydrationReminder`는 각각 `Domain`, `Data`, `Presentation` 타깃을 가진다.
+- `Account`, `Hydration`, `Routine`, `Challenge`는 각각 `Domain`, `Data`, `Presentation` 타깃을 가진다.
+- `HydrationReminder`는 권한 상태·알림 시간대를 `Model`에, UseCase·Repository 계약을 `Interface`에 둔다. `Implement/{Domain,Data,Presentation}`의 세 구현은 각각 별도 타깃에서 계약을 사용하며 앱 DI가 연결한다. 테스트 타깃은 공용 대역을 `HydrationReminderTesting`에서 가져온다. [이관표와 직접 의존성](Docs/project-architecture-and-dependencies.md#hydration-reminder-migration)
 - `WatchHydration`도 Watch 전용 `Domain`, `Data`, `Presentation` 타깃을 가진다.
 
 ### Widget
@@ -84,6 +85,7 @@ App -> Feature Presentation
 App / DependencyInjection -> Feature Presentation + Feature Data + Feature Domain
 Feature Presentation -> Feature Domain
 Feature Data -> Feature Domain
+HydrationReminder{DomainImplement,DataImplement,Presentation,Testing} -> HydrationReminderInterface -> HydrationReminderModel
 Widget -> DependencyInjection + AccountDomain + HydrationDomain + RoutineDomain
 ChallengeDomain -> RoutineDomain -> HydrationDomain -> AccountDomain
 MulimiWatch (single-target app) -> WatchDependencyInjection -> WatchHydration Presentation / Data / Domain

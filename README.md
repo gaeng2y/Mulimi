@@ -59,7 +59,8 @@
 - `Data`
   - Repository 구현체, HealthKit/UserDefaults/iCloud KVS 연동
 - `Features`
-  - `Account`, `Hydration`, `Routine`, `Challenge`, `HydrationReminder`의 `Domain / Data / Presentation` 수직 모듈
+  - `Account`, `Hydration`, `Routine`, `Challenge`의 `Domain / Data / Presentation` 수직 모듈
+  - `HydrationReminder`는 공개 계약·모델을 분리하고 유스케이스 구현, 데이터, 화면을 각각 독립 타깃으로 조립합니다. 테스트 대역은 `HydrationReminderTesting`에 둡니다.
   - `WatchHydration`은 watchOS 전용 3개 레이어
 - `Core`
   - `Analytics`, `Platform`, `CloudKit`, `HealthKit`, `Keychain` 시스템 인프라
@@ -169,8 +170,10 @@ Mulimi/
   - `CloudKit`: `MulimiCloudKit`(iCloud KVS+미러 저장소, iOS·watchOS)
   - `HealthKit`: `MulimiHealthKit`(HealthKit quantity 저장소, iOS·watchOS)
   - `Keychain`: `MulimiKeychain`(String 키 Keychain 저장소)
-- `Project/Features/Account`, `Hydration`, `Routine`, `Challenge`, `HydrationReminder`
+- `Project/Features/Account`, `Hydration`, `Routine`, `Challenge`
   - 각 기능의 `<Feature>Domain`, `<Feature>Data`, `<Feature>Presentation`
+- `Project/Features/HydrationReminder`
+  - `Interface`, `Model`, `Implement/{Domain,Data,Presentation}`, `Testing`에 코드를 둡니다. [타깃 이관표](Docs/project-architecture-and-dependencies.md#hydration-reminder-migration)
 - `Project/Features/WatchHydration`
   - `WatchHydrationDomain`, `WatchHydrationData`, `WatchHydrationPresentation`
   - `HydrationServing`, `HydrationWriteResult`, `HydrationNextActionGuide` 소스를 앱 수분 기능과 공유해 별도 컴파일하며 `HydrationDomain` 타깃에는 의존하지 않음

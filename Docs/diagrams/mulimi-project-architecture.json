@@ -7,7 +7,7 @@
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/gaeng2y/Mulimi",
-      "revision": "6fd6b9fb9cb0f3fcc9ae43f8fa73727b07dd0d51"
+      "revision": "ea67e9ef3e7a9a7ce21bee61c3c39d3401005314"
     },
     "viewBox": [
       1395,
@@ -58,13 +58,13 @@
         },
         {
           "path": "Project/App/Sources/ContentView.swift",
-          "line": 60,
+          "line": 52,
           "label": "탭·전역 내비게이션"
         },
         {
           "path": "Project/App/Sources/AppDelegate.swift",
-          "line": 11,
-          "label": "알림 액션·HydrationReminderData 직접 연결"
+          "line": 18,
+          "label": "알림 카테고리 등록"
         }
       ],
       "size": [
@@ -113,13 +113,13 @@
         },
         {
           "path": "Project/App/DependencyInjection/Sources/Production/DataAssembly.swift",
-          "line": 24,
-          "label": "Repository 구현 등록"
+          "line": 123,
+          "label": "수분 리마인더 Repository 조립"
         },
         {
           "path": "Project/App/DependencyInjection/Sources/Production/PresentationAssembly.swift",
-          "line": 22,
-          "label": "화면 상태와 ViewModel 조립"
+          "line": 201,
+          "label": "알림 권한 ViewModel 조립"
         }
       ],
       "size": [
@@ -147,9 +147,9 @@
           "label": "설정 화면의 기능 간 조합"
         },
         {
-          "path": "Project/Features/Hydration/Project.swift",
-          "line": 42,
-          "label": "화면 레이어 의존성"
+          "path": "Project/Features/HydrationReminder/Project.swift",
+          "line": 71,
+          "label": "알림 화면이 쓰는 계약·모델"
         }
       ],
       "size": [
@@ -160,9 +160,9 @@
     {
       "id": "ios-domain",
       "type": "backend",
-      "label": "Domain",
-      "sublabel": "Entity · UseCase · Repository 계약",
-      "tag": "SwiftUI·Localization 비의존",
+      "label": "도메인 모델·계약",
+      "sublabel": "Entity · UseCase · Repository",
+      "tag": "알림은 Interface → Model",
       "row": 1,
       "col": 3,
       "sources": [
@@ -172,14 +172,14 @@
           "label": "Hydration → Account"
         },
         {
-          "path": "Project/Features/Routine/Project.swift",
-          "line": 18,
-          "label": "Routine → Hydration·Account"
+          "path": "Project/Features/HydrationReminder/Project.swift",
+          "line": 30,
+          "label": "알림 계약 → 알림 모델"
         },
         {
-          "path": "Project/Features/Challenge/Project.swift",
-          "line": 18,
-          "label": "Challenge → Routine·Hydration"
+          "path": "Project/Features/HydrationReminder/Implement/Domain/Sources/HydrationReminderUseCaseImpl.swift",
+          "line": 15,
+          "label": "권한 상태별 알림 정책"
         }
       ],
       "size": [
@@ -192,7 +192,7 @@
       "type": "backend",
       "label": "Data",
       "sublabel": "Repository 구현 · DataSource",
-      "tag": "저장·인증·알림·목표 추천",
+      "tag": "수분 알림은 DataImplement",
       "row": 2,
       "col": 3,
       "sources": [
@@ -208,8 +208,8 @@
         },
         {
           "path": "Project/Features/HydrationReminder/Project.swift",
-          "line": 29,
-          "label": "알림·설정 구현"
+          "line": 51,
+          "label": "알림·설정 구현 타깃"
         }
       ],
       "size": [
@@ -258,7 +258,7 @@
         },
         {
           "path": "Project/App/DependencyInjection/Project.swift",
-          "line": 72,
+          "line": 77,
           "label": "Watch DI 타깃"
         },
         {
@@ -343,7 +343,7 @@
       "sources": [
         {
           "path": "Project/Core/HealthKit/Sources/HealthKitQuantityStore.swift",
-          "line": 63,
+          "line": 65,
           "label": "수분·신체 정보 원본"
         },
         {
@@ -473,29 +473,29 @@
   "cards": [
     {
       "dot": "cyan",
-      "title": "6개 기능 · MVVM",
+      "title": "수분 리마인더 모듈",
       "items": [
-        "iOS: Account · Hydration · Routine · Challenge · HydrationReminder",
-        "WatchHydration은 공용 수분 규칙 3개 파일을 별도 컴파일하며 iOS Domain 타깃에는 의존하지 않음",
-        "AppSession은 AccountPresentation, 전역 push는 ContentView + MulimiNavigation"
+        "Model에 알림 시간대·권한 상태, Interface에 UseCase·Repository 계약",
+        "DomainImplement · DataImplement · Presentation이 계약과 모델 사용",
+        "Testing의 공용 대역은 테스트·미리보기에서 사용"
       ]
     },
     {
       "dot": "violet",
-      "title": "화살표는 주요 의존 방향",
+      "title": "프로젝트와 직접 의존",
       "items": [
-        "2.6.0 (37) · 18개 프로젝트 · 55개 타깃 중 테스트 17개",
-        "Presentation → MulimiUISystem → DesignSystemFoundation; Domain의 UI 의존 금지",
-        "전체 직접 의존 176개; DI는 3개 레이어 조립, Persistence 2종은 현재 미참조"
+        "2.8.0 (39) · 프로젝트 18개 · 타깃 58개 중 단위 테스트 17개",
+        "Presentation → MulimiUISystem → DesignSystemFoundation",
+        "직접 의존 191개 · Watch는 수분 도메인 파일 3개를 iOS와 공유"
       ]
     },
     {
       "dot": "emerald",
       "title": "저장 경계 · 수분 원본은 HealthKit",
       "items": [
-        "목표량: iCloud KVS + App Group UserDefaults mirror",
-        "루틴·챌린지·알림 설정: App Group UserDefaults; 수분 SwiftData 원장 없음",
-        "Foundation Models·Apple 인증·알림은 기능 Data에서 연동; PostHog는 분석 Data에 격리"
+        "목표량은 iCloud KVS와 App Group UserDefaults 미러에 저장",
+        "루틴·챌린지·알림 설정은 App Group UserDefaults에 저장",
+        "Foundation Models·인증·알림은 기능 Data에서, PostHog는 분석 Data에서 연동"
       ]
     }
   ]

@@ -1,14 +1,12 @@
 # 프로젝트 전체 구조와 의존성
 
-기준: 코드 커밋 `6fd6b9fb9cb0f3fcc9ae43f8fa73727b07dd0d51` (#356), Mulimi **2.6.0 (37)**. 실제 `Project.swift` 18개와 관련 구현을 확인한 스냅샷이다. 구조도 소스 링크도 이 코드 커밋에 고정했다.
-
-재검토(2026-10-14, #358): `develop@ed71ce1`의 18개 manifest에서 55개 타깃(테스트 17개)과 직접 의존 선언 176개(내부 172개·외부 4개)를 다시 추출해 아래 표 및 소스 줄 링크와 일치함을 확인했다. UI 계층, Watch의 세 파일 공유, Persistence 미참조도 대조했다. 기존 구조도 기준 커밋부터 `Project/`, `Workspace.swift`, `Tuist/`, `XCConfig/`의 변경이 없어 원본·HTML·생성 검증 이력을 유지한다. 앱 빌드·기능 테스트는 이번 문서 작업에서 재실행하지 않았다.
+Mulimi **2.8.0 (39)**의 수분 리마인더 이관을 반영했다. 표와 구조도는 2026-12-08에 확인한 [이관 커밋 `ea67e9e`](https://github.com/gaeng2y/Mulimi/commit/ea67e9ef3e7a9a7ce21bee61c3c39d3401005314)을 기준으로 한다.
 
 [전체 구조도 열기](diagrams/mulimi-project-architecture.html) · [다이어그램 원본 JSON](diagrams/mulimi-project-architecture.json) · [라이트·다크 화면 검증](diagrams/mulimi-project-architecture.visual-check.html)
 
 ## 읽는 방법
 
-구조도는 12개 묶음으로 주요 의존 방향을 보여준다. 모든 간선을 그린 타깃 그래프는 아니며, 아래 표가 **선언된 55개 타깃과 직접 의존 선언 176개 전체**를 담는다. 이 중 17개는 테스트 타깃이고, 의존 선언은 내부 타깃 172개와 외부 제품 참조 4개다. Apple SDK의 암시적 링크와 전이 의존성은 이 개수에 포함하지 않는다.
+구조도는 주요 의존 방향을 12개 묶음으로 요약한다. 아래 표는 manifest 18개에 선언된 타깃 58개(단위 테스트 17개)와 직접 의존 191개(내부 187개, 외부 4개)를 모두 담는다. 개수는 Tuist의 명시적 의존 선언을 기준으로 센다.
 
 화살표 `A → B`는 A가 B를 참조한다는 뜻이다. DI의 객체 조립, 프레임워크 링크, 앱의 확장 포함은 같은 실행 호출 흐름이 아니다. 특히 `Data → Domain`은 Repository 계약 구현에 필요한 **컴파일 의존 방향**이다. 실행 시에는 ViewModel이 UseCase를 호출하고, 주입된 Repository 구현이 시스템에 접근한다.
 
@@ -47,9 +45,36 @@ Project/
 └── Widget/                     위젯 소스·리소스; 타깃은 App에서 선언
 ```
 
-각 기능은 `Domain / Data / Presentation`으로 나뉘며 Clean Architecture + MVVM을 따른다. iOS와 Watch의 최소 버전은 모두 26.0이다. `Workspace.swift`의 시작 프로젝트는 `Project/App`이고, 필요한 프로젝트를 의존성으로 따라간다. 따라서 저장소의 모든 선언이 제품 앱에서 사용된다는 뜻은 아니다.
+기능들은 Clean Architecture + MVVM을 따른다. 수분 리마인더는 공개 계약·모델과 구현을 분리했고, 미이관 기능은 `Domain / Data / Presentation` 타깃을 사용한다. iOS와 Watch의 최소 버전은 모두 26.0이다. `Workspace.swift`의 시작 프로젝트는 `Project/App`이고, 필요한 프로젝트를 의존성으로 따라간다. 따라서 저장소의 모든 선언이 제품 앱에서 사용된다는 뜻은 아니다.
 
 `AppSession`은 **AccountPresentation**, `AppCoordinator`는 **App 소유의 MulimiNavigation**이다. 둘 다 Core 소속이 아니다. `TestSupport`는 독립 타깃이 아니라 여러 테스트 타깃에 소스로 포함된다.
+
+<a id="hydration-reminder-migration"></a>
+## 수분 리마인더 타깃 이관 (#373)
+
+아래 타깃 이름은 모두 `HydrationReminder`로 시작한다. `Implement` 아래 세 디렉터리는 각각 독립된 프레임워크로 빌드한다. App DI는 Repository를 UseCase에, UseCase를 권한 게이트의 ViewModel에 주입한다.
+
+| 기존 소유권 | 이관한 경로 | 타깃 접미사 | 소유하는 코드 |
+| --- | --- | --- | --- |
+| Domain | `Model/Sources` | `Model` | 알림 권한 상태, 알림 시간대와 시각 |
+| Domain | `Interface/Sources` | `Interface` | 모델을 사용하는 UseCase·Repository 프로토콜 |
+| Domain | `Implement/Domain/Sources` | `DomainImplement` | 권한에 따른 예약·취소 정책 |
+| Data | `Implement/Data/Sources` | `DataImplement` | Repository, 알림 카테고리·영수증, 시스템 알림·저장소 어댑터 |
+| Presentation | `Implement/Presentation/Sources` | `Presentation` | 권한 화면, ViewModel, 분석 이벤트 구성 |
+| 여러 타깃이 직접 컴파일하던 공용 Mock | `Testing/Sources` | `Testing` | 테스트·미리보기에서 공유하는 UseCase 대역 |
+| Domain·Data·Presentation 단위 테스트 | `Testing/Tests/{Domain,Data,Presentation}` | `DomainImplementTests`, `DataImplementTests`, `PresentationTests` | 구현별 회귀 테스트와 해당 테스트 전용 대역 |
+
+`AccountPresentation`은 수분 리마인더 계약을 참조하고, 테스트와 미리보기는 대역을 조립한다. `Model`과 `Interface`는 UI·시스템 어댑터로부터 독립적이다. 세 구현 타깃 사이의 직접 의존과 제품의 `HydrationReminderTesting` 의존은 허용하지 않는다.
+
+기능과 지원 모듈의 이관 상태를 [#373](https://github.com/gaeng2y/Mulimi/issues/373)에서 추적한다.
+
+| 범위 | 이관 상태 |
+| --- | --- |
+| `Features/HydrationReminder` | 위 표의 여섯 프레임워크와 테스트 번들 세 개로 이관 |
+| `Account`, `Hydration`, `Routine`, `Challenge`, `WatchHydration` | 기존 세 레이어. Account의 수분 리마인더 소비 경로만 전환 |
+| Core·Shared, App의 DI·Navigation 지원 모듈 | 역할별 이관 대기. DI는 새 리마인더 타깃을 조립 |
+| `Mulimi`, `WidgetExtension`, `MulimiWatch` | 실행 타깃. `Mulimi`는 알림 카테고리 등록을 위해 데이터 구현에 직접 연결 |
+| `Persistence`, `PersistenceWatch` | 미참조 타깃으로 추적 |
 
 ## 실행·공유 경계
 
@@ -69,7 +94,7 @@ Project/
 
 ## 기능 간 직접 의존에서 주의할 점
 
-`ChallengeDomain → RoutineDomain → HydrationDomain → AccountDomain`이라는 주요 줄기 외에도 `ChallengeDomain → HydrationDomain`, `RoutineDomain → AccountDomain` 직접 참조가 있다. `HydrationReminderDomain`과 `WatchHydrationDomain`에는 선언된 타깃 의존성이 없다.
+`ChallengeDomain → RoutineDomain → HydrationDomain → AccountDomain`이라는 주요 줄기 외에도 `ChallengeDomain → HydrationDomain`, `RoutineDomain → AccountDomain` 직접 참조가 있다. `HydrationReminderModel`과 `WatchHydrationDomain`에는 선언된 타깃 의존성이 없다.
 
 Presentation은 자기 Domain만 참조하는 구조가 아니다. 예를 들어 `AccountPresentation`은 `HydrationPresentation`과 `RoutinePresentation`을, `ChallengePresentation`은 `RoutinePresentation`을 직접 참조해 화면을 조합한다. 현재 선언을 아래에 기록했다.
 
@@ -83,7 +108,7 @@ Presentation은 자기 Domain만 참조하는 구조가 아니다. 예를 들어
 | Apple 로그인·인증 정보 | AccountData의 AuthenticationServices 연동 + MulimiKeychain |
 | 목표 추천 | HydrationData의 Foundation Models 연동 |
 | 루틴 알림 | RoutineData의 AlarmKit 연동 |
-| 수분 리마인더 | AppDelegate → HydrationReminderData의 카테고리·실패 안내, HydrationPresentation의 액션 상태 → DrinkWaterUseCase → HealthKit |
+| 수분 리마인더 | AppDelegate → HydrationReminderDataImplement의 카테고리·실패 안내, HydrationPresentation의 액션 상태 → DrinkWaterUseCase → HealthKit |
 | 분석 | MulimiAnalytics 계약 ← MulimiAnalyticsData 구현 → PostHog |
 | UI 시스템 동작 | MulimiPlatform의 AppInfoProviding·WidgetTimelineReloading 경계 |
 
@@ -99,31 +124,34 @@ Presentation은 자기 Domain만 참조하는 구조가 아니다. 예를 들어
 
 | 타깃 (선언 위치) | 직접 의존하는 타깃·외부 제품 |
 | --- | --- |
-| [DependencyInjection](../Project/App/DependencyInjection/Project.swift#L30) | `AccountDomain`, `AccountData`, `AccountPresentation`, `ChallengeDomain`, `ChallengeData`, `ChallengePresentation`, `MulimiAnalytics`, `MulimiNavigation`, `MulimiPlatform`, `MulimiAnalyticsData`, `HydrationDomain`, `HydrationData`, `HydrationPresentation`, `HydrationReminderDomain`, `HydrationReminderData`, `HydrationReminderPresentation`, `RoutineDomain`, `RoutineData`, `RoutinePresentation`, `Utils`, `Swinject` (외부) |
-| [WatchDependencyInjection](../Project/App/DependencyInjection/Project.swift#L73) | `WatchHydrationData`, `WatchHydrationDomain`, `WatchHydrationPresentation` |
-| [DependencyInjectionPreview](../Project/App/DependencyInjection/Project.swift#L97) | `DependencyInjection`, `AccountDomain`, `AccountPresentation`, `ChallengeDomain`, `ChallengePresentation`, `MulimiAnalytics`, `MulimiNavigation`, `MulimiPlatform`, `HydrationDomain`, `HydrationPresentation`, `HydrationReminderDomain`, `HydrationReminderPresentation`, `RoutineDomain`, `RoutinePresentation`, `Swinject` (외부) |
-| [DependencyInjectionTesting](../Project/App/DependencyInjection/Project.swift#L130) | `DependencyInjection`, `AccountDomain`, `ChallengeDomain`, `MulimiAnalytics`, `HydrationDomain`, `HydrationReminderDomain`, `RoutineDomain`, `Swinject` (외부) |
-| [Mulimi](../Project/App/Project.swift#L36) | `MulimiWatch`, `WidgetExtension`, `MulimiNavigation`, `DependencyInjection`, `AccountDomain`, `AccountPresentation`, `ChallengePresentation`, `MulimiAnalytics`, `HydrationDomain`, `HydrationPresentation`, `HydrationReminderData`, `HydrationReminderPresentation`, `RoutinePresentation`, `Localization`, `Utils` |
+| [DependencyInjection](../Project/App/DependencyInjection/Project.swift#L30) | `AccountDomain`, `AccountData`, `AccountPresentation`, `ChallengeDomain`, `ChallengeData`, `ChallengePresentation`, `MulimiAnalytics`, `MulimiNavigation`, `MulimiPlatform`, `MulimiAnalyticsData`, `HydrationDomain`, `HydrationData`, `HydrationPresentation`, `HydrationReminderInterface`, `HydrationReminderDomainImplement`, `HydrationReminderDataImplement`, `HydrationReminderPresentation`, `RoutineDomain`, `RoutineData`, `RoutinePresentation`, `Utils`, `Swinject` (외부) |
+| [WatchDependencyInjection](../Project/App/DependencyInjection/Project.swift#L77) | `WatchHydrationData`, `WatchHydrationDomain`, `WatchHydrationPresentation` |
+| [DependencyInjectionPreview](../Project/App/DependencyInjection/Project.swift#L101) | `DependencyInjection`, `AccountDomain`, `AccountPresentation`, `ChallengeDomain`, `ChallengePresentation`, `MulimiAnalytics`, `MulimiNavigation`, `MulimiPlatform`, `HydrationDomain`, `HydrationPresentation`, `HydrationReminderInterface`, `HydrationReminderTesting`, `HydrationReminderPresentation`, `RoutineDomain`, `RoutinePresentation`, `Swinject` (외부) |
+| [DependencyInjectionTesting](../Project/App/DependencyInjection/Project.swift#L138) | `DependencyInjection`, `AccountDomain`, `ChallengeDomain`, `MulimiAnalytics`, `HydrationDomain`, `HydrationReminderInterface`, `HydrationReminderTesting`, `RoutineDomain`, `Swinject` (외부) |
+| [Mulimi](../Project/App/Project.swift#L36) | `MulimiWatch`, `WidgetExtension`, `MulimiNavigation`, `DependencyInjection`, `AccountDomain`, `AccountPresentation`, `ChallengePresentation`, `MulimiAnalytics`, `HydrationDomain`, `HydrationPresentation`, `HydrationReminderDataImplement`, `HydrationReminderPresentation`, `RoutinePresentation`, `Localization`, `Utils` |
 | [WidgetExtension](../Project/App/Project.swift#L110) | `AccountDomain`, `MulimiAnalytics`, `HydrationDomain`, `RoutineDomain`, `Localization`, `Utils`, `DependencyInjection` |
 | [MulimiNavigation](../Project/App/Project.swift#L152) | `RoutineDomain` |
 | [MulimiWatch](../Project/App/Project.swift#L196) | `WatchDependencyInjection` |
 
-### Features — 18개
+### Features — 21개
 
 | 타깃 (선언 위치) | 직접 의존하는 타깃·외부 제품 |
 | --- | --- |
 | [AccountDomain](../Project/Features/Account/Project.swift#L19) | 없음 |
 | [AccountData](../Project/Features/Account/Project.swift#L27) | `AccountDomain`, `MulimiCloudKit`, `MulimiKeychain`, `Utils` |
-| [AccountPresentation](../Project/Features/Account/Project.swift#L44) | `AccountDomain`, `MulimiAnalytics`, `MulimiPlatform`, `HydrationDomain`, `HydrationPresentation`, `RoutinePresentation`, `HydrationReminderDomain`, `Localization` |
+| [AccountPresentation](../Project/Features/Account/Project.swift#L44) | `AccountDomain`, `MulimiAnalytics`, `MulimiPlatform`, `HydrationDomain`, `HydrationPresentation`, `RoutineDomain`, `RoutinePresentation`, `HydrationReminderInterface`, `Localization` |
 | [ChallengeDomain](../Project/Features/Challenge/Project.swift#L19) | `HydrationDomain`, `RoutineDomain` |
 | [ChallengeData](../Project/Features/Challenge/Project.swift#L31) | `ChallengeDomain`, `Utils` |
 | [ChallengePresentation](../Project/Features/Challenge/Project.swift#L43) | `ChallengeDomain`, `MulimiAnalytics`, `HydrationDomain`, `RoutineDomain`, `RoutinePresentation`, `MulimiUISystem`, `Localization` |
 | [HydrationDomain](../Project/Features/Hydration/Project.swift#L19) | `AccountDomain` |
 | [HydrationData](../Project/Features/Hydration/Project.swift#L30) | `HydrationDomain`, `MulimiHealthKit`, `Utils` |
 | [HydrationPresentation](../Project/Features/Hydration/Project.swift#L43) | `HydrationDomain`, `AccountDomain`, `MulimiAnalytics`, `MulimiPlatform`, `RoutineDomain`, `MulimiUISystem`, `Localization` |
-| [HydrationReminderDomain](../Project/Features/HydrationReminder/Project.swift#L22) | 없음 |
-| [HydrationReminderData](../Project/Features/HydrationReminder/Project.swift#L30) | `HydrationReminderDomain`, `Localization`, `Utils` |
-| [HydrationReminderPresentation](../Project/Features/HydrationReminder/Project.swift#L49) | `HydrationReminderDomain`, `MulimiAnalytics`, `Localization` |
+| [HydrationReminderModel](../Project/Features/HydrationReminder/Project.swift#L22) | 없음 |
+| [HydrationReminderInterface](../Project/Features/HydrationReminder/Project.swift#L30) | `HydrationReminderModel` |
+| [HydrationReminderDomainImplement](../Project/Features/HydrationReminder/Project.swift#L39) | `HydrationReminderInterface`, `HydrationReminderModel` |
+| [HydrationReminderDataImplement](../Project/Features/HydrationReminder/Project.swift#L51) | `HydrationReminderInterface`, `HydrationReminderModel`, `Localization`, `Utils` |
+| [HydrationReminderPresentation](../Project/Features/HydrationReminder/Project.swift#L71) | `HydrationReminderInterface`, `HydrationReminderModel`, `MulimiAnalytics`, `Localization` |
+| [HydrationReminderTesting](../Project/Features/HydrationReminder/Project.swift#L91) | `HydrationReminderInterface`, `HydrationReminderModel` |
 | [RoutineDomain](../Project/Features/Routine/Project.swift#L19) | `AccountDomain`, `HydrationDomain` |
 | [RoutineData](../Project/Features/Routine/Project.swift#L31) | `RoutineDomain`, `Localization`, `Utils` |
 | [RoutinePresentation](../Project/Features/Routine/Project.swift#L44) | `RoutineDomain`, `AccountDomain`, `MulimiAnalytics`, `HydrationDomain`, `Localization` |
@@ -158,17 +186,17 @@ Presentation은 자기 Domain만 참조하는 구조가 아니다. 예를 들어
 | 타깃 (선언 위치) | 직접 의존하는 타깃·외부 제품 |
 | --- | --- |
 | [MulimiNavigationTests](../Project/App/Project.swift#L174) | `MulimiNavigation` |
-| [AccountDomainTests](../Project/Features/Account/Project.swift#L65) | `AccountDomain` |
-| [AccountPresentationTests](../Project/Features/Account/Project.swift#L78) | `AccountPresentation`, `MulimiAnalytics`, `MulimiPlatform`, `HydrationReminderDomain` |
+| [AccountDomainTests](../Project/Features/Account/Project.swift#L66) | `AccountDomain` |
+| [AccountPresentationTests](../Project/Features/Account/Project.swift#L79) | `AccountPresentation`, `MulimiAnalytics`, `MulimiPlatform`, `RoutineDomain`, `HydrationReminderTesting` |
 | [ChallengeDomainTests](../Project/Features/Challenge/Project.swift#L60) | `ChallengeDomain`, `HydrationDomain`, `RoutineDomain` |
 | [ChallengeDataTests](../Project/Features/Challenge/Project.swift#L79) | `ChallengeData`, `ChallengeDomain` |
 | [ChallengePresentationTests](../Project/Features/Challenge/Project.swift#L88) | `ChallengePresentation`, `MulimiAnalytics`, `HydrationDomain`, `RoutineDomain`, `Localization` |
 | [HydrationDomainTests](../Project/Features/Hydration/Project.swift#L60) | `HydrationDomain`, `AccountDomain` |
 | [HydrationDataTests](../Project/Features/Hydration/Project.swift#L78) | `HydrationData`, `HydrationDomain` |
 | [HydrationPresentationTests](../Project/Features/Hydration/Project.swift#L87) | `HydrationPresentation`, `AccountDomain`, `MulimiAnalytics`, `MulimiPlatform`, `RoutineDomain`, `Localization` |
-| [HydrationReminderDomainTests](../Project/Features/HydrationReminder/Project.swift#L68) | `HydrationReminderDomain` |
-| [HydrationReminderDataTests](../Project/Features/HydrationReminder/Project.swift#L79) | `HydrationReminderData`, `HydrationReminderDomain` |
-| [HydrationReminderPresentationTests](../Project/Features/HydrationReminder/Project.swift#L91) | `HydrationReminderPresentation`, `HydrationReminderDomain`, `MulimiAnalytics`, `Localization` |
+| [HydrationReminderDomainImplementTests](../Project/Features/HydrationReminder/Project.swift#L103) | `HydrationReminderDomainImplement`, `HydrationReminderInterface`, `HydrationReminderModel` |
+| [HydrationReminderDataImplementTests](../Project/Features/HydrationReminder/Project.swift#L116) | `HydrationReminderDataImplement`, `HydrationReminderModel` |
+| [HydrationReminderPresentationTests](../Project/Features/HydrationReminder/Project.swift#L128) | `HydrationReminderPresentation`, `HydrationReminderModel`, `HydrationReminderTesting`, `MulimiAnalytics`, `Localization` |
 | [RoutineDomainTests](../Project/Features/Routine/Project.swift#L59) | `RoutineDomain`, `AccountDomain`, `HydrationDomain` |
 | [RoutineDataTests](../Project/Features/Routine/Project.swift#L77) | `RoutineData`, `RoutineDomain` |
 | [RoutinePresentationTests](../Project/Features/Routine/Project.swift#L86) | `RoutinePresentation`, `AccountDomain`, `MulimiAnalytics`, `HydrationDomain`, `Localization` |
@@ -188,21 +216,21 @@ HTML은 직접 편집하지 않는다. 검증 기준은 showcase 9/9, 오류·�
 
 ## 생성 검증 결과
 
-archify로 실제 소스 참조 33개를 검증하고 HTML을 생성했다. 아래 해시는 최종 `deliver`가 검증한 원본·산출물 바이트의 SHA-256이며, 화면 검증 receipt의 HTML 해시와도 일치한다.
+구조도의 소스 참조 33개를 이관 커밋에서 확인했다. 생성·화면 검증의 HTML 해시가 일치한다.
 
 ```text
+source_revision: ea67e9ef3e7a9a7ce21bee61c3c39d3401005314
 diagram_type: architecture
 output: Docs/diagrams/mulimi-project-architecture.html
-specification_sha256: 5f0bdf01118ea7c8dad79fda0de20d12b13d3022460cbf83dfe795b6b629c9eb
-specification_bytes: 13099
-artifact_sha256: b04e846b3619c83e7220d9d41dd8b999e292aa6ff450f7ceff43b162325f1657
-artifact_bytes: 724193
+specification_sha256: ba9872d40df688b1532ca095427554719cf33e3531169ad95b4e558b8221bae8
+specification_bytes: 13078
+artifact_sha256: 03183e482dd972fab348fa24dbc55b4ac29b28292bce91cd19866ef617ded305
+artifact_bytes: 724261
 validation: 9/9 showcase, 0 errors, 0 warnings
 visual_review: passed
-correction_rounds: 2 (소스 커밋·기존 타깃 위치 확정; 레이아웃 수정 0회)
 ```
 
-화면 검증: 1440×900, 1600×1000, 1920×1080, 2048×1320에서 가로·세로 넘침 없음. 1440×900과 2048×1320의 라이트·다크 캡처 4장을 직접 확인했다. READ·정지 화면 기준이다. 자동 검증 receipt의 `visualReview: pending`과 별도로 캡처를 직접 확인했다.
+1440×900, 1600×1000, 1920×1080, 2048×1320에서 가로·세로 넘침과 범례·탐색 도구 겹침이 없었다. [라이트·다크 캡처 4장](diagrams/mulimi-project-architecture.visual-check.html)에서 노드 이름, 연결선, 수분 리마인더 설명을 직접 확인했다. READ·정지 화면 기준이다.
 
 저장소 검증(2026-10-10, #356): Xcode **27.0 (27A266a)**, Tuist **4.205.0**. `make lint` 328개 파일 위반 0, `make arch-check`, 경계 fixture 7개, `tuist generate --no-open` 통과. iPhone 17e/iOS 26.5에서 MulimiUISystem 5개(9건), Hydration Domain/Data/Presentation 67/7/104개, Challenge Domain/Data/Presentation 10/3/6개 통과. Mulimi 서명 없는 iOS Debug 빌드도 성공했다. UI 비교와 접근성 확인 결과는 [#356 실행 기록](exec-plans/completed/2026-10-10-issue-356-design-system.md)에 남긴다.
 
@@ -218,6 +246,6 @@ correction_rounds: 2 (소스 커밋·기존 타깃 위치 확정; 레이아웃 �
 
 [#321 실행 당시](exec-plans/active/2026-09-18-issue-321-notification-quick-log.md) 전체 빌드를 막던 WatchKit 확장 형식은 [Apple의 단일 타깃 전환 지침](https://developer.apple.com/documentation/watchos-apps/migrating-to-a-single-target-watchos-app)에 맞춰 제거했다. 이후 드러난 `AppDelegate`의 Swift 6 전송 오류도 알림 객체 대신 `String`·`Date`·`Bool` 값만 MainActor에 전달하도록 수정했다. 실기기 서명·설치와 HealthKit 권한 동작은 이번 서명 없는 빌드 검증에 포함하지 않았다.
 
-#321에서는 AppDelegate가 HydrationReminderData의 카테고리·전달 영수증·실패 안내를 직접 호출한다. 영수증은 `UserDefaults.standard`에 요청별 마지막 성공 전달 시각만 보관하고, 실제 수분 기록과 중복 방지 sync metadata는 HealthKit에 둔다.
+AppDelegate는 #321에서 추가한 알림 카테고리·전달 영수증·실패 안내를 `HydrationReminderDataImplement`에서 호출한다. 영수증은 `UserDefaults.standard`에 요청별 마지막 성공 전달 시각만 보관하고, 실제 수분 기록과 중복 방지 sync metadata는 HealthKit에 둔다.
 
 #350에서는 WatchHydrationTests를 추가해 실제 Data 오류 전파, 저장 전 조회 실패, 저장·초기화 후 조회 실패와 날짜 경계를 검증한다. 수분 조회는 오류를 던지는 계약이며 마지막 정상 값은 화면 메모리에만 남는다. 위젯은 실패 상태로 앱의 기존 기록 딥링크를 연다.

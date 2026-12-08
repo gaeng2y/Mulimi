@@ -84,7 +84,7 @@ SignIn
 - `Project/Features/Hydration/Presentation/Sources/ViewModel/HydrationStarterPlanViewModel.swift`
 - `Project/App/Sources/RootView.swift`
 - `Project/Features/Account/Presentation/Sources/View/Authentication/OnboardingView.swift`
-- `Project/Features/HydrationReminder/Presentation/Sources/View/HydrationReminderPermissionGateView.swift`
+- `Project/Features/HydrationReminder/Implement/Presentation/Sources/View/HydrationReminderPermissionGateView.swift`
 - `Project/Features/Hydration/Presentation/Sources/View/Authentication/HealthKitPermissionGateView.swift`
 
 ## Related Docs
