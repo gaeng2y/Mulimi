@@ -16,52 +16,73 @@ let project = Project(
     ),
     targets: [
         .target(
-            name: "WatchHydrationDomain",
+            name: "WatchHydrationModel",
             destinations: [.appleWatch],
             product: .framework,
-            bundleId: "\(bundleId).Domain",
+            bundleId: "\(bundleId).Model",
             deploymentTargets: .watchOS("26.0"),
             sources: .paths([
-                .relativeToCurrentFile("Domain/Sources/**"),
-                .relativeToRoot("Project/Features/Hydration/Domain/Sources/Entity/HydrationNextActionGuide.swift"),
-                .relativeToRoot("Project/Features/Hydration/Domain/Sources/Entity/HydrationServing.swift"),
-                .relativeToRoot("Project/Features/Hydration/Domain/Sources/Entity/HydrationWriteResult.swift")
+                .relativeToCurrentFile("Model/Sources/**"),
+                .relativeToRoot("Project/Features/Hydration/Model/Sources/HydrationNextActionGuide.swift"),
+                .relativeToRoot("Project/Features/Hydration/Model/Sources/HydrationServing.swift"),
+                .relativeToRoot("Project/Features/Hydration/Model/Sources/HydrationWriteResult.swift")
             ])
         ),
         .target(
-            name: "WatchHydrationData",
+            name: "WatchHydrationInterface",
             destinations: [.appleWatch],
             product: .framework,
-            bundleId: "\(bundleId).Data",
+            bundleId: "\(bundleId).Interface",
             deploymentTargets: .watchOS("26.0"),
-            sources: ["Data/Sources/**"],
+            sources: ["Interface/Sources/**"],
             dependencies: [
-                .target(name: "WatchHydrationDomain"),
-                .project(target: "MulimiCloudKit", path: .relativeToRoot("Project/Core/CloudKit")),
-                .project(target: "MulimiHealthKit", path: .relativeToRoot("Project/Core/HealthKit"))
+                .target(name: "WatchHydrationModel")
             ]
         ),
         .target(
-            name: "WatchHydrationPresentation",
+            name: "WatchHydrationImplement",
             destinations: [.appleWatch],
             product: .framework,
-            bundleId: "\(bundleId).Presentation",
+            bundleId: "\(bundleId).Implement",
             deploymentTargets: .watchOS("26.0"),
-            sources: ["Presentation/Sources/**"],
-            dependencies: [.target(name: "WatchHydrationDomain")]
+            sources: ["Implement/**"],
+            dependencies: [
+                .project(target: "MulimiCloudKitImplement", path: .relativeToRoot("Project/Core/CloudKit")),
+                .project(target: "MulimiCloudKitInterface", path: .relativeToRoot("Project/Core/CloudKit")),
+                .project(target: "MulimiHealthKitImplement", path: .relativeToRoot("Project/Core/HealthKit")),
+                .project(target: "MulimiHealthKitInterface", path: .relativeToRoot("Project/Core/HealthKit")),
+                .project(target: "MulimiHealthKitModel", path: .relativeToRoot("Project/Core/HealthKit")),
+                .target(name: "WatchHydrationInterface"),
+                .target(name: "WatchHydrationModel")
+            ]
         ),
         .target(
-            name: "WatchHydrationTests",
+            name: "WatchHydrationTesting",
+            destinations: [.appleWatch],
+            product: .framework,
+            bundleId: "\(bundleId).Testing",
+            deploymentTargets: .watchOS("26.0"),
+            sources: ["Testing/Sources/**"],
+            dependencies: [
+                .target(name: "WatchHydrationInterface"),
+                .target(name: "WatchHydrationModel")
+            ]
+        ),
+        .target(
+            name: "WatchHydrationImplementTests",
             destinations: [.appleWatch],
             product: .unitTests,
-            bundleId: "\(bundleId).Tests",
+            bundleId: "\(bundleId).ImplementTests",
             deploymentTargets: .watchOS("26.0"),
-            sources: ["Presentation/Tests/**"],
+            sources: ["Testing/Tests/**"],
             dependencies: [
-                .target(name: "WatchHydrationDomain"),
-                .target(name: "WatchHydrationData"),
-                .target(name: "WatchHydrationPresentation"),
-                .project(target: "MulimiHealthKit", path: .relativeToRoot("Project/Core/HealthKit"))
+                .project(target: "MulimiHealthKitImplement", path: .relativeToRoot("Project/Core/HealthKit")),
+                .project(target: "MulimiHealthKitInterface", path: .relativeToRoot("Project/Core/HealthKit")),
+                .project(target: "MulimiHealthKitModel", path: .relativeToRoot("Project/Core/HealthKit")),
+                .target(name: "WatchHydrationImplement"),
+                .target(name: "WatchHydrationInterface"),
+                .target(name: "WatchHydrationModel"),
+                .target(name: "WatchHydrationTesting")
             ]
         )
     ]

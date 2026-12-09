@@ -20,12 +20,12 @@ let project = Project(
     ),
     targets: [
         .target(
-            name: "Localization",
+            name: "LocalizationImplement",
             destinations: .iOS,
             product: .framework,
             bundleId: "\(bundleId).Localization",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Sources/**"],
+            sources: ["Implement/Sources/**"],
             resources: ["Resources/**"]
         )
     ]

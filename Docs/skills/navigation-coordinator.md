@@ -22,9 +22,9 @@ Mulimi의 루트 내비게이션 구조를 `ContentView + AppCoordinator` 기준
 ## Where to look
 
 - 루트 내비게이션: `Project/App/Sources/ContentView.swift`
-- 라우터: `Project/App/Navigation/Sources/AppCoordinator.swift`
-- App 라우트 enum: `Project/App/Navigation/Sources/AppRoute.swift`
-- feature 라우트 예시: `Project/Features/Account/Presentation/Sources/Navigation/AccountRoute.swift`
+- 라우터: `Project/App/Navigation/Implement/Sources/AppCoordinator.swift`
+- App 라우트 enum: `Project/App/Navigation/Model/Sources/AppRoute.swift`
+- feature 라우트 예시: `Project/Features/Account/Implement/Presentation/Sources/Navigation/AccountRoute.swift`
 
 ## Checklist
 

@@ -30,7 +30,7 @@ Onboarding 완료
 
 ## Reminder Schedule
 
-- 슬롯 정책은 `HydrationReminderSlot`(Domain)이 SSOT다: 아침 9:00, 오후 14:00, 저녁 20:00.
+- `HydrationReminderModel`의 `HydrationReminderSlot`이 아침 9:00, 오후 14:00, 저녁 20:00 알림 시간을 정의한다.
 - 슬롯 3개 × 요일 7개 = 21개의 반복 `UNCalendarNotificationTrigger`로 스케줄한다.
 - 문구는 슬롯별 제목 + 요일에 따라 로테이션되는 본문 3종(듀오링고식 톤)이다. 토→일 주 경계를 포함해 같은 슬롯에서 같은 본문이 이틀 연속 반복되지 않는다.
 - 알림 식별자는 `hydrationReminder.<slot>.<weekday>`로 고정하고, 취소는 이 프리픽스만 대상으로 한다.
@@ -66,15 +66,15 @@ Onboarding 완료
 
 ## Related Code
 
-- `Project/Features/HydrationReminder/Domain/Sources/HydrationReminderSlot.swift`
-- `Project/Features/HydrationReminder/Domain/Sources/HydrationReminderUseCase.swift`
-- `Project/Features/HydrationReminder/Domain/Sources/HydrationReminderUseCaseImpl.swift`
-- `Project/Features/HydrationReminder/Data/Sources/DataSource/HydrationReminderNotificationDataSource.swift`
-- `Project/Features/HydrationReminder/Data/Sources/Repository/HydrationReminderRepositoryImpl.swift`
-- `Project/Features/HydrationReminder/Presentation/Sources/ViewModel/HydrationReminderPermissionViewModel.swift`
-- `Project/Features/HydrationReminder/Presentation/Sources/View/HydrationReminderPermissionGateView.swift`
+- `Project/Features/HydrationReminder/Model/Sources/HydrationReminderSlot.swift`
+- `Project/Features/HydrationReminder/Interface/Sources/HydrationReminderUseCase.swift`
+- `Project/Features/HydrationReminder/Implement/Domain/Sources/HydrationReminderUseCaseImpl.swift`
+- `Project/Features/HydrationReminder/Implement/Data/Sources/DataSource/HydrationReminderNotificationDataSource.swift`
+- `Project/Features/HydrationReminder/Implement/Data/Sources/Repository/HydrationReminderRepositoryImpl.swift`
+- `Project/Features/HydrationReminder/Implement/Presentation/Sources/ViewModel/HydrationReminderPermissionViewModel.swift`
+- `Project/Features/HydrationReminder/Implement/Presentation/Sources/View/HydrationReminderPermissionGateView.swift`
 - `Project/App/Sources/RootView.swift`
-- `Project/App/Navigation/Sources/AppCoordinator.swift`
+- `Project/App/Navigation/Implement/Sources/AppCoordinator.swift`
 - `Project/App/Sources/AppDelegate.swift`
 
 ## Related Docs

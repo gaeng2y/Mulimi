@@ -1,5 +1,5 @@
 import SwiftUI
-import WatchDependencyInjection
+import WatchDependencyInjectionImplement
 
 @main
 @MainActor

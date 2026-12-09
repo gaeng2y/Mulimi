@@ -5,8 +5,8 @@
 //  Created by Kyeongmo Yang on 2023/06/24.
 //
 
-import WidgetKit
 import SwiftUI
+import WidgetKit
 
 @main
 struct DrinkWaterWidgetBundle: WidgetBundle {

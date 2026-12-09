@@ -16,12 +16,23 @@ let project = Project(
     ),
     targets: [
         .target(
-            name: "MulimiCloudKit",
+            name: "MulimiCloudKitInterface",
+            destinations: [.iPhone, .iPad, .appleWatch],
+            product: .framework,
+            bundleId: "\(bundleId).Interface",
+            deploymentTargets: .multiplatform(iOS: "26.0", watchOS: "26.0"),
+            sources: ["Interface/Sources/**"]
+        ),
+        .target(
+            name: "MulimiCloudKitImplement",
             destinations: [.iPhone, .iPad, .appleWatch],
             product: .framework,
             bundleId: bundleId,
             deploymentTargets: .multiplatform(iOS: "26.0", watchOS: "26.0"),
-            sources: ["Sources/**"]
+            sources: ["Implement/Sources/**"],
+            dependencies: [
+                .target(name: "MulimiCloudKitInterface")
+            ]
         )
     ]
 )

@@ -5,11 +5,11 @@
 //  Created by Kyeongmo Yang on 2023/06/24.
 //
 
-import DependencyInjection
-import HydrationReminderPresentation
-import AccountPresentation
-import HydrationPresentation
-import MulimiNavigation
+import AccountImplement
+import DependencyInjectionImplement
+import HydrationImplement
+import HydrationReminderImplement
+import MulimiNavigationImplement
 import SwiftUI
 
 @main

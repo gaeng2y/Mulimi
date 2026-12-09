@@ -26,14 +26,13 @@ let project = Project(
     ),
     targets: [
         .target(
-            name: "DesignSystemFoundation",
+            name: "DesignSystemFoundationImplement",
             destinations: .iOS,
             product: .framework,
             bundleId: "\(bundleId).DesignSystemFoundation",
             deploymentTargets: .iOS("26.0"),
             infoPlist: .default,
-            sources: ["Sources/**"],
-            dependencies: []
+            sources: ["Implement/Sources/**"]
         )
     ]
 )

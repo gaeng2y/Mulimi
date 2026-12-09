@@ -6,13 +6,15 @@
 //  Copyright © 2025 gaeng2y. All rights reserved.
 //
 
-import DependencyInjection
-import Localization
-import AccountPresentation
-import ChallengePresentation
-import HydrationPresentation
-import MulimiNavigation
-import RoutinePresentation
+import AccountImplement
+import AccountModel
+import ChallengeImplement
+import DependencyInjectionImplement
+import HydrationImplement
+import LocalizationImplement
+import MulimiNavigationImplement
+import MulimiNavigationModel
+import RoutineImplement
 import SwiftUI
 
 struct ContentView: View {

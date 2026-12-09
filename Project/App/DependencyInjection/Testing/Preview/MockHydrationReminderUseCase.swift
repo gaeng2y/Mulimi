@@ -1,0 +1,3 @@
+import HydrationReminderTesting
+
+public typealias MockHydrationReminderUseCase = HydrationReminderTesting.MockHydrationReminderUseCase

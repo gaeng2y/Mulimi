@@ -1,5 +1,3 @@
-import AccountPresentation
-import HydrationPresentation
 //
 //  RootView.swift
 //  Mulimi
@@ -8,7 +6,9 @@ import HydrationPresentation
 //  Copyright © 2025 gaeng2y. All rights reserved.
 //
 
-import HydrationReminderPresentation
+import AccountImplement
+import HydrationImplement
+import HydrationReminderImplement
 import SwiftUI
 
 public struct RootView<Content: View>: View {

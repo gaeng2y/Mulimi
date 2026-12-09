@@ -1,4 +1,4 @@
-import Localization
+import LocalizationImplement
 import SwiftUI
 import WidgetKit
 

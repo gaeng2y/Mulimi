@@ -7,7 +7,7 @@
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/gaeng2y/Mulimi",
-      "revision": "6fd6b9fb9cb0f3fcc9ae43f8fa73727b07dd0d51"
+      "revision": "17f42c932e44cc5d37d568f20b36728d12d20c53"
     },
     "viewBox": [
       1395,
@@ -53,18 +53,18 @@
       "sources": [
         {
           "path": "Project/App/Sources/RootView.swift",
-          "line": 40,
+          "line": 14,
           "label": "인증·온보딩·권한 게이트"
         },
         {
           "path": "Project/App/Sources/ContentView.swift",
-          "line": 60,
+          "line": 54,
           "label": "탭·전역 내비게이션"
         },
         {
           "path": "Project/App/Sources/AppDelegate.swift",
-          "line": 11,
-          "label": "알림 액션·HydrationReminderData 직접 연결"
+          "line": 19,
+          "label": "알림 카테고리 등록"
         }
       ],
       "size": [
@@ -83,12 +83,12 @@
       "sources": [
         {
           "path": "Project/App/Project.swift",
-          "line": 110,
-          "label": "타깃·Localization 직접 참조"
+          "line": 103,
+          "label": "WidgetExtension"
         },
         {
           "path": "Project/App/Sources/AppIntents/LogWaterAppIntent.swift",
-          "line": 98,
+          "line": 67,
           "label": "앱과 공유하는 기록 Intent"
         }
       ],
@@ -109,17 +109,17 @@
         {
           "path": "Project/App/DependencyInjection/Project.swift",
           "line": 29,
-          "label": "제품·미리보기·테스트 DI"
+          "label": "DependencyInjectionImplement"
         },
         {
-          "path": "Project/App/DependencyInjection/Sources/Production/DataAssembly.swift",
-          "line": 24,
-          "label": "Repository 구현 등록"
+          "path": "Project/App/DependencyInjection/Implement/Production/DataAssembly.swift",
+          "line": 123,
+          "label": "수분 리마인더 Repository 조립"
         },
         {
-          "path": "Project/App/DependencyInjection/Sources/Production/PresentationAssembly.swift",
-          "line": 22,
-          "label": "화면 상태와 ViewModel 조립"
+          "path": "Project/App/DependencyInjection/Implement/Production/PresentationAssembly.swift",
+          "line": 202,
+          "label": "알림 권한 ViewModel 조립"
         }
       ],
       "size": [
@@ -132,24 +132,24 @@
       "type": "frontend",
       "label": "Presentation",
       "sublabel": "View · ViewModel · 화면 상태",
-      "tag": "AppSession은 Account 소속",
+      "tag": "Implement 내부 Presentation",
       "row": 1,
       "col": 2,
       "sources": [
         {
-          "path": "Project/Features/Account/Presentation/Sources/State/AppSession.swift",
+          "path": "Project/Features/Account/Implement/Presentation/Sources/State/AppSession.swift",
           "line": 4,
           "label": "전역 세션 상태의 실제 소속"
         },
         {
           "path": "Project/Features/Account/Project.swift",
-          "line": 43,
-          "label": "설정 화면의 기능 간 조합"
+          "line": 38,
+          "label": "AccountImplement"
         },
         {
-          "path": "Project/Features/Hydration/Project.swift",
-          "line": 42,
-          "label": "화면 레이어 의존성"
+          "path": "Project/Features/HydrationReminder/Project.swift",
+          "line": 41,
+          "label": "HydrationReminderImplement"
         }
       ],
       "size": [
@@ -160,26 +160,26 @@
     {
       "id": "ios-domain",
       "type": "backend",
-      "label": "Domain",
-      "sublabel": "Entity · UseCase · Repository 계약",
-      "tag": "SwiftUI·Localization 비의존",
+      "label": "도메인 모델·계약",
+      "sublabel": "Entity · UseCase · Repository",
+      "tag": "Interface → Model",
       "row": 1,
       "col": 3,
       "sources": [
         {
           "path": "Project/Features/Hydration/Project.swift",
-          "line": 18,
-          "label": "Hydration → Account"
+          "line": 19,
+          "label": "HydrationModel"
         },
         {
-          "path": "Project/Features/Routine/Project.swift",
-          "line": 18,
-          "label": "Routine → Hydration·Account"
+          "path": "Project/Features/HydrationReminder/Project.swift",
+          "line": 30,
+          "label": "HydrationReminderInterface"
         },
         {
-          "path": "Project/Features/Challenge/Project.swift",
-          "line": 18,
-          "label": "Challenge → Routine·Hydration"
+          "path": "Project/Features/HydrationReminder/Implement/Domain/Sources/HydrationReminderUseCaseImpl.swift",
+          "line": 15,
+          "label": "권한 상태별 알림 정책"
         }
       ],
       "size": [
@@ -192,24 +192,24 @@
       "type": "backend",
       "label": "Data",
       "sublabel": "Repository 구현 · DataSource",
-      "tag": "저장·인증·알림·목표 추천",
+      "tag": "Implement 내부 Data",
       "row": 2,
       "col": 3,
       "sources": [
         {
           "path": "Project/Features/Account/Project.swift",
-          "line": 26,
-          "label": "KVS·Keychain 어댑터 사용"
+          "line": 38,
+          "label": "AccountImplement"
         },
         {
           "path": "Project/Features/Hydration/Project.swift",
-          "line": 29,
-          "label": "HealthKit 어댑터 사용"
+          "line": 38,
+          "label": "HydrationImplement"
         },
         {
           "path": "Project/Features/HydrationReminder/Project.swift",
-          "line": 29,
-          "label": "알림·설정 구현"
+          "line": 41,
+          "label": "HydrationReminderImplement"
         }
       ],
       "size": [
@@ -228,12 +228,12 @@
       "sources": [
         {
           "path": "Project/App/Project.swift",
-          "line": 196,
-          "label": "Watch 앱·코드·리소스·권한"
+          "line": 233,
+          "label": "MulimiWatch"
         },
         {
           "path": "Project/App/Watch/Sources/App/MulimiWatchApp.swift",
-          "line": 7,
+          "line": 6,
           "label": "Watch 조립 루트 호출"
         }
       ],
@@ -247,23 +247,23 @@
       "type": "backend",
       "label": "WatchHydration",
       "sublabel": "WatchDependencyInjection",
-      "tag": "전용 3개 레이어 · 회귀 테스트",
+      "tag": "4개 역할 · Watch 단위 테스트",
       "row": 2,
       "col": 1,
       "sources": [
         {
           "path": "Project/Features/WatchHydration/Project.swift",
-          "line": 18,
-          "label": "3개 레이어·WatchHydrationTests"
+          "line": 19,
+          "label": "WatchHydrationModel"
         },
         {
           "path": "Project/App/DependencyInjection/Project.swift",
-          "line": 72,
-          "label": "Watch DI 타깃"
+          "line": 113,
+          "label": "WatchDependencyInjectionImplement"
         },
         {
-          "path": "Project/App/DependencyInjection/Sources/Watch/WatchDIContainer.swift",
-          "line": 10,
+          "path": "Project/App/DependencyInjection/Watch/Implement/Sources/WatchDIContainer.swift",
+          "line": 4,
           "label": "Swinject 없이 직접 조립"
         }
       ],
@@ -284,17 +284,17 @@
         {
           "path": "Project/Shared/MulimiUISystem/Project.swift",
           "line": 29,
-          "label": "공용 UI·Foundation 직접 의존"
+          "label": "MulimiUISystemImplement"
         },
         {
-          "path": "Project/Shared/MulimiUISystem/Sources/MulimiTheme.swift",
+          "path": "Project/Shared/MulimiUISystem/Implement/Sources/MulimiTheme.swift",
           "line": 5,
           "label": "프레임워크 번들 색상 로드"
         },
         {
           "path": "Project/Shared/Localization/Project.swift",
-          "line": 22,
-          "label": "별도 공용 현지화 모듈"
+          "line": 23,
+          "label": "LocalizationImplement"
         }
       ],
       "size": [
@@ -313,18 +313,18 @@
       "sources": [
         {
           "path": "Project/Core/Analytics/Project.swift",
-          "line": 18,
-          "label": "분석 계약·PostHog 구현 분리"
+          "line": 45,
+          "label": "MulimiAnalyticsInterface"
         },
         {
           "path": "Project/Core/HealthKit/Project.swift",
-          "line": 18,
-          "label": "iOS·Watch 공용 HealthKit"
+          "line": 27,
+          "label": "MulimiHealthKitInterface"
         },
         {
           "path": "Project/Core/CloudKit/Project.swift",
-          "line": 18,
-          "label": "iOS·Watch 공용 KVS mirror"
+          "line": 19,
+          "label": "MulimiCloudKitInterface"
         }
       ],
       "size": [
@@ -342,18 +342,18 @@
       "col": 2,
       "sources": [
         {
-          "path": "Project/Core/HealthKit/Sources/HealthKitQuantityStore.swift",
-          "line": 63,
+          "path": "Project/Core/HealthKit/Implement/Sources/HealthKitQuantityStore.swift",
+          "line": 9,
           "label": "수분·신체 정보 원본"
         },
         {
-          "path": "Project/Core/CloudKit/Sources/UbiquitousMirroredStore.swift",
-          "line": 10,
+          "path": "Project/Core/CloudKit/Implement/Sources/UbiquitousMirroredStore.swift",
+          "line": 6,
           "label": "iCloud KVS·로컬 mirror"
         },
         {
-          "path": "Project/Core/Analytics/Data/Sources/PostHogAnalyticsRepository.swift",
-          "line": 3,
+          "path": "Project/Core/Analytics/Implement/Sources/PostHogAnalyticsRepository.swift",
+          "line": 6,
           "label": "외부 분석 SDK 경계"
         }
       ],
@@ -374,10 +374,10 @@
         {
           "path": "Project/Shared/DesignSystemFoundation/Project.swift",
           "line": 29,
-          "label": "UI 기반 framework"
+          "label": "DesignSystemFoundationImplement"
         },
         {
-          "path": "Project/Shared/DesignSystemFoundation/Sources/DesignTokens.swift",
+          "path": "Project/Shared/DesignSystemFoundation/Implement/Sources/DesignTokens.swift",
           "line": 4,
           "label": "현재 사용 중인 기본 값"
         }
@@ -473,29 +473,29 @@
   "cards": [
     {
       "dot": "cyan",
-      "title": "6개 기능 · MVVM",
+      "title": "기능 모듈의 네 역할",
       "items": [
-        "iOS: Account · Hydration · Routine · Challenge · HydrationReminder",
-        "WatchHydration은 공용 수분 규칙 3개 파일을 별도 컴파일하며 iOS Domain 타깃에는 의존하지 않음",
-        "AppSession은 AccountPresentation, 전역 push는 ContentView + MulimiNavigation"
+        "Model은 값 타입, Interface는 공개 계약",
+        "Implement는 도메인·데이터·화면 구현을 함께 빌드",
+        "Testing은 테스트·프리뷰용 대역을 제공"
       ]
     },
     {
       "dot": "violet",
-      "title": "화살표는 주요 의존 방향",
+      "title": "프로젝트와 직접 의존",
       "items": [
-        "2.6.0 (37) · 18개 프로젝트 · 55개 타깃 중 테스트 17개",
-        "Presentation → MulimiUISystem → DesignSystemFoundation; Domain의 UI 의존 금지",
-        "전체 직접 의존 176개; DI는 3개 레이어 조립, Persistence 2종은 현재 미참조"
+        "2.8.0 (39) · 프로젝트 18개 · 타깃 61개 중 테스트 8개",
+        "Presentation → MulimiUISystem → DesignSystemFoundation",
+        "직접 의존 227개 · Watch와 수분 모델 3개 소스 공유"
       ]
     },
     {
       "dot": "emerald",
       "title": "저장 경계 · 수분 원본은 HealthKit",
       "items": [
-        "목표량: iCloud KVS + App Group UserDefaults mirror",
-        "루틴·챌린지·알림 설정: App Group UserDefaults; 수분 SwiftData 원장 없음",
-        "Foundation Models·Apple 인증·알림은 기능 Data에서 연동; PostHog는 분석 Data에 격리"
+        "목표량은 iCloud KVS와 App Group UserDefaults 미러에 저장",
+        "루틴·챌린지·알림 설정은 App Group UserDefaults에 저장",
+        "Foundation Models·인증·알림은 기능 Data에서, PostHog는 분석 Data에서 연동"
       ]
     }
   ]

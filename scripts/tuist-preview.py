@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and share a verified Mulimi iOS Simulator preview."""
+"""Build and share a verified Mulimi simulator or signed iPhone preview."""
 
 import argparse
 from datetime import datetime, timezone
@@ -48,14 +48,16 @@ def prepare_settings():
         if not re.fullmatch(r"[A-Z0-9]{10}", team):
             raise ValueError("TEAM_ID must be a 10-character Apple Developer team identifier.")
         path.write_text(template.replace("YOUR_TEAM_ID", team))
-        print("Created XCConfig/Secrets.xcconfig for the simulator build.")
+        print("Created XCConfig/Secrets.xcconfig for the preview build.")
 
 
-def verify_app(app, number):
+def verify_app(app, number, device=False):
+    ios = "iPhoneOS" if device else "iPhoneSimulator"
+    watch = "WatchOS" if device else "WatchSimulator"
     bundles = [
-        (app, "gaeng2y.DrinkWater", "iPhoneSimulator"),
-        (app / "PlugIns/WidgetExtension.appex", "gaeng2y.DrinkWater.WidgetExtension", "iPhoneSimulator"),
-        (app / "Watch/MulimiWatch.app", "gaeng2y.DrinkWater.watchkitapp", "WatchSimulator"),
+        (app, "gaeng2y.DrinkWater", ios),
+        (app / "PlugIns/WidgetExtension.appex", "gaeng2y.DrinkWater.WidgetExtension", ios),
+        (app / "Watch/MulimiWatch.app", "gaeng2y.DrinkWater.watchkitapp", watch),
     ]
     marketing_version = None
     for bundle, identifier, platform in bundles:
@@ -67,6 +69,11 @@ def verify_app(app, number):
             raise ValueError(f"Stale or inconsistent build number: {bundle}")
         if platform not in info.get("CFBundleSupportedPlatforms", []):
             raise ValueError(f"Expected {platform} build: {bundle}")
+        if device:
+            profile = plistlib.loads(run("security", "cms", "-D", "-i", bundle / "embedded.mobileprovision",
+                                         capture=True).encode())
+            if not (profile.get("ProvisionedDevices") or profile.get("ProvisionsAllDevices")):
+                raise ValueError(f"Profile does not permit direct installation: {bundle}")
         version = info.get("CFBundleShortVersionString")
         if not version or (marketing_version and version != marketing_version):
             raise ValueError(f"Inconsistent marketing version: {bundle}")
@@ -78,9 +85,11 @@ def verify_app(app, number):
     if not (app / "Assets.car").is_file():
         raise ValueError("Compiled app assets are missing.")
     frameworks = app / "Frameworks"
-    for name in ("Localization", "DesignSystemFoundation", "MulimiUISystem"):
+    for name in ("LocalizationImplement", "DesignSystemFoundationImplement", "MulimiUISystemImplement"):
         if not (frameworks / f"{name}.framework" / name).is_file():
             raise ValueError(f"Missing embedded framework: {name}")
+    if device:
+        run("codesign", "--verify", "--deep", "--strict", app)
     print(f"Verified app, Widget, Watch and resources: {marketing_version} ({number})")
     return marketing_version
 
@@ -95,6 +104,8 @@ def preview_url(data):
 
 def publish_result(response, metadata, output, env):
     url = preview_url(response)
+    instruction = (f"Open on a provisioned iPhone: {url}" if metadata["platform"] == "iOS"
+                   else f"tuist run {shlex.quote(url)}")
     result = {**metadata, "url": url}
     (output / "preview.json").write_text(json.dumps(result, indent=2) + "\n")
     summary = env.get("GITHUB_STEP_SUMMARY")
@@ -102,17 +113,17 @@ def publish_result(response, metadata, output, env):
         with Path(summary).open("a") as stream:
             stream.write(
                 "## Mulimi Preview\n\n"
-                f"[시뮬레이터 Preview 실행]({url})\n\n"
+                f"[{metadata['platform']} Preview]({url})\n\n"
                 f"- 커밋: `{metadata['commit']}`\n"
                 f"- 버전: `{metadata['version']} ({metadata['buildNumber']})`\n"
-                "- 구성: `Mulimi / Debug / iOS Simulator`\n"
-                f"- 실행: `tuist run {url}`\n"
+                f"- 구성: `Mulimi / Debug / {metadata['platform']}`\n"
+                f"- 실행: {instruction}\n"
             )
     print(f"Preview: {url}")
-    print(f"Run: tuist run {shlex.quote(url)}")
+    print(instruction)
 
 
-def build(output, number):
+def build(output, number, device):
     commit = run("git", "rev-parse", "HEAD", capture=True)
     dirty = bool(run("git", "status", "--porcelain", capture=True))
     prepare_settings()
@@ -126,22 +137,25 @@ def build(output, number):
     run("python3", "scripts/fix-icon-composer-file-types.py", project)
     run("python3", "scripts/test-icon-composer-file-types.py", project)
     derived_data = output / "DerivedData"
+    platform = "iOS" if device else "iOS Simulator"
     run(
         "tuist", "xcodebuild", "build", "-workspace", "Mulimi.xcworkspace", "-scheme", "Mulimi",
-        # Let Xcode choose each target's SDK so the embedded Watch app uses watchsimulator.
+        # Let Xcode select the matching SDK for the embedded Watch app.
         "-configuration", "Debug",
-        "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", derived_data,
+        "-destination", f"generic/platform={platform}", "-derivedDataPath", derived_data,
         "-resultBundlePath", output / "Build.xcresult",
-        f"APP_BUILD_NUMBER={number}", "CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO",
+        f"APP_BUILD_NUMBER={number}",
+        *(["-allowProvisioningUpdates"] if device else ["CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO"]),
         # Preview sessions use the existing NoOp analytics path.
         "POSTHOG_PROJECT_TOKEN=", "POSTHOG_HOST=",
     )
-    app = derived_data / "Build/Products/Debug-iphonesimulator/Mulimi.app"
-    version = verify_app(app, number)
+    sdk = "iphoneos" if device else "iphonesimulator"
+    app = derived_data / f"Build/Products/Debug-{sdk}/Mulimi.app"
+    version = verify_app(app, number, device)
     metadata = {
         "commit": commit, "workingTreeDirty": dirty,
         "version": version, "buildNumber": number,
-        "configuration": "Debug", "platform": "iOS Simulator",
+        "configuration": "Debug", "platform": platform,
         "app": str(app),
     }
     (output / "build.json").write_text(json.dumps(metadata, indent=2) + "\n")
@@ -151,6 +165,7 @@ def build(output, number):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("build", "share"))
+    parser.add_argument("--platform", choices=("simulator", "device"), required=True)
     args = parser.parse_args()
     number = build_number(os.environ)
     if args.action == "share" and os.environ.get("GITHUB_ACTIONS") != "true":
@@ -162,7 +177,7 @@ def main():
     # Each invocation gets fresh products; an older build can never be uploaded.
     output = Path(tempfile.mkdtemp(prefix="run-", dir=parent))
     print(f"Preview output: {output}", flush=True)
-    metadata, derived_data = build(output, number)
+    metadata, derived_data = build(output, number, device=args.platform == "device")
     if args.action == "share":
         response = run(
             "tuist", "share", "Mulimi", "--configuration", "Debug", "--platforms", "iOS",

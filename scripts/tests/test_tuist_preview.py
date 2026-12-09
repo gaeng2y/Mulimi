@@ -37,7 +37,7 @@ class PreviewTests(unittest.TestCase):
             (path / "Info.plist").write_bytes(plistlib.dumps(info))
             (path / "binary").touch()
         (self.app / "Assets.car").touch()
-        for name in ("Localization", "DesignSystemFoundation", "MulimiUISystem"):
+        for name in ("LocalizationImplement", "DesignSystemFoundationImplement", "MulimiUISystemImplement"):
             framework = self.app / "Frameworks" / f"{name}.framework"
             framework.mkdir(parents=True)
             (framework / name).touch()
@@ -62,6 +62,19 @@ class PreviewTests(unittest.TestCase):
         self.change_plist(".", CFBundleSupportedPlatforms=["iPhoneOS"])
         with self.assertRaisesRegex(ValueError, "iPhoneSimulator"):
             preview.verify_app(self.app, "123.1")
+
+    def test_device_preview_requires_installable_profiles_and_verifies_signature(self):
+        for bundle, platform in ((".", "iPhoneOS"), ("PlugIns/WidgetExtension.appex", "iPhoneOS"),
+                                 ("Watch/MulimiWatch.app", "WatchOS")):
+            self.change_plist(bundle, CFBundleSupportedPlatforms=[platform])
+        installable = plistlib.dumps({"ProvisionedDevices": ["test-phone"]}).decode()
+        with patch.object(preview, "run", return_value=installable) as run:
+            self.assertEqual(preview.verify_app(self.app, "123.1", device=True), "2.6.0")
+            self.assertEqual(run.call_count, 4)
+            run.assert_called_with("codesign", "--verify", "--deep", "--strict", self.app)
+        with patch.object(preview, "run", side_effect=[installable, plistlib.dumps({}).decode()]):
+            with self.assertRaisesRegex(ValueError, "direct installation"):
+                preview.verify_app(self.app, "123.1", device=True)
 
     def test_rejects_missing_resources(self):
         (self.app / "Assets.car").unlink()
@@ -90,7 +103,7 @@ class PreviewTests(unittest.TestCase):
 
     def test_summary_reports_built_commit_and_version(self):
         summary = self.root / "summary.md"
-        metadata = {"commit": "abc123", "version": "2.6.0", "buildNumber": "123.2"}
+        metadata = {"commit": "abc123", "version": "2.6.0", "buildNumber": "123.2", "platform": "iOS Simulator"}
         url = "https://tuist.dev/gaeng2y/mulimi/previews/preview-id"
         preview.publish_result({"url": url}, metadata, self.root, {"GITHUB_STEP_SUMMARY": str(summary)})
         self.assertIn(url, summary.read_text())
@@ -101,7 +114,7 @@ class PreviewTests(unittest.TestCase):
     def test_failed_build_never_uploads(self):
         with patch.object(preview, "ROOT", self.root), \
                 patch.dict(preview.os.environ, {}, clear=True), \
-                patch("sys.argv", ["tuist-preview.py", "share"]), \
+                patch("sys.argv", ["tuist-preview.py", "share", "--platform", "device"]), \
                 patch.object(preview, "run") as run, \
                 patch.object(preview, "build", side_effect=subprocess.CalledProcessError(65, "xcodebuild")):
             with self.assertRaises(subprocess.CalledProcessError):
@@ -112,12 +125,13 @@ class PreviewTests(unittest.TestCase):
     def test_share_uses_only_fresh_derived_data(self):
         metadata = {"commit": "abc123", "version": "2.6.0", "buildNumber": "123.1"}
 
-        def built(output, number):
+        def built(output, number, device):
+            self.assertTrue(device)
             return metadata, output / "DerivedData"
 
         with patch.object(preview, "ROOT", self.root), \
                 patch.dict(preview.os.environ, {}, clear=True), \
-                patch("sys.argv", ["tuist-preview.py", "share"]), \
+                patch("sys.argv", ["tuist-preview.py", "share", "--platform", "device"]), \
                 patch.object(preview, "run", return_value='{"url":"https://tuist.dev/preview/1"}') as run, \
                 patch.object(preview, "build", side_effect=built), \
                 patch.object(preview, "publish_result"):
@@ -135,13 +149,14 @@ class PreviewTests(unittest.TestCase):
         env = {"GITHUB_ACTIONS": "true", "GITHUB_RUN_NUMBER": "123", "GITHUB_RUN_ATTEMPT": "1"}
         with patch.object(preview, "ROOT", self.root), \
                 patch.dict(preview.os.environ, env, clear=True), \
-                patch("sys.argv", ["tuist-preview.py", "share"]), \
+                patch("sys.argv", ["tuist-preview.py", "share", "--platform", "simulator"]), \
                 patch.object(preview, "run", return_value='{"url":"https://tuist.dev/preview/1"}') as run, \
-                patch.object(preview, "build", return_value=(metadata, self.root / "DerivedData")), \
+                patch.object(preview, "build", return_value=(metadata, self.root / "DerivedData")) as build, \
                 patch.object(preview, "publish_result"):
             preview.main()
         self.assertEqual(run.call_count, 1)
         self.assertEqual(run.call_args.args[:3], ("tuist", "share", "Mulimi"))
+        self.assertFalse(build.call_args.kwargs["device"])
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ report_violation() {
 }
 
 DOMAIN_IMPORTS="$(
-  rg -n '^\s*import\s+(SwiftUI|UIKit|WidgetKit|Localization)\b' \
+  rg -n '^\s*import\s+(SwiftUI|UIKit|WidgetKit|LocalizationImplement)\b' \
     Project/Features \
     Project/Core \
     --glob '**/Domain/**' \
@@ -80,7 +80,7 @@ FEATURE_REVERSE_IMPORTS="$(
     --glob '**/Domain/**' \
     --glob '!**/Tests/**' \
     || true
-  rg -n '^\s*import\s+\w+Data\b' \
+  rg -n '^\s*import\s+\w+(Data)\b' \
     Project/Features \
     Project/Core \
     --glob '**/Presentation/**' \

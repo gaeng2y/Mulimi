@@ -1,7 +1,7 @@
-import HydrationDomain
-import Localization
+import HydrationModel
+import LocalizationImplement
 import SwiftUI
-import Utils
+import UtilsImplement
 import WidgetKit
 
 struct DrinkWaterWidgetEntryView: View {

@@ -41,8 +41,8 @@ generate: tuist-setup
 
 ## tuist-setup: Sets up the Xcode cache service after Tuist authentication.
 tuist-setup:
-	@case "$${TUIST_MULIMI_CLOUD_ENABLED:-1}" in \
-		0|false|FALSE|no|NO) echo "Tuist cloud services disabled; using local sources and caches." ;; \
+	@case ":$${TUIST_MULIMI_CLOUD_ENABLED:-1}:$${TUIST_MULIMI_CACHE_ENABLED:-1}:" in \
+		*:0:*|*:false:*|*:FALSE:*|*:no:*|*:NO:*) echo "Tuist remote cache disabled." ;; \
 		*) mise exec -- tuist setup cache ;; \
 	esac
 
@@ -81,13 +81,15 @@ verify:
 
 .PHONY: preview-build preview-share preview-check
 
-## preview-build: Builds and verifies a Debug iOS Simulator preview.
+## preview-build: Builds a simulator preview (PREVIEW_PLATFORM=device for a signed iPhone build).
+preview-build: PREVIEW_PLATFORM ?= simulator
 preview-build:
-	@mise exec -- python3 scripts/tuist-preview.py build
+	@mise exec -- python3 scripts/tuist-preview.py build --platform "$(PREVIEW_PLATFORM)"
 
-## preview-share: Builds, verifies, and uploads a Tuist preview.
+## preview-share: Shares a signed iPhone preview (PREVIEW_PLATFORM=simulator for a simulator build).
+preview-share: PREVIEW_PLATFORM ?= device
 preview-share:
-	@mise exec -- python3 scripts/tuist-preview.py share
+	@mise exec -- python3 scripts/tuist-preview.py share --platform "$(PREVIEW_PLATFORM)"
 
 ## preview-check: Tests the preview pipeline without building or uploading.
 preview-check:

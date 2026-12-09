@@ -26,12 +26,12 @@ let project = Project(
     ),
     targets: [
         .target(
-            name: "Utils",
+            name: "UtilsImplement",
             destinations: .iOS,
             product: .framework,
             bundleId: "\(bundleId).Utils",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Sources/**"]
+            sources: ["Implement/Sources/**"]
         )
     ]
 )

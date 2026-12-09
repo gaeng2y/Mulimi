@@ -23,6 +23,7 @@ jobs:
       id-token: write
     env:
       TEAM_ID: "8UV3Y69NB7"
+      TUIST_MULIMI_CACHE_ENABLED: "0"
       GITHUB_TOKEN: ${{ github.token }}
       AQUA_GITHUB_TOKEN: ${{ github.token }}
       IOS_SIMULATOR_DESTINATION: "platform=iOS Simulator,name=iPhone 16 Pro,OS=latest"
@@ -30,6 +31,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Test preview scripts without uploading
+        run: make preview-check
 
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
@@ -79,10 +83,6 @@ jobs:
         if: env.TUIST_MULIMI_CLOUD_ENABLED == '1'
         run: tuist auth login
 
-      - name: Warm shared module cache
-        if: env.TUIST_MULIMI_CLOUD_ENABLED == '1'
-        run: make tuist-cache
-
       - name: Generate project
         run: tuist generate --no-open --configuration Debug
 
@@ -104,13 +104,8 @@ jobs:
           set -euo pipefail
           mkdir -p .build/test-results
           for SCHEME in \
-            MulimiUISystem \
-            MulimiNavigation \
-            AccountDomain AccountPresentation \
-            HydrationDomain HydrationData HydrationPresentation \
-            RoutineDomain RoutineData RoutinePresentation \
-            ChallengeDomain ChallengeData ChallengePresentation \
-            HydrationReminderDomain HydrationReminderData HydrationReminderPresentation; do
+            MulimiUISystemImplement MulimiNavigationImplement AccountImplement HydrationImplement \
+            RoutineImplement ChallengeImplement HydrationReminderImplement; do
             echo "Running tests for $SCHEME"
             tuist xcodebuild test \
               -workspace Mulimi.xcworkspace \
@@ -137,12 +132,12 @@ jobs:
           )
           watch = next((device for runtime in runtimes for device in devices["devices"][runtime]), None)
           if watch is None:
-              raise SystemExit("An available watchOS 26+ simulator is required for WatchHydrationTests.")
+              raise SystemExit("An available watchOS 26+ simulator is required for WatchHydrationImplement.")
           subprocess.run([
-              "tuist", "xcodebuild", "test", "-workspace", "Mulimi.xcworkspace", "-scheme", "WatchHydrationTests",
+              "tuist", "xcodebuild", "test", "-workspace", "Mulimi.xcworkspace", "-scheme", "WatchHydrationImplement",
               "-sdk", "watchsimulator", "-destination", "platform=watchOS Simulator,id=" + watch["udid"],
               "-destination-timeout", "180", "-parallel-testing-enabled", "NO",
-              "-resultBundlePath", ".build/test-results/WatchHydrationTests.xcresult",
+              "-resultBundlePath", ".build/test-results/WatchHydrationImplement.xcresult",
               "CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO",
           ], check=True)
           PY

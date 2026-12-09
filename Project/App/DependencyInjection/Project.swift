@@ -25,126 +25,102 @@ let project = Project(
         ]
     ),
     targets: [
-        // Production DI
         .target(
-            name: "DependencyInjection",
+            name: "DependencyInjectionImplement",
             destinations: .iOS,
             product: .framework,
             bundleId: "\(bundleId).DependencyInjection",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Sources/Production/**", "Sources/Core/**"],
+            sources: ["Implement/**"],
             dependencies: [
+                .project(target: "AccountImplement", path: .relativeToRoot("Project/Features/Account")),
+                .project(target: "AccountInterface", path: .relativeToRoot("Project/Features/Account")),
+                .project(target: "AccountModel", path: .relativeToRoot("Project/Features/Account")),
+                .project(target: "ChallengeImplement", path: .relativeToRoot("Project/Features/Challenge")),
+                .project(target: "ChallengeInterface", path: .relativeToRoot("Project/Features/Challenge")),
+                .project(target: "HydrationImplement", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "HydrationInterface", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "HydrationModel", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(
+                    target: "HydrationReminderImplement",
+                    path: .relativeToRoot("Project/Features/HydrationReminder")
+                ),
+                .project(
+                    target: "HydrationReminderInterface",
+                    path: .relativeToRoot("Project/Features/HydrationReminder")
+                ),
+                .project(target: "LocalizationImplement", path: .relativeToRoot("Project/Shared/Localization")),
+                .project(target: "MulimiAnalyticsImplement", path: .relativeToRoot("Project/Core/Analytics")),
+                .project(target: "MulimiAnalyticsInterface", path: .relativeToRoot("Project/Core/Analytics")),
+                .project(target: "MulimiNavigationImplement", path: .relativeToRoot("Project/App")),
+                .project(target: "MulimiPlatformImplement", path: .relativeToRoot("Project/Core/Platform")),
+                .project(target: "MulimiPlatformInterface", path: .relativeToRoot("Project/Core/Platform")),
+                .project(target: "RoutineImplement", path: .relativeToRoot("Project/Features/Routine")),
+                .project(target: "RoutineInterface", path: .relativeToRoot("Project/Features/Routine")),
                 .external(name: "Swinject"),
-                .project(target: "AccountDomain", path: .relativeToRoot("Project/Features/Account")),
-                .project(target: "AccountData", path: .relativeToRoot("Project/Features/Account")),
-                .project(target: "AccountPresentation", path: .relativeToRoot("Project/Features/Account")),
-                .project(target: "ChallengeDomain", path: .relativeToRoot("Project/Features/Challenge")),
-                .project(target: "ChallengeData", path: .relativeToRoot("Project/Features/Challenge")),
-                .project(target: "ChallengePresentation", path: .relativeToRoot("Project/Features/Challenge")),
-                .project(target: "MulimiAnalytics", path: .relativeToRoot("Project/Core/Analytics")),
-                .project(target: "MulimiNavigation", path: .relativeToRoot("Project/App")),
-                .project(target: "MulimiPlatform", path: .relativeToRoot("Project/Core/Platform")),
-                .project(target: "MulimiAnalyticsData", path: .relativeToRoot("Project/Core/Analytics")),
-                .project(target: "HydrationDomain", path: .relativeToRoot("Project/Features/Hydration")),
-                .project(target: "HydrationData", path: .relativeToRoot("Project/Features/Hydration")),
-                .project(target: "HydrationPresentation", path: .relativeToRoot("Project/Features/Hydration")),
-                .project(
-                    target: "HydrationReminderDomain",
-                    path: .relativeToRoot("Project/Features/HydrationReminder")
-                ),
-                .project(
-                    target: "HydrationReminderData",
-                    path: .relativeToRoot("Project/Features/HydrationReminder")
-                ),
-                .project(
-                    target: "HydrationReminderPresentation",
-                    path: .relativeToRoot("Project/Features/HydrationReminder")
-                ),
-                .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine")),
-                .project(target: "RoutineData", path: .relativeToRoot("Project/Features/Routine")),
-                .project(target: "RoutinePresentation", path: .relativeToRoot("Project/Features/Routine")),
-                .project(
-                    target: "Utils",
-                    path: .relativeToRoot("Project/Shared/Utils")
-                )
+                .project(target: "UtilsImplement", path: .relativeToRoot("Project/Shared/Utils"))
             ]
         ),
         .target(
-            name: "WatchDependencyInjection",
-            destinations: [.appleWatch],
-            product: .framework,
-            bundleId: "\(bundleId).WatchDependencyInjection",
-            deploymentTargets: .watchOS("26.0"),
-            sources: ["Sources/Watch/**"],
-            dependencies: [
-                .project(
-                    target: "WatchHydrationData",
-                    path: .relativeToRoot("Project/Features/WatchHydration")
-                ),
-                .project(
-                    target: "WatchHydrationDomain",
-                    path: .relativeToRoot("Project/Features/WatchHydration")
-                ),
-                .project(
-                    target: "WatchHydrationPresentation",
-                    path: .relativeToRoot("Project/Features/WatchHydration")
-                )
-            ]
-        ),
-
-        // Preview Support
-        .target(
-            name: "DependencyInjectionPreview",
+            name: "DependencyInjectionModel",
             destinations: .iOS,
             product: .framework,
-            bundleId: "\(bundleId).DependencyInjection.Preview",
+            bundleId: "\(bundleId).DependencyInjection.Model",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Sources/Preview/**", "Sources/Core/**"],
-            dependencies: [
-                .target(name: "DependencyInjection"),
-                .external(name: "Swinject"),
-                .project(target: "AccountDomain", path: .relativeToRoot("Project/Features/Account")),
-                .project(target: "AccountPresentation", path: .relativeToRoot("Project/Features/Account")),
-                .project(target: "ChallengeDomain", path: .relativeToRoot("Project/Features/Challenge")),
-                .project(target: "ChallengePresentation", path: .relativeToRoot("Project/Features/Challenge")),
-                .project(target: "MulimiAnalytics", path: .relativeToRoot("Project/Core/Analytics")),
-                .project(target: "MulimiNavigation", path: .relativeToRoot("Project/App")),
-                .project(target: "MulimiPlatform", path: .relativeToRoot("Project/Core/Platform")),
-                .project(target: "HydrationDomain", path: .relativeToRoot("Project/Features/Hydration")),
-                .project(target: "HydrationPresentation", path: .relativeToRoot("Project/Features/Hydration")),
-                .project(
-                    target: "HydrationReminderDomain",
-                    path: .relativeToRoot("Project/Features/HydrationReminder")
-                ),
-                .project(
-                    target: "HydrationReminderPresentation",
-                    path: .relativeToRoot("Project/Features/HydrationReminder")
-                ),
-                .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine")),
-                .project(target: "RoutinePresentation", path: .relativeToRoot("Project/Features/Routine"))
-            ]
+            sources: ["Model/Sources/**"]
         ),
-
-        // Testing Support
         .target(
             name: "DependencyInjectionTesting",
             destinations: .iOS,
             product: .framework,
             bundleId: "\(bundleId).DependencyInjection.Testing",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Sources/Testing/**", "Sources/Core/**"],
+            sources: ["Testing/**"],
             dependencies: [
-                .target(name: "DependencyInjection"),
-                .external(name: "Swinject"),
-                .project(target: "AccountDomain", path: .relativeToRoot("Project/Features/Account")),
-                .project(target: "ChallengeDomain", path: .relativeToRoot("Project/Features/Challenge")),
-                .project(target: "MulimiAnalytics", path: .relativeToRoot("Project/Core/Analytics")),
-                .project(target: "HydrationDomain", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "AccountImplement", path: .relativeToRoot("Project/Features/Account")),
+                .project(target: "AccountInterface", path: .relativeToRoot("Project/Features/Account")),
+                .project(target: "AccountModel", path: .relativeToRoot("Project/Features/Account")),
+                .project(target: "ChallengeImplement", path: .relativeToRoot("Project/Features/Challenge")),
+                .project(target: "ChallengeInterface", path: .relativeToRoot("Project/Features/Challenge")),
+                .project(target: "ChallengeModel", path: .relativeToRoot("Project/Features/Challenge")),
+                .target(name: "DependencyInjectionImplement"),
+                .target(name: "DependencyInjectionModel"),
+                .project(target: "HydrationImplement", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "HydrationInterface", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "HydrationModel", path: .relativeToRoot("Project/Features/Hydration")),
                 .project(
-                    target: "HydrationReminderDomain",
+                    target: "HydrationReminderImplement",
                     path: .relativeToRoot("Project/Features/HydrationReminder")
                 ),
-                .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine"))
+                .project(
+                    target: "HydrationReminderInterface",
+                    path: .relativeToRoot("Project/Features/HydrationReminder")
+                ),
+                .project(
+                    target: "HydrationReminderTesting",
+                    path: .relativeToRoot("Project/Features/HydrationReminder")
+                ),
+                .project(target: "MulimiNavigationImplement", path: .relativeToRoot("Project/App")),
+                .project(target: "MulimiPlatformImplement", path: .relativeToRoot("Project/Core/Platform")),
+                .project(target: "MulimiPlatformInterface", path: .relativeToRoot("Project/Core/Platform")),
+                .project(target: "RoutineImplement", path: .relativeToRoot("Project/Features/Routine")),
+                .project(target: "RoutineInterface", path: .relativeToRoot("Project/Features/Routine")),
+                .project(target: "RoutineModel", path: .relativeToRoot("Project/Features/Routine")),
+                .external(name: "Swinject")
+            ]
+        ),
+        .target(
+            name: "WatchDependencyInjectionImplement",
+            destinations: [.appleWatch],
+            product: .framework,
+            bundleId: "\(bundleId).WatchDependencyInjection",
+            deploymentTargets: .watchOS("26.0"),
+            sources: ["Watch/Implement/Sources/**"],
+            dependencies: [
+                .project(
+                    target: "WatchHydrationImplement",
+                    path: .relativeToRoot("Project/Features/WatchHydration")
+                )
             ]
         )
     ]

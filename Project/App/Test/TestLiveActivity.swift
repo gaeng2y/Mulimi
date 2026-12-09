@@ -7,8 +7,8 @@
 //
 
 import ActivityKit
-import WidgetKit
 import SwiftUI
+import WidgetKit
 
 struct TestAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {

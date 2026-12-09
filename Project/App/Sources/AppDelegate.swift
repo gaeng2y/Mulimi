@@ -1,9 +1,10 @@
-import AccountDomain
-import DependencyInjection
-import HydrationPresentation
-import HydrationReminderData
-import MulimiAnalytics
-import MulimiNavigation
+import AccountInterface
+import DependencyInjectionImplement
+import HydrationImplement
+import HydrationReminderImplement
+import MulimiAnalyticsInterface
+import MulimiAnalyticsModel
+import MulimiNavigationImplement
 import OSLog
 import UIKit
 import UserNotifications

@@ -26,20 +26,20 @@ let project = Project(
     ),
     targets: [
         .target(
-            name: "Persistence",
+            name: "PersistenceImplement",
             destinations: .iOS,
             product: .framework,
             bundleId: "\(bundleId).Persistence",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Sources/**"]
+            sources: ["Implement/Sources/**"]
         ),
         .target(
-            name: "PersistenceWatch",
+            name: "PersistenceWatchImplement",
             destinations: [.appleWatch],
             product: .framework,
             bundleId: "\(bundleId).PersistenceWatch",
             deploymentTargets: .watchOS("26.0"),
-            sources: ["Sources/**"]
+            sources: ["Implement/Sources/**"]
         )
     ]
 )

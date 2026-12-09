@@ -1,4 +1,4 @@
-import AccountDomain
+import AccountModel
 
 extension MainIcon {
     var systemImage: String {

@@ -18,10 +18,8 @@ Mulimi에서 반복되는 검증 순서를 표준화한다.
 2. `make lint`
 3. `make arch-check`
 4. 타깃·의존성·소스·리소스 구성이 바뀌면 `tuist generate`
-5. 변경 기능의 `Domain` 테스트
-6. 변경 기능의 `Data` 테스트
-7. 변경 기능의 `Presentation` 테스트
-8. `Mulimi` 앱 빌드
+5. 변경 기능의 `<Feature>Implement` 스킴에서 Domain·Data·Presentation 테스트 실행
+6. `Mulimi` 앱 빌드
 
 `make verify`는 `make lint`와 `make arch-check`만 실행하는 lightweight gate다. Unit test나 앱 빌드까지 끝났다는 의미로 사용하지 않는다.
 
@@ -33,9 +31,7 @@ Mulimi에서 반복되는 검증 순서를 표준화한다.
 make lint
 make arch-check
 tuist generate
-xcodebuild test -workspace Mulimi.xcworkspace -scheme HydrationDomain -destination 'platform=iOS Simulator,id=<SIM_ID>' -sdk iphonesimulator
-xcodebuild test -workspace Mulimi.xcworkspace -scheme HydrationData -destination 'platform=iOS Simulator,id=<SIM_ID>' -sdk iphonesimulator
-xcodebuild test -workspace Mulimi.xcworkspace -scheme HydrationPresentation -destination 'platform=iOS Simulator,id=<SIM_ID>' -sdk iphonesimulator
+xcodebuild test -workspace Mulimi.xcworkspace -scheme HydrationImplement -destination 'platform=iOS Simulator,id=<SIM_ID>' -sdk iphonesimulator
 xcodebuild build -workspace Mulimi.xcworkspace -scheme Mulimi -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
 ```
 
@@ -60,27 +56,27 @@ xcodebuild build -workspace Mulimi.xcworkspace -scheme Mulimi -destination 'gene
 ## Shared UI And Watch Commands
 
 ```sh
-xcodebuild test -workspace Mulimi.xcworkspace -scheme MulimiUISystem -destination 'platform=iOS Simulator,id=<SIM_ID>' -sdk iphonesimulator
+xcodebuild test -workspace Mulimi.xcworkspace -scheme MulimiUISystemImplement -destination 'platform=iOS Simulator,id=<SIM_ID>' -sdk iphonesimulator
 xcodebuild test -workspace Mulimi.xcworkspace -scheme MulimiNavigation -destination 'platform=iOS Simulator,id=<SIM_ID>' -sdk iphonesimulator
-xcodebuild test -workspace Mulimi.xcworkspace -scheme WatchHydrationTests -destination 'platform=watchOS Simulator,id=<WATCH_SIM_ID>' -sdk watchsimulator -parallel-testing-enabled NO
+xcodebuild test -workspace Mulimi.xcworkspace -scheme WatchHydrationImplement -destination 'platform=watchOS Simulator,id=<WATCH_SIM_ID>' -sdk watchsimulator -parallel-testing-enabled NO
 ```
 
-`DesignSystemFoundation`에는 별도 테스트 타깃이 없다. 현재 공용 UI 검증은 `MulimiUISystem` 스킴과 영향받는 화면 테스트·빌드에서 수행한다. `WatchHydrationTests`는 watchOS 전용 스킴이다.
+`DesignSystemFoundation`에는 별도 테스트 타깃이 없다. 현재 공용 UI 검증은 `MulimiUISystemImplement` 스킴과 영향받는 화면 테스트·빌드에서 수행한다. `WatchHydrationImplement`는 watchOS 전용 스킴이다.
 
 Icon Composer 유형 보정과 실제 앱 Resources 연결을 확인할 때는 프로젝트 생성 후 [아이콘 검증 명령](../xcode-cloud-release-build.md#icon-composer-아이콘)을 사용한다.
 
 ## PR CI Scope
 
-실제 선언은 [pr-unit-tests.yml](../../.github/workflows/pr-unit-tests.yml)을 기준으로 한다. `ed71ce1`에서 확인한 순서다.
+실제 선언은 [pr-unit-tests.yml](../../.github/workflows/pr-unit-tests.yml)을 기준으로 한다.
 
-1. Xcode 선택, `Secrets.xcconfig` 준비, mise·Tuist 설치, `tuist install`. 같은 저장소 PR·수동 실행은 OIDC 인증과 `make tuist-cache` 후 `tuist generate --no-open --configuration Debug`를 실행한다. fork PR은 클라우드 기능을 끄고 생성한다.
+1. Xcode 선택, `Secrets.xcconfig` 준비, mise·Tuist 설치, `tuist install`. 같은 저장소 PR·수동 실행은 OIDC 인증 후 `tuist generate --no-open --configuration Debug`를 실행한다. fork PR은 클라우드 기능을 끄고 생성한다.
 2. Icon Composer 유형 보정과 회귀 테스트·실제 `Mulimi` 타깃 Resources 연결 검사.
-3. iOS Simulator 스킴 16개: `MulimiUISystem`, `MulimiNavigation`, `AccountDomain`, `AccountPresentation`, 그리고 `Hydration`·`Routine`·`Challenge`·`HydrationReminder`의 `Domain`·`Data`·`Presentation`.
-4. watchOS 26+ Simulator에서 `WatchHydrationTests`. 사용 가능한 기기가 없으면 실패한다.
+3. iOS Simulator에서 MulimiUISystem, MulimiNavigation과 5개 iOS 기능의 Implement 스킴 7개를 실행한다.
+4. watchOS 26+ Simulator에서 `WatchHydrationImplement`. 사용 가능한 기기가 없으면 실패한다.
 
 CI의 iOS 스킴은 서명을 끈 Simulator 테스트이며 Watch는 watchOS Simulator에서 실행한다. 실제 HealthKit 권한·동기화·VoiceOver와 Cloud archive 결과는 별도로 보고한다. 트리거·draft·문서 PR 처리 조건은 [하네스 자동화 표](../harness-engineering.md#automation-harness)를 따른다.
 
-CI 테스트는 `tuist xcodebuild test`와 스킴별 `.build/test-results/*.xcresult`를 사용해 빌드·테스트 기록을 수집한다. 기본 모듈 캐시 프로필은 `only-external`이므로 테스트 대상 앱·기능 코드는 소스로 유지한다. 설정과 인증 없는 실행은 [Tuist Builds와 캐시](../tuist-builds-and-cache.md)를 따른다.
+CI 테스트는 `TUIST_MULIMI_CACHE_ENABLED=0`으로 외부 의존성과 앱·기능 코드를 소스에서 빌드한다. `tuist xcodebuild test`와 스킴별 `.build/test-results/*.xcresult`로 빌드·테스트 기록을 수집한다. 설정과 인증 없는 실행은 [Tuist Builds와 캐시](../tuist-builds-and-cache.md)를 따른다.
 
 ## Simulator Discovery
 

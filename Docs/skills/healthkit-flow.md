@@ -28,17 +28,16 @@ Mulimi의 건강 데이터 흐름을 한 규칙으로 유지한다.
 
 ## Where to look
 
-- 권한 게이트: `Project/Features/Hydration/Presentation/Sources/View/Authentication/HealthKitPermissionGateView.swift`
+- 권한 게이트: `Project/Features/Hydration/Implement/Presentation/Sources/View/Authentication/HealthKitPermissionGateView.swift`
 - 루트 흐름: `Project/App/Sources/RootView.swift`
-- HealthKit 구현: `Project/Features/Hydration/Data/Sources/DataSource/HealthKitDataSource.swift`
-- 수분 원본 data source: `Project/Features/Hydration/Data/Sources/DataSource/DrinkWaterHealthKitDataSource.swift`
+- HealthKit 구현: `Project/Features/Hydration/Implement/Data/Sources/DataSource/HealthKitDataSource.swift`
+- 수분 원본 data source: `Project/Features/Hydration/Implement/Data/Sources/DataSource/DrinkWaterHealthKitDataSource.swift`
 
 ## Validation
 
 ```bash
 make arch-check
-xcodebuild test -workspace Mulimi.xcworkspace -scheme HydrationDomain -destination 'platform=iOS Simulator,id=<SIM_ID>' -sdk iphonesimulator
-xcodebuild test -workspace Mulimi.xcworkspace -scheme HydrationPresentation -destination 'platform=iOS Simulator,id=<SIM_ID>' -sdk iphonesimulator
+xcodebuild test -workspace Mulimi.xcworkspace -scheme HydrationImplement -destination 'platform=iOS Simulator,id=<SIM_ID>' -sdk iphonesimulator
 ```
 
 ## Related Docs
