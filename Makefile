@@ -86,7 +86,7 @@ preview-build: PREVIEW_PLATFORM ?= simulator
 preview-build:
 	@mise exec -- python3 scripts/tuist-preview.py build --platform "$(PREVIEW_PLATFORM)"
 
-## preview-share: Shares a signed iPhone preview (PR checks select simulator).
+## preview-share: Shares a signed iPhone preview (PREVIEW_PLATFORM=simulator for a simulator build).
 preview-share: PREVIEW_PLATFORM ?= device
 preview-share:
 	@mise exec -- python3 scripts/tuist-preview.py share --platform "$(PREVIEW_PLATFORM)"

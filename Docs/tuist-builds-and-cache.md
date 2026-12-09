@@ -73,14 +73,14 @@ Tuist wrapper는 `-resultBundlePath`가 없으면 실행별 결과 경로를 만
 
 ### GitHub Actions
 
-`pr-unit-tests.yml`과 `tuist-preview.yml`은 같은 저장소 PR·수동 실행에서 OIDC로 인증한다. Tuist GitHub App 및 `gaeng2y/Mulimi` 연결, job의 `id-token: write`가 필요하다.
+`pr-unit-tests.yml`은 같은 저장소 PR과 수동 실행에서, `tuist-preview.yml`은 수동 실행에서 OIDC로 인증한다. Tuist GitHub App 및 `gaeng2y/Mulimi` 연결, job의 `id-token: write`가 필요하다.
 
 1. 고정된 Tuist와 의존성을 설치한다.
 2. `tuist auth login`으로 인증한다.
 3. 두 job은 `TUIST_MULIMI_CACHE_ENABLED=0`으로 원격 컴파일 캐시를 끄고 `none` 프로필로 프로젝트를 생성한다. 시뮬레이터 빌드에 필요한 외부 모듈은 소스에서 컴파일한다.
 4. `tuist xcodebuild`와 결과 번들로 빌드·테스트 기록을 전송한다.
 
-단위 테스트의 fork PR은 클라우드 기능·인증·캐시 업로드를 건너뛰고 소스 테스트를 계속한다. Preview workflow는 기존과 같이 fork PR 전체를 건너뛴다. Preview 산출물 검증과 공유 절차는 [Tuist Previews](tuist-previews.md)를 따른다.
+단위 테스트의 fork PR은 클라우드 기능·인증·캐시 업로드를 건너뛰고 소스 테스트를 계속한다. Preview 산출물 검증과 수동 공유 절차는 [Tuist Previews](tuist-previews.md)를 따른다.
 
 ### Xcode Cloud
 

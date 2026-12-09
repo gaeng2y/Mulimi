@@ -1,6 +1,6 @@
 # Tuist Previews
 
-PR에서는 시뮬레이터용 Debug 빌드를, 로컬 수동 공유에서는 등록된 iPhone용 Debug 빌드를 기존 Tuist 프로젝트에 게시한다. [`gaeng2y/mulimi`](https://tuist.dev/gaeng2y/mulimi)
+Preview는 수동으로 공유한다. 로컬에서는 등록된 iPhone용 Debug 빌드를, GitHub Actions에서는 선택한 브랜치의 시뮬레이터용 Debug 빌드를 게시한다. [`gaeng2y/mulimi`](https://tuist.dev/gaeng2y/mulimi)
 
 ## 설정과 준비
 
@@ -57,7 +57,7 @@ Tuist는 같은 빌드·버전의 중복 업로드를 거부할 수 있으므로
 
 ## Preview 실행
 
-수동 공유 링크는 프로파일에 등록된 iPhone에서 열어 설치한다. 개발 서명 빌드를 실행하려면 기기에서 개발자 모드를 활성화한다. PR의 시뮬레이터 Preview는 Mac에서 아래 명령으로 실행한다.
+실기기용 공유 링크는 프로파일에 등록된 iPhone에서 열어 설치한다. 개발 서명 빌드를 실행하려면 기기에서 개발자 모드를 활성화한다. 시뮬레이터용 Preview는 Mac에서 아래 명령으로 실행한다.
 
 ```sh
 mise exec -- tuist run <preview-url>
@@ -72,17 +72,11 @@ Tuist macOS 앱의 Preview 페이지에서도 실행할 수 있다. `Mulimi@late
 
 ### 최초 연결
 
-Tuist 계정 설정의 **Integrations**에서 Tuist GitHub App 설치 상태를 확인하고 `gaeng2y/Mulimi` 접근을 허용한다. 이어서 기존 `gaeng2y/mulimi` 프로젝트를 해당 저장소와 연결한다. 이 연결은 OIDC 인증과 자동 PR 코멘트의 선행 조건이다. [GitHub 연결 절차](https://tuist.dev/en/docs/guides/integrations/gitforge/github)
+Tuist 계정 설정의 **Integrations**에서 Tuist GitHub App 설치 상태를 확인하고 `gaeng2y/Mulimi` 접근을 허용한다. Actions에서 OIDC로 인증하려면 기존 `gaeng2y/mulimi` 프로젝트를 해당 저장소와 연결한다. [GitHub 연결 절차](https://tuist.dev/en/docs/guides/integrations/gitforge/github)
 
 ### 실행 조건
 
-`.github/workflows/tuist-preview.yml`은 다음 이벤트를 처리한다.
-
-- 같은 저장소에서 `develop`으로 보내는 PR: PR의 head 커밋을 빌드한다.
-- Actions의 **Tuist Preview → Run workflow**: 선택한 브랜치를 빌드한다. workflow가 기본 브랜치에 등록돼야 수동 실행 메뉴가 나타난다.
-- fork PR: 업로드 job을 건너뛴다.
-
-기본 브랜치에 반영되기 전에도 PR 실행으로 workflow가 등록되면 CLI로 수동 실행할 수 있다. 이 저장소의 workflow ID는 `387766351`이다. workflow를 다시 만들었다면 `gh workflow list --all`에서 ID를 확인한다. `<작업 브랜치>`는 workflow 파일이 있는 브랜치로 바꾼다.
+Actions의 **Tuist Preview → Run workflow**에서 브랜치를 선택하거나 아래 명령으로 실행한다. 수동 실행 메뉴는 워크플로가 기본 브랜치에 등록되면 표시된다.
 
 ```sh
 gh workflow run 387766351 --repo gaeng2y/Mulimi --ref '<작업 브랜치>'
@@ -94,7 +88,7 @@ Actions는 `TUIST_MULIMI_CACHE_ENABLED=0`으로 시뮬레이터용 의존성을 
 
 `tuist project show`는 사용자 세션을 조회하므로 로컬 공유의 사전 확인에만 사용한다. CI에서는 workflow의 OIDC 로그인 후 Preview 업로드 API가 CI 주체의 권한을 검사한다. Tuist 4.205.0의 [프로젝트 조회](https://github.com/tuist/tuist/blob/4.205.0/server/lib/tuist_web/controllers/api/projects_controller.ex)와 [Preview API](https://github.com/tuist/tuist/blob/4.205.0/server/lib/tuist_web/controllers/api/previews_controller.ex)는 인증 주체를 다르게 처리한다.
 
-공유 성공 시 Actions summary에서 URL·빌드한 커밋·버전·실행 명령을 확인한다. Tuist GitHub 연동은 해당 PR에도 Preview 링크를 게시한다. 수동 실행은 Actions summary에서 결과를 확인한다. 업로드나 빌드가 실패하면 job이 실패하며 성공 링크를 만들지 않는다. 같은 PR의 새 실행은 이전 실행을 취소한다.
+공유 성공 시 Actions summary에서 URL·빌드한 커밋·버전·실행 명령을 확인한다. 같은 브랜치에서 다시 수동 실행하면 진행 중인 이전 실행을 취소한다.
 
 ## 검증과 문제 해결
 
@@ -111,7 +105,6 @@ make preview-build
 | --- | --- |
 | 로그인 갱신 시간 초과 | `tuist auth login`으로 재인증하고 서버 접근을 확인한다. 인증 없는 빌드는 `TUIST_MULIMI_CLOUD_ENABLED=0 make preview-build`로 진행할 수 있다. |
 | OIDC 인증 실패 | Tuist의 GitHub 저장소 연결과 job의 `id-token: write` 권한을 확인한다. |
-| PR에 코멘트가 없음 | Actions summary의 업로드 결과, Tuist GitHub App 설치·저장소 연결을 확인한다. |
 | Watch 아이콘 또는 플랫폼 오류 | 전역 `-sdk iphonesimulator` 없이 지정된 Preview 명령을 사용한다. |
 | 빌드 번호·리소스 검사 실패 | 같은 실행의 산출물과 Icon Composer 검증 로그를 확인한다. 실패한 산출물은 공유하지 않는다. |
 | 링크 실행 실패 | Tuist 조회 권한과 iOS 26+ 시뮬레이터 설치 상태, 빌드 아키텍처를 확인한다. |

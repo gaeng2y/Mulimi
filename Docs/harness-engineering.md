@@ -156,7 +156,7 @@ ci_scripts/ci_post_clone.sh -> Xcode Cloud post-clone 준비
 | 커밋 훅 | `.githooks/pre-commit` | `make hooks`로 설치한다. 추가·복사·수정·이름 변경된 staged `.swift` 경로가 있으면 해당 파일의 SwiftLint와 전체 아키텍처 검사를 실행한다. 문서만 변경하거나 Swift 파일 삭제만 있는 커밋은 건너뛴다. |
 | Lint CI | `.github/workflows/lint.yml` | `main`·`develop` 대상 PR과 수동 실행에서 SwiftLint, 아키텍처 검사, UI 경계 회귀 테스트를 실행한다. |
 | PR Unit Tests | `.github/workflows/pr-unit-tests.yml` | 외부 의존성을 시뮬레이터용으로 소스 빌드한다. 같은 저장소 PR·수동 실행은 OIDC 인증 후 `tuist xcodebuild`로 기록을 전송한다. fork PR은 클라우드 기능을 끈다. Icon Composer와 iOS 7개 스킴·Watch를 검증한다. [빌드·테스트 절차](skills/xcode-build-test.md#pr-ci-scope)를 따른다. |
-| Local / GitHub Actions | `scripts/tuist-preview.py`, `.github/workflows/tuist-preview.yml` | 로컬 수동 공유는 서명한 iPhone용 빌드를 사용한다. 같은 저장소의 `develop` 대상 PR과 Actions 수동 실행은 시뮬레이터용 앱·위젯·Watch를 검증해 공유한다. |
+| Local / GitHub Actions | `scripts/tuist-preview.py`, `.github/workflows/tuist-preview.yml` | 로컬 수동 공유는 서명한 iPhone용 빌드를 사용한다. Actions 수동 실행은 선택한 브랜치의 시뮬레이터용 앱·위젯·Watch를 검증해 공유한다. PR Unit Tests는 공유 스크립트의 회귀 검사를 실행한다. |
 | AI PR Review | `.github/workflows/ai-pr-review.yml` | Git Flow에 맞는 non-draft PR의 생성·ready 전환에서 실행한다. 키·텍스트 diff가 없으면 리뷰를 생략한다. 조건은 [전달 흐름](delivery-workflow.md#ai-review-automation)을 따른다. |
 | Xcode Cloud | `ci_scripts/ci_post_clone.sh` | PostHog 설정·도구·아이콘을 준비한다. `TUIST_TOKEN`이 있으면 Tuist 캐시와 기록을 활성화하고 없으면 클라우드 기능을 끈다. Release 프로젝트를 생성하며 archive·서명·배포는 [Cloud 콘솔 설정](xcode-cloud-release-build.md#2-xcode-cloud-워크플로-생성)을 따른다. |
 | 수동 문서·구조도 검증 | `Docs/diagrams/`, 로컬 archify 스킬 | 링크·소스 근거를 대조하고 구조도 원본에서 HTML·화면 검증 산출물을 생성한다. |

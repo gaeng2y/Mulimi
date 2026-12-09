@@ -75,7 +75,7 @@ PR은 `.github/pull_request_template.md`를 기준으로 작성한다.
 
 ## Documentation Updates
 
-`develop` 대상 같은 저장소 PR은 [Tuist Preview workflow](tuist-previews.md#github-연결과-ci)로 시뮬레이터 빌드를 공유한다. 리뷰어는 해당 PR의 Preview 링크로 실행하고, 작성자는 빌드·업로드·실행 중 실제로 확인한 결과를 Testing에 기록한다.
+리뷰에 시뮬레이터용 빌드가 필요하면 [Tuist Preview workflow](tuist-previews.md#github-연결과-ci)를 수동 실행한다. 공유한 경우 PR의 Testing에 링크와 실행 결과를 기록한다.
 
 로컬·CI의 빌드 기록과 캐시는 [Tuist Builds와 캐시](tuist-builds-and-cache.md)를 따른다. 캐시 설정만으로 적중·업로드 성공을 보고하지 않고 실제 실행 결과를 확인한다.
 

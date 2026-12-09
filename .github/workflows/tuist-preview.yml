@@ -1,21 +1,17 @@
 name: Tuist Preview
 
 on:
-  pull_request:
-    branches:
-      - develop
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: tuist-preview-${{ github.event.pull_request.number || github.ref }}
+  group: tuist-preview-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   preview:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: macos-15
     timeout-minutes: 45
     permissions:
@@ -30,7 +26,6 @@ jobs:
       - name: Checkout preview commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
 
       - name: Select Xcode

@@ -250,7 +250,7 @@ make generate
 
 ### Tuist Preview 공유
 
-PR에서는 시뮬레이터용 Preview를 자동 공유합니다. 로컬에서 아래 명령을 실행하면 등록된 iPhone에 설치할 수 있는 서명된 Debug 빌드를 공유합니다.
+Preview는 필요할 때 수동으로 공유합니다. 로컬에서 아래 명령을 실행하면 등록된 iPhone에 설치할 수 있는 서명된 Debug 빌드를 공유합니다.
 
 ```bash
 mise install
