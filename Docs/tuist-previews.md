@@ -1,6 +1,6 @@
 # Tuist Previews
 
-Mulimi의 Debug iOS Simulator 빌드를 공유하는 절차다. 연결 대상은 기존 Tuist 프로젝트 [`gaeng2y/mulimi`](https://tuist.dev/gaeng2y/mulimi)다.
+PR에서는 시뮬레이터용 Debug 빌드를, 로컬 수동 공유에서는 등록된 iPhone용 Debug 빌드를 기존 Tuist 프로젝트에 게시한다. [`gaeng2y/mulimi`](https://tuist.dev/gaeng2y/mulimi)
 
 ## 설정과 준비
 
@@ -22,31 +22,34 @@ mise exec -- tuist project show gaeng2y/mulimi
 ## 로컬 빌드와 공유
 
 ```sh
-# 빌드·산출물 검증
+# 시뮬레이터용 빌드·검증
 make preview-build
 
-# 인증 확인 → 빌드·검증 → 업로드
+# 실기기용 빌드·서명 검증만 실행
+make preview-build PREVIEW_PLATFORM=device
+
+# 실기기용 빌드·서명 검증 후 공유
 make preview-share
 ```
 
-두 명령은 `scripts/tuist-preview.py`를 실행한다.
+실기기용 빌드에는 Xcode에 서명 가능한 개발자 계정과 인증서가 필요하다. 수신할 iPhone은 앱과 위젯의 프로비저닝 프로파일에 포함돼야 한다. Watch 앱을 설치할 때는 해당 Watch도 등록한다. [Tuist 실기기 공유 안내](https://tuist.dev/en/docs/guides/features/previews/xcode)
 
 1. `XCConfig/Secrets.xcconfig`가 없으면 템플릿과 `TEAM_ID`로 준비한다. 기본 팀 ID는 기존 CI와 같다.
 2. Tuist/Xcode/SDK 버전을 출력하고 의존성을 설치한다.
 3. `tuist generate --no-open --configuration Debug`로 프로젝트를 생성한다. 로컬 기본값은 `make tuist-setup`과 `only-external` 프로필을 통한 캐시 재사용이다. GitHub Actions에서는 소스로 빌드한다.
 4. 기존 Icon Composer 보정·검증 스크립트를 실행한다.
-5. `tuist xcodebuild build`로 `Mulimi` 스킴을 Debug, `generic/platform=iOS Simulator`로 빌드하고 `Build.xcresult`를 남긴다. Watch 타깃의 SDK 선택을 위해 전역 `-sdk`는 지정하지 않는다.
-6. 앱·위젯·워치의 bundle ID, 실행 파일, 시뮬레이터 플랫폼과 버전 일치 여부를 확인한다. 앱 에셋과 UI·현지화 프레임워크도 확인한다.
+5. `tuist xcodebuild build`로 `Mulimi` 스킴을 Debug로 빌드하고 `Build.xcresult`를 남긴다. 대상은 시뮬레이터용 `generic/platform=iOS Simulator` 또는 실기기용 `generic/platform=iOS`다. Watch SDK는 Xcode가 선택한다.
+6. 앱·위젯·워치의 bundle ID, 실행 파일, 대상 플랫폼과 버전, 앱 에셋과 UI·현지화 프레임워크를 검사한다. 실기기용은 각 번들의 직접 설치용 프로파일과 앱 전체의 코드 서명까지 확인한다.
 7. 공유 명령은 해당 실행의 DerivedData 경로와 `Debug`/iOS를 지정해 `tuist share --json`을 실행한다.
 
 산출물은 Git에서 제외된 `.build/tuist-preview/run-*/`에 보관한다. 실행마다 새 DerivedData를 만들어 이전 앱을 업로드하지 않도록 한다. `build.json`에는 빌드 시작 시점의 커밋·미커밋 변경 여부·버전·앱 경로가 있고, 공유 성공 시 `preview.json`에 URL을 기록한다. 로그에 출력된 해당 실행 경로를 사용한다. 누적된 산출물은 필요할 때 `.build/tuist-preview/`에서 정리한다.
 
-Preview에서는 코드 서명을 끄고 PostHog 설정을 빈 값으로 주입해 기존 NoOp 분석 경로로 동작한다. 앱의 실제 로그인·권한 흐름을 검증하려면 시뮬레이터에 필요한 테스트 계정을 준비한다.
+시뮬레이터용은 코드 서명을 끈다. 모든 Preview는 PostHog 설정을 비워 기존 NoOp 분석 경로로 동작한다.
 
 ### 빌드 번호
 
 - CI: `GITHUB_RUN_NUMBER.GITHUB_RUN_ATTEMPT` — 재실행도 다른 번호를 사용한다.
-- 로컬: UTC 시각 `YYYYMMDDHHMMSS` — 시뮬레이터 공유용 식별자다.
+- 로컬 빌드 번호는 UTC 시각 `YYYYMMDDHHMMSS`다.
 - 재현용 번호가 필요하면 `PREVIEW_BUILD_NUMBER=123.2 make preview-build`처럼 지정한다. 공유 시에는 아직 업로드하지 않은 값을 사용한다.
 - `APP_BUILD_NUMBER`를 xcodebuild 인자로 전달하므로 앱·위젯·워치에 함께 적용된다. 릴리스 버전 SSOT는 `Tuist/ProjectDescriptionHelpers/AppVersion.swift`다.
 
@@ -54,7 +57,7 @@ Tuist는 같은 빌드·버전의 중복 업로드를 거부할 수 있으므로
 
 ## Preview 실행
 
-공유 명령이 출력한 URL을 사용한다.
+수동 공유 링크는 프로파일에 등록된 iPhone에서 열어 설치한다. 개발 서명 빌드를 실행하려면 기기에서 개발자 모드를 활성화한다. PR의 시뮬레이터 Preview는 Mac에서 아래 명령으로 실행한다.
 
 ```sh
 mise exec -- tuist run <preview-url>
@@ -102,7 +105,7 @@ make preview-check
 make preview-build
 ```
 
-`make preview-check`는 외부 업로드 없이 오래된 산출물·버전 불일치·실기기 바이너리·리소스 누락·실패 후 잘못된 성공 링크 생성을 검사한다. 실제 업로드·설치 검증은 `make preview-share` 후 URL 실행으로 수행한다.
+`make preview-check`는 오래된 산출물, 플랫폼·버전 불일치, 리소스 누락, 직접 설치용 프로파일과 업로드 실패 처리를 검사한다. 실제 설치 검증은 `make preview-share`가 출력한 URL을 등록된 iPhone에서 열어 진행한다.
 
 | 증상 | 확인할 항목 |
 | --- | --- |

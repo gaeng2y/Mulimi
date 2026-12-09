@@ -250,7 +250,7 @@ make generate
 
 ### Tuist Preview 공유
 
-기존 Tuist 프로젝트 `gaeng2y/mulimi`에 Debug 시뮬레이터 빌드를 공유합니다. Tuist 버전은 `.mise.toml`에서 고정합니다.
+PR에서는 시뮬레이터용 Preview를 자동 공유합니다. 로컬에서 아래 명령을 실행하면 등록된 iPhone에 설치할 수 있는 서명된 Debug 빌드를 공유합니다.
 
 ```bash
 mise install
@@ -258,7 +258,7 @@ mise exec -- tuist auth login
 make preview-share
 ```
 
-업로드 없이 빌드만 확인하려면 `make preview-build`를 실행합니다. 공유 결과의 URL로 `tuist run <preview-url>`을 실행할 수 있습니다. GitHub 연결과 PR 자동 공유는 [Tuist Previews 사용 방법](Docs/tuist-previews.md)을 참고하세요.
+실기기에서는 공유 URL을 iPhone에서 엽니다. 업로드 없이 빌드만 확인하려면 실기기용은 `make preview-build PREVIEW_PLATFORM=device`, 시뮬레이터용은 `make preview-build`를 실행합니다. [Tuist Previews 사용 방법](Docs/tuist-previews.md)
 
 ### 코드 지식 그래프
 

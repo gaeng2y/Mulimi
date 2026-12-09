@@ -81,13 +81,15 @@ verify:
 
 .PHONY: preview-build preview-share preview-check
 
-## preview-build: Builds and verifies a Debug iOS Simulator preview.
+## preview-build: Builds a simulator preview (PREVIEW_PLATFORM=device for a signed iPhone build).
+preview-build: PREVIEW_PLATFORM ?= simulator
 preview-build:
-	@mise exec -- python3 scripts/tuist-preview.py build
+	@mise exec -- python3 scripts/tuist-preview.py build --platform "$(PREVIEW_PLATFORM)"
 
-## preview-share: Builds, verifies, and uploads a Tuist preview.
+## preview-share: Shares a signed iPhone preview (PR checks select simulator).
+preview-share: PREVIEW_PLATFORM ?= device
 preview-share:
-	@mise exec -- python3 scripts/tuist-preview.py share
+	@mise exec -- python3 scripts/tuist-preview.py share --platform "$(PREVIEW_PLATFORM)"
 
 ## preview-check: Tests the preview pipeline without building or uploading.
 preview-check:
