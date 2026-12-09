@@ -16,22 +16,15 @@ let project = Project(
     ),
     targets: [
         .target(
-            name: "MulimiAnalytics",
+            name: "MulimiAnalyticsImplement",
             destinations: .iOS,
             product: .framework,
-            bundleId: bundleId,
+            bundleId: "\(bundleId).Implement",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Domain/Sources/**"]
-        ),
-        .target(
-            name: "MulimiAnalyticsData",
-            destinations: .iOS,
-            product: .framework,
-            bundleId: "\(bundleId).Data",
-            deploymentTargets: .iOS("26.0"),
-            sources: ["Data/Sources/**"],
+            sources: ["Implement/Sources/**"],
             dependencies: [
-                .target(name: "MulimiAnalytics"),
+                .target(name: "MulimiAnalyticsInterface"),
+                .target(name: "MulimiAnalyticsModel"),
                 .external(name: "PostHog")
             ],
             settings: .settings(
@@ -39,6 +32,37 @@ let project = Project(
                     "OTHER_LDFLAGS": .string("$(inherited) -ObjC")
                 ]
             )
+        ),
+        .target(
+            name: "MulimiAnalyticsModel",
+            destinations: .iOS,
+            product: .framework,
+            bundleId: "\(bundleId).Model",
+            deploymentTargets: .iOS("26.0"),
+            sources: ["Model/Sources/**"]
+        ),
+        .target(
+            name: "MulimiAnalyticsInterface",
+            destinations: .iOS,
+            product: .framework,
+            bundleId: "\(bundleId).Interface",
+            deploymentTargets: .iOS("26.0"),
+            sources: ["Interface/Sources/**"],
+            dependencies: [
+                .target(name: "MulimiAnalyticsModel")
+            ]
+        ),
+        .target(
+            name: "MulimiAnalyticsTesting",
+            destinations: .iOS,
+            product: .framework,
+            bundleId: "\(bundleId).Testing",
+            deploymentTargets: .iOS("26.0"),
+            sources: ["Testing/Sources/**"],
+            dependencies: [
+                .target(name: "MulimiAnalyticsInterface"),
+                .target(name: "MulimiAnalyticsModel")
+            ]
         )
     ]
 )

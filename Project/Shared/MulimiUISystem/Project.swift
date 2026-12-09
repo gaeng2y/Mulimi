@@ -26,26 +26,31 @@ let project = Project(
     ),
     targets: [
         .target(
-            name: "MulimiUISystem",
+            name: "MulimiUISystemImplement",
             destinations: .iOS,
             product: .framework,
             bundleId: "\(bundleId).MulimiUISystem",
             deploymentTargets: .iOS("26.0"),
             infoPlist: .default,
-            sources: ["Sources/**"],
+            sources: ["Implement/Sources/**"],
             resources: ["Resources/**"],
             dependencies: [
-                .project(target: "DesignSystemFoundation", path: .relativeToRoot("Project/Shared/DesignSystemFoundation"))
+                .project(
+                    target: "DesignSystemFoundationImplement",
+                    path: .relativeToRoot("Project/Shared/DesignSystemFoundation")
+                )
             ]
         ),
         .target(
-            name: "MulimiUISystemTests",
+            name: "MulimiUISystemImplementTests",
             destinations: .iOS,
             product: .unitTests,
             bundleId: "\(bundleId).MulimiUISystem.Tests",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Tests/**"],
-            dependencies: [.target(name: "MulimiUISystem")]
+            sources: ["Testing/Tests/**"],
+            dependencies: [
+                .target(name: "MulimiUISystemImplement")
+            ]
         )
     ]
 )

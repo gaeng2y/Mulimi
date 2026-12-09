@@ -1,5 +1,5 @@
-import MulimiAnalytics
 import HydrationReminderModel
+import MulimiAnalyticsModel
 
 private enum HydrationReminderAnalyticsParameterName {
     static let source = "source"

@@ -16,12 +16,23 @@ let project = Project(
     ),
     targets: [
         .target(
-            name: "MulimiPlatform",
+            name: "MulimiPlatformInterface",
+            destinations: .iOS,
+            product: .framework,
+            bundleId: "\(bundleId).Interface",
+            deploymentTargets: .iOS("26.0"),
+            sources: ["Interface/Sources/**"]
+        ),
+        .target(
+            name: "MulimiPlatformImplement",
             destinations: .iOS,
             product: .framework,
             bundleId: bundleId,
             deploymentTargets: .iOS("26.0"),
-            sources: ["Sources/**"]
+            sources: ["Implement/Sources/**"],
+            dependencies: [
+                .target(name: "MulimiPlatformInterface")
+            ]
         )
     ]
 )

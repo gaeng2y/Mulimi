@@ -1,11 +1,9 @@
-import MulimiAnalytics
 import Foundation
-import HydrationReminderModel
-import HydrationReminderTesting
-import Localization
-import Testing
-
 @testable import HydrationReminderImplement
+import HydrationReminderTesting
+@testable import LocalizationImplement
+import MulimiAnalyticsTesting
+import Testing
 
 @Suite("HydrationReminderPermissionViewModel Tests")
 struct HydrationReminderPermissionViewModelTests {

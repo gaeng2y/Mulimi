@@ -16,98 +16,83 @@ let project = Project(
     ),
     targets: [
         .target(
-            name: "HydrationDomain",
+            name: "HydrationModel",
             destinations: .iOS,
             product: .framework,
-            bundleId: "\(bundleId).Domain",
+            bundleId: "\(bundleId).Model",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Domain/Sources/**"],
-            dependencies: [
-                .project(target: "AccountDomain", path: .relativeToRoot("Project/Features/Account"))
-            ]
+            sources: ["Model/Sources/**"]
         ),
         .target(
-            name: "HydrationData",
+            name: "HydrationInterface",
             destinations: .iOS,
             product: .framework,
-            bundleId: "\(bundleId).Data",
+            bundleId: "\(bundleId).Interface",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Data/Sources/**"],
+            sources: ["Interface/Sources/**"],
             dependencies: [
-                .target(name: "HydrationDomain"),
-                .project(target: "MulimiHealthKit", path: .relativeToRoot("Project/Core/HealthKit")),
-                .project(target: "Utils", path: .relativeToRoot("Project/Shared/Utils"))
+                .target(name: "HydrationModel")
             ]
         ),
         .target(
-            name: "HydrationPresentation",
+            name: "HydrationImplement",
             destinations: .iOS,
             product: .framework,
-            bundleId: "\(bundleId).Presentation",
+            bundleId: "\(bundleId).Implement",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Presentation/Sources/**"],
+            sources: ["Implement/**"],
             dependencies: [
-                .target(name: "HydrationDomain"),
-                .project(target: "AccountDomain", path: .relativeToRoot("Project/Features/Account")),
-                .project(target: "MulimiAnalytics", path: .relativeToRoot("Project/Core/Analytics")),
-                .project(target: "MulimiPlatform", path: .relativeToRoot("Project/Core/Platform")),
-                .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine")),
-                .project(target: "MulimiUISystem", path: .relativeToRoot("Project/Shared/MulimiUISystem")),
-                .project(target: "Localization", path: .relativeToRoot("Project/Shared/Localization"))
+                .project(target: "AccountInterface", path: .relativeToRoot("Project/Features/Account")),
+                .project(target: "AccountModel", path: .relativeToRoot("Project/Features/Account")),
+                .target(name: "HydrationInterface"),
+                .target(name: "HydrationModel"),
+                .project(target: "LocalizationImplement", path: .relativeToRoot("Project/Shared/Localization")),
+                .project(target: "MulimiAnalyticsInterface", path: .relativeToRoot("Project/Core/Analytics")),
+                .project(target: "MulimiAnalyticsModel", path: .relativeToRoot("Project/Core/Analytics")),
+                .project(target: "MulimiHealthKitImplement", path: .relativeToRoot("Project/Core/HealthKit")),
+                .project(target: "MulimiHealthKitInterface", path: .relativeToRoot("Project/Core/HealthKit")),
+                .project(target: "MulimiHealthKitModel", path: .relativeToRoot("Project/Core/HealthKit")),
+                .project(target: "MulimiPlatformImplement", path: .relativeToRoot("Project/Core/Platform")),
+                .project(target: "MulimiPlatformInterface", path: .relativeToRoot("Project/Core/Platform")),
+                .project(target: "MulimiUISystemImplement", path: .relativeToRoot("Project/Shared/MulimiUISystem")),
+                .project(target: "RoutineInterface", path: .relativeToRoot("Project/Features/Routine")),
+                .project(target: "RoutineModel", path: .relativeToRoot("Project/Features/Routine")),
+                .project(target: "UtilsImplement", path: .relativeToRoot("Project/Shared/Utils"))
             ]
         ),
         .target(
-            name: "HydrationDomainTests",
+            name: "HydrationTesting",
             destinations: .iOS,
-            product: .unitTests,
-            bundleId: "\(bundleId).Domain.Tests",
+            product: .framework,
+            bundleId: "\(bundleId).Testing",
             deploymentTargets: .iOS("26.0"),
-            sources: .paths([
-                .relativeToCurrentFile("Domain/Tests/**"),
-                .relativeToRoot("Project/Features/TestSupport/Domain/MockDrinkWaterRepository.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Domain/MockHealthKitRepository.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Domain/MockHydrationGoalRecommendationRepository.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Domain/MockUserPreferencesRepository.swift")
-            ]),
+            sources: ["Testing/Sources/**"],
             dependencies: [
-                .target(name: "HydrationDomain"),
-                .project(target: "AccountDomain", path: .relativeToRoot("Project/Features/Account"))
+                .target(name: "HydrationInterface"),
+                .target(name: "HydrationModel")
             ]
         ),
         .target(
-            name: "HydrationDataTests",
+            name: "HydrationImplementTests",
             destinations: .iOS,
             product: .unitTests,
-            bundleId: "\(bundleId).Data.Tests",
+            bundleId: "\(bundleId).ImplementTests",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Data/Tests/**"],
-            dependencies: [.target(name: "HydrationData"), .target(name: "HydrationDomain")]
-        ),
-        .target(
-            name: "HydrationPresentationTests",
-            destinations: .iOS,
-            product: .unitTests,
-            bundleId: "\(bundleId).Presentation.Tests",
-            deploymentTargets: .iOS("26.0"),
-            sources: .paths([
-                .relativeToCurrentFile("Presentation/Tests/**"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockAnalyticsUseCase.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockAppReviewRequestUseCase.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockBodyProfileUseCase.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockDrinkWaterUseCase.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockHealthKitUseCase.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockHydrationGoalRecommendationUseCase.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockHydrationProgressUseCase.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockHydrationRoutineAdherenceUseCase.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockUserPreferencesUseCase.swift")
-            ]),
+            sources: ["Testing/Tests/**"],
             dependencies: [
-                .target(name: "HydrationPresentation"),
-                .project(target: "AccountDomain", path: .relativeToRoot("Project/Features/Account")),
-                .project(target: "MulimiAnalytics", path: .relativeToRoot("Project/Core/Analytics")),
-                .project(target: "MulimiPlatform", path: .relativeToRoot("Project/Core/Platform")),
-                .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine")),
-                .project(target: "Localization", path: .relativeToRoot("Project/Shared/Localization"))
+                .project(target: "AccountTesting", path: .relativeToRoot("Project/Features/Account")),
+                .target(name: "HydrationImplement"),
+                .target(name: "HydrationInterface"),
+                .target(name: "HydrationModel"),
+                .target(name: "HydrationTesting"),
+                .project(target: "LocalizationImplement", path: .relativeToRoot("Project/Shared/Localization")),
+                .project(target: "MulimiAnalyticsModel", path: .relativeToRoot("Project/Core/Analytics")),
+                .project(target: "MulimiAnalyticsTesting", path: .relativeToRoot("Project/Core/Analytics")),
+                .project(target: "MulimiPlatformImplement", path: .relativeToRoot("Project/Core/Platform")),
+                .project(target: "MulimiPlatformInterface", path: .relativeToRoot("Project/Core/Platform")),
+                .project(target: "RoutineInterface", path: .relativeToRoot("Project/Features/Routine")),
+                .project(target: "RoutineModel", path: .relativeToRoot("Project/Features/Routine")),
+                .project(target: "RoutineTesting", path: .relativeToRoot("Project/Features/Routine"))
             ]
         )
     ]

@@ -1,6 +1,6 @@
 import Foundation
 import HydrationReminderModel
-import Localization
+import LocalizationImplement
 import UserNotifications
 
 public protocol HydrationReminderNotificationDataSource: Sendable {

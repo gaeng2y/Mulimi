@@ -16,92 +16,79 @@ let project = Project(
     ),
     targets: [
         .target(
-            name: "ChallengeDomain",
+            name: "ChallengeModel",
             destinations: .iOS,
             product: .framework,
-            bundleId: "\(bundleId).Domain",
+            bundleId: "\(bundleId).Model",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Domain/Sources/**"],
+            sources: ["Model/Sources/**"],
             dependencies: [
-                .project(target: "HydrationDomain", path: .relativeToRoot("Project/Features/Hydration")),
-                .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine"))
+                .project(target: "RoutineModel", path: .relativeToRoot("Project/Features/Routine"))
             ]
         ),
         .target(
-            name: "ChallengeData",
+            name: "ChallengeInterface",
             destinations: .iOS,
             product: .framework,
-            bundleId: "\(bundleId).Data",
+            bundleId: "\(bundleId).Interface",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Data/Sources/**"],
+            sources: ["Interface/Sources/**"],
             dependencies: [
-                .target(name: "ChallengeDomain"),
-                .project(target: "Utils", path: .relativeToRoot("Project/Shared/Utils"))
+                .target(name: "ChallengeModel"),
+                .project(target: "HydrationModel", path: .relativeToRoot("Project/Features/Hydration"))
             ]
         ),
         .target(
-            name: "ChallengePresentation",
+            name: "ChallengeImplement",
             destinations: .iOS,
             product: .framework,
-            bundleId: "\(bundleId).Presentation",
+            bundleId: "\(bundleId).Implement",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Presentation/Sources/**"],
+            sources: ["Implement/**"],
             dependencies: [
-                .target(name: "ChallengeDomain"),
-                .project(target: "MulimiAnalytics", path: .relativeToRoot("Project/Core/Analytics")),
-                .project(target: "HydrationDomain", path: .relativeToRoot("Project/Features/Hydration")),
-                .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine")),
-                .project(target: "RoutinePresentation", path: .relativeToRoot("Project/Features/Routine")),
-                .project(target: "MulimiUISystem", path: .relativeToRoot("Project/Shared/MulimiUISystem")),
-                .project(target: "Localization", path: .relativeToRoot("Project/Shared/Localization"))
+                .target(name: "ChallengeInterface"),
+                .target(name: "ChallengeModel"),
+                .project(target: "HydrationInterface", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "HydrationModel", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "LocalizationImplement", path: .relativeToRoot("Project/Shared/Localization")),
+                .project(target: "MulimiAnalyticsInterface", path: .relativeToRoot("Project/Core/Analytics")),
+                .project(target: "MulimiUISystemImplement", path: .relativeToRoot("Project/Shared/MulimiUISystem")),
+                .project(target: "RoutineInterface", path: .relativeToRoot("Project/Features/Routine")),
+                .project(target: "RoutineModel", path: .relativeToRoot("Project/Features/Routine")),
+                .project(target: "UtilsImplement", path: .relativeToRoot("Project/Shared/Utils"))
             ]
         ),
         .target(
-            name: "ChallengeDomainTests",
+            name: "ChallengeTesting",
             destinations: .iOS,
-            product: .unitTests,
-            bundleId: "\(bundleId).Domain.Tests",
+            product: .framework,
+            bundleId: "\(bundleId).Testing",
             deploymentTargets: .iOS("26.0"),
-            sources: .paths([
-                .relativeToCurrentFile("Domain/Tests/**"),
-                .relativeToRoot("Project/Features/TestSupport/Domain/MockChallengeRepository.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Domain/MockDrinkWaterRepository.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Domain/MockHydrationProgressUseCase.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Domain/MockRoutineRepository.swift")
-            ]),
+            sources: ["Testing/Sources/**"],
             dependencies: [
-                .target(name: "ChallengeDomain"),
-                .project(target: "HydrationDomain", path: .relativeToRoot("Project/Features/Hydration")),
-                .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine"))
+                .target(name: "ChallengeInterface"),
+                .target(name: "ChallengeModel"),
+                .project(target: "HydrationModel", path: .relativeToRoot("Project/Features/Hydration"))
             ]
         ),
         .target(
-            name: "ChallengeDataTests",
+            name: "ChallengeImplementTests",
             destinations: .iOS,
             product: .unitTests,
-            bundleId: "\(bundleId).Data.Tests",
+            bundleId: "\(bundleId).ImplementTests",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Data/Tests/**"],
-            dependencies: [.target(name: "ChallengeData"), .target(name: "ChallengeDomain")]
-        ),
-        .target(
-            name: "ChallengePresentationTests",
-            destinations: .iOS,
-            product: .unitTests,
-            bundleId: "\(bundleId).Presentation.Tests",
-            deploymentTargets: .iOS("26.0"),
-            sources: .paths([
-                .relativeToCurrentFile("Presentation/Tests/**"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockChallengeUseCase.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockHydrationProgressUseCase.swift"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockPersonalizedChallengeUseCase.swift")
-            ]),
+            sources: ["Testing/Tests/**"],
             dependencies: [
-                .target(name: "ChallengePresentation"),
-                .project(target: "MulimiAnalytics", path: .relativeToRoot("Project/Core/Analytics")),
-                .project(target: "HydrationDomain", path: .relativeToRoot("Project/Features/Hydration")),
-                .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine")),
-                .project(target: "Localization", path: .relativeToRoot("Project/Shared/Localization"))
+                .target(name: "ChallengeImplement"),
+                .target(name: "ChallengeInterface"),
+                .target(name: "ChallengeModel"),
+                .target(name: "ChallengeTesting"),
+                .project(target: "HydrationModel", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "HydrationTesting", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "LocalizationImplement", path: .relativeToRoot("Project/Shared/Localization")),
+                .project(target: "RoutineImplement", path: .relativeToRoot("Project/Features/Routine")),
+                .project(target: "RoutineModel", path: .relativeToRoot("Project/Features/Routine")),
+                .project(target: "RoutineTesting", path: .relativeToRoot("Project/Features/Routine"))
             ]
         )
     ]

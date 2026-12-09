@@ -1,5 +1,5 @@
 import Foundation
-import Utils
+import UtilsImplement
 
 public protocol HydrationReminderStorageDataSource: Sendable {
     func hasSeenPermissionPriming() -> Bool

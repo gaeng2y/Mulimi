@@ -104,13 +104,8 @@ jobs:
           set -euo pipefail
           mkdir -p .build/test-results
           for SCHEME in \
-            MulimiUISystem \
-            MulimiNavigation \
-            AccountDomain AccountPresentation \
-            HydrationDomain HydrationData HydrationPresentation \
-            RoutineDomain RoutineData RoutinePresentation \
-            ChallengeDomain ChallengeData ChallengePresentation \
-            HydrationReminderImplement; do
+            MulimiUISystemImplement MulimiNavigationImplement AccountImplement HydrationImplement \
+            RoutineImplement ChallengeImplement HydrationReminderImplement; do
             echo "Running tests for $SCHEME"
             tuist xcodebuild test \
               -workspace Mulimi.xcworkspace \
@@ -137,12 +132,12 @@ jobs:
           )
           watch = next((device for runtime in runtimes for device in devices["devices"][runtime]), None)
           if watch is None:
-              raise SystemExit("An available watchOS 26+ simulator is required for WatchHydrationTests.")
+              raise SystemExit("An available watchOS 26+ simulator is required for WatchHydrationImplement.")
           subprocess.run([
-              "tuist", "xcodebuild", "test", "-workspace", "Mulimi.xcworkspace", "-scheme", "WatchHydrationTests",
+              "tuist", "xcodebuild", "test", "-workspace", "Mulimi.xcworkspace", "-scheme", "WatchHydrationImplement",
               "-sdk", "watchsimulator", "-destination", "platform=watchOS Simulator,id=" + watch["udid"],
               "-destination-timeout", "180", "-parallel-testing-enabled", "NO",
-              "-resultBundlePath", ".build/test-results/WatchHydrationTests.xcresult",
+              "-resultBundlePath", ".build/test-results/WatchHydrationImplement.xcresult",
               "CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO",
           ], check=True)
           PY

@@ -1,5 +1,5 @@
 import Foundation
-import HydrationReminderImplement
+@testable import HydrationReminderImplement
 import HydrationReminderModel
 import Testing
 

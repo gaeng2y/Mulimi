@@ -6,11 +6,11 @@ from pathlib import Path
 import re
 import sys
 
-FOUNDATION = "DesignSystemFoundation"
-UI_SYSTEM = "MulimiUISystem"
+FOUNDATION = "DesignSystemFoundationImplement"
+UI_SYSTEM = "MulimiUISystemImplement"
 UI_MODULES = {FOUNDATION, UI_SYSTEM, "DesignSystem"}
 SYSTEM_OR_UI_MODULES = UI_MODULES | {
-    "SwiftUI", "UIKit", "WidgetKit", "UserNotifications", "HealthKit", "AlarmKit", "CloudKit", "Localization",
+    "SwiftUI", "UIKit", "WidgetKit", "UserNotifications", "HealthKit", "AlarmKit", "CloudKit", "LocalizationImplement",
 }
 TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|[A-Za-z_]\w*|[^\s]', re.S)
 IMPORT_KINDS = {"typealias", "struct", "class", "enum", "protocol", "let", "var", "func"}
@@ -61,18 +61,25 @@ def target_declarations(source):
         yield name, dependencies, body[0][1]
 
 
-def check_feature_dependency(role, dependency):
+def check_feature_dependency(role, dependency, support_implementations):
     if role in {"Model", "Interface"} and dependency not in {"Swift", "Foundation"} and not dependency.endswith("Model"):
         return f"{role} can only share values from model modules, found {dependency}."
-    if role == "Domain" and dependency in SYSTEM_OR_UI_MODULES:
+    if role == "Domain" and (dependency in SYSTEM_OR_UI_MODULES or dependency.endswith("Implement")):
         return f"{role} must not depend on {dependency}."
     if role in {"Interface", "Model", "Implement", "Domain", "Data", "Presentation", "Testing"}:
-        if dependency.endswith(("Implement", "Presentation")):
+        if dependency.endswith(("Implement", "Presentation")) and dependency not in support_implementations:
             return f"{role} must use the contract instead of {dependency}."
 
 
 def check(root):
     errors = []
+    support_implementations = {
+        name
+        for layer in ("Core", "Shared")
+        for manifest in (root / "Project" / layer).glob("*/Project.swift")
+        for name, _, _ in target_declarations(manifest.read_text())
+        if name.endswith("Implement")
+    }
     migrated_implementations = {
         directory.parent.name + "Implement"
         for directory in (root / "Project/Features").glob("*/Implement") if directory.is_dir()
@@ -89,9 +96,15 @@ def check(root):
         feature = relative.parts[2] if relative.parts[:2] == ("Project", "Features") else None
         if path.name == "Project.swift":
             targets = list(target_declarations(source))
-            migrated = feature and any(name == feature + "Interface" for name, _, _ in targets)
+            roles = {"Model", "Interface", "Implement", "Testing"}
+            names = {name for name, _, _ in targets}
+            if feature:
+                for role in sorted(roles):
+                    if (path.parent / role).is_dir() and feature + role not in names:
+                        report(1, f"{feature}/{role} needs a {feature}{role} target.")
+            migrated = feature and feature + "Interface" in names
             for name, dependencies, line in targets:
-                if migrated and not name.endswith("Tests") and name.removeprefix(feature) not in {"Interface", "Implement", "Model", "Testing"}:
+                if migrated and not name.endswith("Tests") and name.removeprefix(feature) not in roles:
                     report(line, f"{name} must use a supported feature role.")
                 if name == "DesignSystem":
                     report(line, "The legacy DesignSystem target must not be restored.")
@@ -101,7 +114,7 @@ def check(root):
                     if feature and not migrated and not name.endswith("Tests") and dependency in migrated_implementations:
                         report(line, f"{name} must use the public contract instead of {dependency}.")
                     if migrated:
-                        violation = check_feature_dependency(name.removeprefix(feature), dependency)
+                        violation = check_feature_dependency(name.removeprefix(feature), dependency, support_implementations)
                         if violation:
                             report(line, violation)
                     if dependency == "DesignSystem":
@@ -114,7 +127,7 @@ def check(root):
                         report(line, f"{name} must not depend on UI modules.")
             continue
 
-        module = relative.parts[2] if relative.parts[:2] == ("Project", "Shared") else None
+        module = relative.parts[2] + "Implement" if relative.parts[:2] == ("Project", "Shared") else None
         feature_path = relative.parts[3:] if feature else ()
         role = feature_path[0] if feature_path else None
         if role == "Implement":
@@ -134,7 +147,7 @@ def check(root):
                     report(line, f"Feature sources must use the public contract instead of {imported}.")
                 if imported.endswith("Testing") and not {"Testing", "Preview", "TestSupport"}.intersection(relative.parts):
                     report(line, f"Production sources must not import test support {imported}.")
-                violation = check_feature_dependency(role, imported)
+                violation = check_feature_dependency(role, imported, support_implementations)
                 if violation:
                     report(line, violation)
             if imported == "DesignSystem":

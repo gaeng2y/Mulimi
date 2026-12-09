@@ -5,11 +5,11 @@
 //  Created by Claude on 7/25/26.
 //
 
-import MulimiAnalytics
 import Foundation
 import HydrationReminderInterface
 import HydrationReminderModel
-import Localization
+import LocalizationImplement
+import MulimiAnalyticsInterface
 import Observation
 
 @Observable

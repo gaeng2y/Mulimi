@@ -1,8 +1,7 @@
 import Foundation
-import Testing
-
-import HydrationReminderImplement
+@testable import HydrationReminderImplement
 import HydrationReminderModel
+import Testing
 
 @Suite("HydrationReminderUseCase Tests")
 struct HydrationReminderUseCaseTests {

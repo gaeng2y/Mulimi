@@ -78,7 +78,7 @@ def verify_app(app, number):
     if not (app / "Assets.car").is_file():
         raise ValueError("Compiled app assets are missing.")
     frameworks = app / "Frameworks"
-    for name in ("Localization", "DesignSystemFoundation", "MulimiUISystem"):
+    for name in ("LocalizationImplement", "DesignSystemFoundationImplement", "MulimiUISystemImplement"):
         if not (frameworks / f"{name}.framework" / name).is_file():
             raise ValueError(f"Missing embedded framework: {name}")
     print(f"Verified app, Widget, Watch and resources: {marketing_version} ({number})")

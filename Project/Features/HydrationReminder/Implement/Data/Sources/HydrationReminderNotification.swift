@@ -1,5 +1,5 @@
 import Foundation
-import Localization
+import LocalizationImplement
 import UserNotifications
 
 public enum HydrationReminderNotification {

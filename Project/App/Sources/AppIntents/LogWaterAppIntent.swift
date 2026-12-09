@@ -5,12 +5,13 @@
 //  Created by Codex on 5/13/26.
 //
 
+import AccountInterface
 import AppIntents
-import DependencyInjection
-import AccountDomain
-import MulimiAnalytics
-import HydrationDomain
-import Localization
+import DependencyInjectionImplement
+import HydrationInterface
+import HydrationModel
+import LocalizationImplement
+import MulimiAnalyticsInterface
 import WidgetKit
 
 enum LogWaterAmountOption: String, AppEnum {

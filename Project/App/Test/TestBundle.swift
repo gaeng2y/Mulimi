@@ -6,8 +6,8 @@
 //  Copyright © 2025 gaeng2y. All rights reserved.
 //
 
-import WidgetKit
 import SwiftUI
+import WidgetKit
 
 @main
 struct TestBundle: WidgetBundle {

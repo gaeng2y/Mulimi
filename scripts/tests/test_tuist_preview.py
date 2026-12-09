@@ -37,7 +37,7 @@ class PreviewTests(unittest.TestCase):
             (path / "Info.plist").write_bytes(plistlib.dumps(info))
             (path / "binary").touch()
         (self.app / "Assets.car").touch()
-        for name in ("Localization", "DesignSystemFoundation", "MulimiUISystem"):
+        for name in ("LocalizationImplement", "DesignSystemFoundationImplement", "MulimiUISystemImplement"):
             framework = self.app / "Frameworks" / f"{name}.framework"
             framework.mkdir(parents=True)
             (framework / name).touch()

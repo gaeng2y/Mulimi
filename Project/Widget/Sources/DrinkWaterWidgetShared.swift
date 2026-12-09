@@ -1,7 +1,7 @@
-import DependencyInjection
-import AccountDomain
-import HydrationDomain
+import AccountInterface
+import DependencyInjectionImplement
 import Foundation
+import HydrationInterface
 import WidgetKit
 
 struct DrinkWaterWidgetProvider: AppIntentTimelineProvider {

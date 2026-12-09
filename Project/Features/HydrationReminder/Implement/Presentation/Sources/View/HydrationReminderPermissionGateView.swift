@@ -5,7 +5,7 @@
 //  Created by Claude on 7/25/26.
 //
 
-import Localization
+import LocalizationImplement
 import SwiftUI
 
 public struct HydrationReminderPermissionGateView<Content: View>: View {

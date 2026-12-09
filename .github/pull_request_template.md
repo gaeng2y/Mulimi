@@ -59,9 +59,7 @@
 - [ ] `make lint`
 - [ ] `make arch-check`
 - [ ] `tuist generate`
-- [ ] 변경 기능의 `<Feature>Domain` 테스트
-- [ ] 변경 기능의 `<Feature>Data` 테스트
-- [ ] 변경 기능의 `<Feature>Presentation` 테스트
+- [ ] 변경 기능의 `<Feature>Implement` 스킴에서 Domain·Data·Presentation 테스트 실행
 - [ ] `xcodebuild build -workspace Mulimi.xcworkspace -scheme Mulimi ...`
 
 ### 실행하지 않은 검증과 이유

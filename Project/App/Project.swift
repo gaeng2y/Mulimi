@@ -68,32 +68,29 @@ let project = Project(
                 )
             ],
             dependencies: [
-                .target(name: "MulimiWatch"),
-                .target(name: "WidgetExtension"),
-                .target(name: "MulimiNavigation"),
+                .project(target: "AccountImplement", path: .relativeToRoot("Project/Features/Account")),
+                .project(target: "AccountInterface", path: .relativeToRoot("Project/Features/Account")),
+                .project(target: "AccountModel", path: .relativeToRoot("Project/Features/Account")),
+                .project(target: "ChallengeImplement", path: .relativeToRoot("Project/Features/Challenge")),
                 .project(
-                    target: "DependencyInjection",
+                    target: "DependencyInjectionImplement",
                     path: .relativeToRoot("Project/App/DependencyInjection")
                 ),
-                .project(target: "AccountDomain", path: .relativeToRoot("Project/Features/Account")),
-                .project(target: "AccountPresentation", path: .relativeToRoot("Project/Features/Account")),
-                .project(target: "ChallengePresentation", path: .relativeToRoot("Project/Features/Challenge")),
-                .project(target: "MulimiAnalytics", path: .relativeToRoot("Project/Core/Analytics")),
-                .project(target: "HydrationDomain", path: .relativeToRoot("Project/Features/Hydration")),
-                .project(target: "HydrationPresentation", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "HydrationImplement", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "HydrationInterface", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "HydrationModel", path: .relativeToRoot("Project/Features/Hydration")),
                 .project(
                     target: "HydrationReminderImplement",
                     path: .relativeToRoot("Project/Features/HydrationReminder")
                 ),
-                .project(target: "RoutinePresentation", path: .relativeToRoot("Project/Features/Routine")),
-                .project(
-                    target: "Localization",
-                    path: .relativeToRoot("Project/Shared/Localization")
-                ),
-                .project(
-                    target: "Utils",
-                    path: .relativeToRoot("Project/Shared/Utils")
-                )
+                .project(target: "LocalizationImplement", path: .relativeToRoot("Project/Shared/Localization")),
+                .project(target: "MulimiAnalyticsInterface", path: .relativeToRoot("Project/Core/Analytics")),
+                .project(target: "MulimiAnalyticsModel", path: .relativeToRoot("Project/Core/Analytics")),
+                .target(name: "MulimiNavigationImplement"),
+                .target(name: "MulimiNavigationModel"),
+                .target(name: "MulimiWatch"),
+                .project(target: "RoutineImplement", path: .relativeToRoot("Project/Features/Routine")),
+                .target(name: "WidgetExtension")
             ],
             settings: .settings(
                 base: [
@@ -118,19 +115,17 @@ let project = Project(
                 path: .relativeToRoot("Supporting Files/WidgetExtension.entitlements")
             ),
             dependencies: [
-                .project(target: "AccountDomain", path: .relativeToRoot("Project/Features/Account")),
-                .project(target: "MulimiAnalytics", path: .relativeToRoot("Project/Core/Analytics")),
-                .project(target: "HydrationDomain", path: .relativeToRoot("Project/Features/Hydration")),
-                .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine")),
-                .project(target: "Localization", path: .relativeToRoot("Project/Shared/Localization")),
+                .project(target: "AccountInterface", path: .relativeToRoot("Project/Features/Account")),
+                .project(target: "AccountModel", path: .relativeToRoot("Project/Features/Account")),
                 .project(
-                    target: "Utils",
-                    path: .relativeToRoot("Project/Shared/Utils")
-                ),
-                .project(
-                    target: "DependencyInjection",
+                    target: "DependencyInjectionImplement",
                     path: .relativeToRoot("Project/App/DependencyInjection")
-                )
+                ),
+                .project(target: "HydrationInterface", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "HydrationModel", path: .relativeToRoot("Project/Features/Hydration")),
+                .project(target: "LocalizationImplement", path: .relativeToRoot("Project/Shared/Localization")),
+                .project(target: "MulimiAnalyticsInterface", path: .relativeToRoot("Project/Core/Analytics")),
+                .project(target: "UtilsImplement", path: .relativeToRoot("Project/Shared/Utils"))
             ],
             settings: .settings(
                 base: [
@@ -145,14 +140,59 @@ let project = Project(
             )
         ),
         .target(
-            name: "MulimiNavigation",
+            name: "MulimiNavigationModel",
+            destinations: .iOS,
+            product: .framework,
+            bundleId: "\(bundleId).Navigation.Model",
+            deploymentTargets: .iOS("26.0"),
+            sources: ["Navigation/Model/Sources/**"],
+            dependencies: [
+                .project(target: "RoutineModel", path: .relativeToRoot("Project/Features/Routine"))
+            ],
+            settings: .settings(
+                base: [
+                    "APP_MARKETING_VERSION": .string(AppVersion.marketingVersion),
+                    "APP_BUILD_NUMBER": .string(AppVersion.buildNumber),
+                    "SWIFT_VERSION": .string("6.0")
+                ],
+                configurations: [
+                    .debug(name: "Debug"),
+                    .release(name: "Release")
+                ]
+            )
+        ),
+        .target(
+            name: "MulimiNavigationInterface",
+            destinations: .iOS,
+            product: .framework,
+            bundleId: "\(bundleId).Navigation.Interface",
+            deploymentTargets: .iOS("26.0"),
+            sources: ["Navigation/Interface/Sources/**"],
+            dependencies: [
+                .target(name: "MulimiNavigationModel")
+            ],
+            settings: .settings(
+                base: [
+                    "APP_MARKETING_VERSION": .string(AppVersion.marketingVersion),
+                    "APP_BUILD_NUMBER": .string(AppVersion.buildNumber),
+                    "SWIFT_VERSION": .string("6.0")
+                ],
+                configurations: [
+                    .debug(name: "Debug"),
+                    .release(name: "Release")
+                ]
+            )
+        ),
+        .target(
+            name: "MulimiNavigationImplement",
             destinations: .iOS,
             product: .framework,
             bundleId: "\(bundleId).Navigation",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Navigation/Sources/**"],
+            sources: ["Navigation/Implement/Sources/**"],
             dependencies: [
-                .project(target: "RoutineDomain", path: .relativeToRoot("Project/Features/Routine"))
+                .target(name: "MulimiNavigationInterface"),
+                .target(name: "MulimiNavigationModel")
             ],
             settings: .settings(
                 base: [
@@ -167,14 +207,15 @@ let project = Project(
             )
         ),
         .target(
-            name: "MulimiNavigationTests",
+            name: "MulimiNavigationImplementTests",
             destinations: .iOS,
             product: .unitTests,
             bundleId: "\(bundleId).Navigation.Tests",
             deploymentTargets: .iOS("26.0"),
-            sources: ["Navigation/Tests/**"],
+            sources: ["Navigation/Testing/Tests/**"],
             dependencies: [
-                .target(name: "MulimiNavigation")
+                .target(name: "MulimiNavigationImplement"),
+                .target(name: "MulimiNavigationModel")
             ],
             settings: .settings(
                 base: [
@@ -202,7 +243,7 @@ let project = Project(
             ),
             dependencies: [
                 .project(
-                    target: "WatchDependencyInjection",
+                    target: "WatchDependencyInjectionImplement",
                     path: .relativeToRoot("Project/App/DependencyInjection")
                 )
             ],

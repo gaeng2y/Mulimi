@@ -27,7 +27,7 @@ report_violation() {
 }
 
 DOMAIN_IMPORTS="$(
-  rg -n '^\s*import\s+(SwiftUI|UIKit|WidgetKit|Localization)\b' \
+  rg -n '^\s*import\s+(SwiftUI|UIKit|WidgetKit|LocalizationImplement)\b' \
     Project/Features \
     Project/Core \
     --glob '**/Domain/**' \
@@ -74,13 +74,13 @@ done
 report_violation "ViewModels must not directly reference other ViewModel types." "$CROSS_VIEWMODEL_REFERENCES"
 
 FEATURE_REVERSE_IMPORTS="$(
-  rg -n '^\s*import\s+\w+(Data|Implement|Presentation)\b' \
+  rg -n '^\s*import\s+\w+(Data|Presentation)\b' \
     Project/Features \
     Project/Core \
     --glob '**/Domain/**' \
     --glob '!**/Tests/**' \
     || true
-  rg -n '^\s*import\s+\w+(Data|Implement)\b' \
+  rg -n '^\s*import\s+\w+(Data)\b' \
     Project/Features \
     Project/Core \
     --glob '**/Presentation/**' \

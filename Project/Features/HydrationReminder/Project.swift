@@ -33,7 +33,9 @@ let project = Project(
             bundleId: "\(bundleId).Interface",
             deploymentTargets: .iOS("26.0"),
             sources: ["Interface/Sources/**"],
-            dependencies: [.target(name: "HydrationReminderModel")]
+            dependencies: [
+                .target(name: "HydrationReminderModel")
+            ]
         ),
         .target(
             name: "HydrationReminderImplement",
@@ -45,18 +47,10 @@ let project = Project(
             dependencies: [
                 .target(name: "HydrationReminderInterface"),
                 .target(name: "HydrationReminderModel"),
-                .project(
-                    target: "Localization",
-                    path: .relativeToRoot("Project/Shared/Localization")
-                ),
-                .project(
-                    target: "Utils",
-                    path: .relativeToRoot("Project/Shared/Utils")
-                ),
-                .project(
-                    target: "MulimiAnalytics",
-                    path: .relativeToRoot("Project/Core/Analytics")
-                )
+                .project(target: "LocalizationImplement", path: .relativeToRoot("Project/Shared/Localization")),
+                .project(target: "MulimiAnalyticsInterface", path: .relativeToRoot("Project/Core/Analytics")),
+                .project(target: "MulimiAnalyticsModel", path: .relativeToRoot("Project/Core/Analytics")),
+                .project(target: "UtilsImplement", path: .relativeToRoot("Project/Shared/Utils"))
             ]
         ),
         .target(
@@ -75,25 +69,16 @@ let project = Project(
             name: "HydrationReminderImplementTests",
             destinations: .iOS,
             product: .unitTests,
-            bundleId: "\(bundleId).Implement.Tests",
+            bundleId: "\(bundleId).ImplementTests",
             deploymentTargets: .iOS("26.0"),
-            sources: .paths([
-                .relativeToCurrentFile("Testing/Tests/**"),
-                .relativeToRoot("Project/Features/TestSupport/Presentation/MockAnalyticsUseCase.swift")
-            ]),
+            sources: ["Testing/Tests/**"],
             dependencies: [
                 .target(name: "HydrationReminderImplement"),
                 .target(name: "HydrationReminderInterface"),
                 .target(name: "HydrationReminderModel"),
                 .target(name: "HydrationReminderTesting"),
-                .project(
-                    target: "MulimiAnalytics",
-                    path: .relativeToRoot("Project/Core/Analytics")
-                ),
-                .project(
-                    target: "Localization",
-                    path: .relativeToRoot("Project/Shared/Localization")
-                )
+                .project(target: "LocalizationImplement", path: .relativeToRoot("Project/Shared/Localization")),
+                .project(target: "MulimiAnalyticsTesting", path: .relativeToRoot("Project/Core/Analytics"))
             ]
         )
     ]

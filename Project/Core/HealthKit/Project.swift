@@ -16,12 +16,35 @@ let project = Project(
     ),
     targets: [
         .target(
-            name: "MulimiHealthKit",
+            name: "MulimiHealthKitModel",
+            destinations: [.iPhone, .iPad, .appleWatch],
+            product: .framework,
+            bundleId: "\(bundleId).Model",
+            deploymentTargets: .multiplatform(iOS: "26.0", watchOS: "26.0"),
+            sources: ["Model/Sources/**"]
+        ),
+        .target(
+            name: "MulimiHealthKitInterface",
+            destinations: [.iPhone, .iPad, .appleWatch],
+            product: .framework,
+            bundleId: "\(bundleId).Interface",
+            deploymentTargets: .multiplatform(iOS: "26.0", watchOS: "26.0"),
+            sources: ["Interface/Sources/**"],
+            dependencies: [
+                .target(name: "MulimiHealthKitModel")
+            ]
+        ),
+        .target(
+            name: "MulimiHealthKitImplement",
             destinations: [.iPhone, .iPad, .appleWatch],
             product: .framework,
             bundleId: bundleId,
             deploymentTargets: .multiplatform(iOS: "26.0", watchOS: "26.0"),
-            sources: ["Sources/**"]
+            sources: ["Implement/Sources/**"],
+            dependencies: [
+                .target(name: "MulimiHealthKitInterface"),
+                .target(name: "MulimiHealthKitModel")
+            ]
         )
     ]
 )
