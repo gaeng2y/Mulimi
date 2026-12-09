@@ -23,6 +23,7 @@ jobs:
       id-token: write
     env:
       TEAM_ID: "8UV3Y69NB7"
+      TUIST_MULIMI_CACHE_ENABLED: "0"
       GITHUB_TOKEN: ${{ github.token }}
       AQUA_GITHUB_TOKEN: ${{ github.token }}
       IOS_SIMULATOR_DESTINATION: "platform=iOS Simulator,name=iPhone 16 Pro,OS=latest"
@@ -78,10 +79,6 @@ jobs:
       - name: Authenticate with Tuist using OIDC
         if: env.TUIST_MULIMI_CLOUD_ENABLED == '1'
         run: tuist auth login
-
-      - name: Warm shared module cache
-        if: env.TUIST_MULIMI_CLOUD_ENABLED == '1'
-        run: make tuist-cache
 
       - name: Generate project
         run: tuist generate --no-open --configuration Debug

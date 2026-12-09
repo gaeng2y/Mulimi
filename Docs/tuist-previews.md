@@ -33,7 +33,7 @@ make preview-share
 
 1. `XCConfig/Secrets.xcconfig`가 없으면 템플릿과 `TEAM_ID`로 준비한다. 기본 팀 ID는 기존 CI와 같다.
 2. Tuist/Xcode/SDK 버전을 출력하고 의존성을 설치한다.
-3. `make tuist-setup`으로 Xcode Cache를 준비하고 `tuist generate --no-open --configuration Debug`로 프로젝트를 생성한다. 기본 `only-external` 프로필로 외부 모듈 캐시를 재사용한다.
+3. `tuist generate --no-open --configuration Debug`로 프로젝트를 생성한다. 로컬 기본값은 `make tuist-setup`과 `only-external` 프로필을 통한 캐시 재사용이다. GitHub Actions에서는 소스로 빌드한다.
 4. 기존 Icon Composer 보정·검증 스크립트를 실행한다.
 5. `tuist xcodebuild build`로 `Mulimi` 스킴을 Debug, `generic/platform=iOS Simulator`로 빌드하고 `Build.xcresult`를 남긴다. Watch 타깃의 SDK 선택을 위해 전역 `-sdk`는 지정하지 않는다.
 6. 앱·위젯·워치의 bundle ID, 실행 파일, 시뮬레이터 플랫폼과 버전 일치 여부를 확인한다. 앱 에셋과 UI·현지화 프레임워크도 확인한다.
@@ -87,7 +87,7 @@ gh workflow run 387766351 --repo gaeng2y/Mulimi --ref '<작업 브랜치>'
 
 `macos-15`의 `latest-stable` Xcode를 선택하고, mise로 고정된 Tuist를 설치한다. `contents: read`, `id-token: write` 권한으로 `tuist auth login`을 실행해 OIDC로 인증한다. 사용자 토큰을 CI secret으로 복사할 필요가 없다. [CI 인증](https://tuist.dev/en/docs/guides/integrations/continuous-integration)
 
-인증 후 `make tuist-cache`로 외부 모듈 캐시를 준비한다. 로컬에서 처음 공유하기 전에도 이 명령을 실행하면 이후 생성에서 바이너리를 재사용할 수 있다.
+Actions는 `TUIST_MULIMI_CACHE_ENABLED=0`으로 시뮬레이터용 의존성을 소스에서 빌드한다. 로컬에서는 `make tuist-cache`로 이후 생성에 사용할 외부 모듈 바이너리를 준비할 수 있다.
 
 `tuist project show`는 사용자 세션을 조회하므로 로컬 공유의 사전 확인에만 사용한다. CI에서는 workflow의 OIDC 로그인 후 Preview 업로드 API가 CI 주체의 권한을 검사한다. Tuist 4.205.0의 [프로젝트 조회](https://github.com/tuist/tuist/blob/4.205.0/server/lib/tuist_web/controllers/api/projects_controller.ex)와 [Preview API](https://github.com/tuist/tuist/blob/4.205.0/server/lib/tuist_web/controllers/api/previews_controller.ex)는 인증 주체를 다르게 처리한다.
 

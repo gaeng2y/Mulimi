@@ -1,31 +1,31 @@
 # Graph Report - Mulimi  (2026-12-09)
 
 ## Corpus Check
-- 451 files · ~264,008 words
+- 451 files · ~263,991 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 25 file(s) not represented in the graph (top: .entitlements 6, .plist 5, (none) 3)
 
 ## Summary
-- 4481 nodes · 11621 edges · 206 communities (173 shown, 33 thin omitted)
+- 4483 nodes · 11623 edges · 202 communities (171 shown, 31 thin omitted)
 - Extraction: 82% EXTRACTED · 18% INFERRED · 0% AMBIGUOUS · INFERRED: 2102 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `17f42c93`
+- Built from commit: `8c151ae9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- RoutineWeekday
-- AnalyticsUseCase
-- ChallengeViewModel
+- HydrationRoutineRecommendation
+- SettingsViewModel
+- PersonalizedHydrationChallenge
 - ProfileRoutineViewModel
 - MockUserPreferencesUseCase
 - MockHealthKitRepository
-- RecordCalendarView
+- CalendarDayView
 - SpyRoutineUseCase
 - WaterWaveView
-- DrinkWaterHealthKitDataSource
+- DrinkWaterRepository
 - HydrationRecordListViewModel
 - Hydration Logging
 - WatchHydrationSnapshot
@@ -33,12 +33,12 @@
 - DrinkWaterViewModel
 - MockHydrationReminderUseCase
 - HydrationChallengeKind
-- SettingsViewModel
-- HydrationChallengeBadgeHistory
-- MockDrinkWaterRepository
+- UserPreferencesUseCase
+- ChallengeUseCaseImpl
+- DrinkWaterUseCaseImpl
 - HydrationInsightViewModel
 - TokenProperty
-- UserCredential
+- SignInUseCaseImpl
 - MockHydrationProgressUseCase
 - WatchHydrationEvent
 - .assemble
@@ -50,14 +50,14 @@
 - MockHydrationReminderRepository
 - HydrationRoutine
 - HydrationWriteResult
-- MockRoutineRepository
+- MockDrinkWaterRepository
 - String
 - BodyProfileViewModel
 - HealthKitPermissionViewModel
 - StackRouting
-- OnboardingViewModel
+- OnboardingView
 - preview
-- UserPreferencesDataSourceImpl
+- UserPreferencesRepository
 - MockAnalyticsUseCase
 - HealthKitQuantityStore
 - HydrationReminderRepositoryImpl
@@ -66,11 +66,11 @@
 - Assembly
 - .tr
 - HydrationReminderAuthorizationStatus
-- unit-tests
+- env
 - HydrationProgressUseCaseImpl
 - HydrationRoutineAdherenceInsight
-- HydrationChallenge
-- UserPreferencesUseCase
+- ChallengeUseCase
+- WidgetTimelineReloading
 - BodyProfile
 - HydrationRecord
 - 생성 프롬프트
@@ -78,11 +78,11 @@
 - HydrationProgressSnapshot
 - RoutineModel
 - HydrationGoalRecommendationUseCaseImpl
-- .resolve
-- WatchDailyGoalRepository
+- MulimiWatchApp
+- .makeRootView
 - LogWaterAppIntent
 - ProjectDescription
-- HydrationRoutineSchedule
+- HydrationNextActionGuide
 - HydrationGoalRecommendationViewModel
 - Top 5
 - MainIcon
@@ -92,13 +92,13 @@
 - AccountInterface
 - UserDefaults
 - HydrationStarterPlan
-- ChallengeView
+- RoutineActionIntent
 - HealthKitDataSourceImpl
 - AppCoordinator
 - ChallengeStorageDataSourceImpl
-- .loadChallenges
-- AppDelegate
-- DrinkWaterViewModel.swift
+- ChallengeViewModel
+- .recordWater
+- PreviewAssembly.swift
 - #336 Watch 최근 기록 한 건 되돌리기
 - .makeViewModel
 - AppleSignInCredential
@@ -106,7 +106,7 @@
 - Xcode Cloud Release Build
 - StartTimerIntent
 - WatchHydrationViewModel
-- .assemble
+- HealthKitRepository
 - PersonalizedChallengeUseCaseImpl
 - lint.yml
 - .confirmReset
@@ -117,29 +117,29 @@
 - WatchHydrationUndoTests.swift
 - .reloadInsights
 - tuist-preview.py
-- Hashable
+- HydrationGoalRecommendation
 - AppReviewRequestUseCaseImpl
 - RoutineRecoveryReminderAction
 - HydrationStarterPlanViewModelTests
-- SharedHydrationStoreError
+- RoutineNotificationAuthorizationStatus
 - ProfileRoutineView
 - Error
 - Generation prompts
 - ConfigurationAppIntent
-- HydrationGoalRecommendationAvailability
-- Growth Scorecard
-- RoutineNotificationAuthorizationStatus
-- BodyProfileAvailability
+- Hashable
+- AnalyticsRepository
+- UUID
+- RoutineWeekday
 - #358 하네스 문서와 운영 구조도 최신화
 - HydrationReminderSlot
-- GlareCircleView
-- UnavailableHealthStore
-- View
-- HydrationWriteFailureReason
+- .fetchHydrationRecord
+- HydrationChallengeBadgeHistory
+- HydrationRecordDaySummary
+- DrinkWaterHealthKitDataSource
 - HealthKitAuthorizationStatus
 - CaseIterable
 - #356 디자인 시스템 계층 분리
-- HydrationBanner
+- RecordCalendarView
 - ContentState
 - 아이폰에서 물 마시기 기록을 쉽게: 위젯·애플워치·단축어 설정법
 - 전체 타깃 직접 의존 목록
@@ -149,19 +149,19 @@
 - PreviewTests
 - ProfileView
 - #320 — 7일 스타터 플랜 제품 적용
-- Mulimi
+- Docs Index
 - .tr
-- HealthQuantityStoring
-- .shouldRequestAfterSuccessfulHydrationRecord
+- AuthenticationRepositoryImpl
+- MockAppReviewRequestUseCase
 - UIBoundaryTests
 - Accessibility and Dynamic Type Audit
 - AuthTokens
 - AppReviewRequestStorageDataSourceImpl
 - ci_post_clone.sh
-- HydrationGoalRecommendationUnavailableReason
+- ChallengeInterface
 - DrinkWaterUseCase
 - WaterDropArtwork
-- HydrationGoalRecommendationCard
+- View
 - check-architecture.sh
 - MockUserPreferencesUseCase
 - lint.sh
@@ -172,52 +172,49 @@
 - Tuist Builds·Xcode Cache·Module Cache 연결
 - Challenge State Model
 - Tuist Builds와 캐시
-- RoutineUseCase
+- UserCredential
 - HydrationInsightView
-- MulimiUISystemTests
+- DesignTokens
 - Generation — Mulimi Water Glass v2
 - AppReviewRequestState
 - LogWaterAmountOption
 - HydrationServingPreset
-- .guideCombinesRemainingServingAndNextRoutine
-- DrinkWaterWidgetEntryView
+- HealthKitPermissionGateView
+- MockDrinkWaterUseCaseForTesting
 - #321 수분 알림 바로 기록
-- HydrationRoutineAdherenceUseCase
+- Growth Scorecard
 - .assemble
-- HealthQuantitySample
-- .make
-- DesignTokens
-- MockAppReviewRequestUseCase
+- AppDelegate
+- HydrationRoutineAdherenceEvent
+- #350 HealthKit 조회 실패 복구
 - HydrationReminderStorageDataSource
-- ContentView
+- HydrationRoutineAdherenceStatus
 - .weeklyInsightCalculatesRoutineRatesAndMissPattern
 - check-ui-boundaries.py
 - Layer Responsibilities
-- LogWaterAppShortcuts
+- GoalAlignment
 - SettingMenu
 - .weekdays
 - #360 Tuist Previews 적용
-- HealthKitError
+- Release And QA Runbook
 - DrinkWaterEntry
+- .weeklyInsight
 - AppTab
 - Tuist Previews
 - HydrationComebackRepositoryImpl
-- HealthKitUseCase
+- UserPreferencesDataSource.swift
 - DIEnvironment
 - #374 섭취 탭 아이콘 검증
+- EntryDestination
 - 홈·잠금 화면 수분 위젯 검증 (#375)
 - 선별한 에이전트 절차 검증
-- MockHydrationNextActionGuideUseCase
-- NavigationPresentationStyle
+- AppRoute
 - 홈 화면 위젯의 수분 기록 조회 (#376)
-- .authorizationStatus
 - .swiftlint.yml
 - Test
 - AuthProvider
 - NextStep
 - Mulimi Pull Request Template
-- Profile Information Architecture
-- BadgeView
 - WatchDataConstants.swift
 
 ## God Nodes (most connected - your core abstractions)
@@ -239,10 +236,10 @@
   AGENTS.md → .github/workflows/lint.yml
 - `Default Validation Sequence` --semantically_similar_to--> `Domain Data Presentation Test Matrix`  [INFERRED] [semantically similar]
   AGENTS.md → .github/workflows/pr-unit-tests.yml
+- `추가 검증의 제한` --references--> `DIContainer`  [INFERRED]
+  Docs/exec-plans/completed/2026-10-03-issue-350-read-recovery.md → Project/App/DependencyInjection/Implement/Core/DIContainer.swift
 - `생성 검증 결과` --references--> `AppDelegate`  [INFERRED]
   Docs/project-architecture-and-dependencies.md → Project/App/Sources/AppDelegate.swift
-- `4. 제어 센터·액션 버튼 기록` --references--> `LogWaterAppIntent`  [INFERRED]
-  Docs/feature-discovery.md → Project/App/Sources/AppIntents/LogWaterAppIntent.swift
 
 ## Import Cycles
 - None detected.
@@ -258,106 +255,106 @@
 - **Cross-Target Hydration Policy** — docs_reliability_recovery_shared_hydration_rules, docs_skills_widget_watch_integration_cross_target_hydration_consistency, docs_skills_healthkit_flow_storage_policy, readme_current_storage_strategy [INFERRED 0.95]
 - **Documentation Harness and Execution Lifecycle** — docs_harness_engineering_documentation_ssot_map, docs_index_document_maintenance_rule, docs_product_specs_index_spec_update_rule, docs_exec_plans_template_exec_plan_lifecycle, docs_exec_plans_tech_debt_tracker_documentation_role_debt [INFERRED 0.95]
 
-## Communities (206 total, 33 thin omitted)
+## Communities (202 total, 31 thin omitted)
 
-### Community 0 - "RoutineWeekday"
-Cohesion: 0.06
-Nodes (27): MockRoutineRecommendationUseCase, MockRoutineRecommendationUseCaseForTesting, .localeWeekday, RoutineRecommendationUseCaseImpl, Constants, DaySummary, .timeText, .weekdayText (+19 more)
+### Community 0 - "HydrationRoutineRecommendation"
+Cohesion: 0.12
+Nodes (8): MockRoutineRecommendationUseCase, MockRoutineRecommendationUseCaseForTesting, RoutineRecommendationUseCaseImpl, DaySummary, .timeText, .weekdayText, RoutineRecommendationUseCase, HydrationRoutineRecommendation
 
-### Community 1 - "AnalyticsUseCase"
-Cohesion: 0.09
-Nodes (12): RootView, .body, AnalyticsUseCase, NoOpAnalyticsUseCase, SignInView, .body, AuthenticationViewModel, .isAuthenticated (+4 more)
+### Community 1 - "SettingsViewModel"
+Cohesion: 0.07
+Nodes (20): MainIconSettingView, .body, .body, WithdrawalSettingView, .body, RootView, .body, StaticAppInfoProvider (+12 more)
 
-### Community 2 - "ChallengeViewModel"
-Cohesion: 0.06
-Nodes (22): MockPersonalizedChallengeUseCase, MockPersonalizedChallengeUseCaseForTesting, .id, ChallengeCardModel, ChallengeViewModel, .hasLoadedChallenges, PersonalizedChallengeCardModel, PersonalizedChallengeUseCase (+14 more)
+### Community 2 - "PersonalizedHydrationChallenge"
+Cohesion: 0.08
+Nodes (14): MockPersonalizedChallengeUseCase, MockPersonalizedChallengeUseCaseForTesting, PersonalizedChallengeUseCase, HydrationChallengeRecommendationSource, recentRecords, routine, PersonalizedHydrationChallenge, .id (+6 more)
 
 ### Community 3 - "ProfileRoutineViewModel"
-Cohesion: 0.07
-Nodes (24): .body, RoutineEditorView, .body, .weekdayGrid, ProfileRoutineViewModel, .activeRoutineCount, .canSaveDraft, .displayedRoutines (+16 more)
+Cohesion: 0.06
+Nodes (29): .body, RoutineEditorView, .body, .weekdayGrid, ProfileRoutineViewModel, .activeRoutineCount, .canSaveDraft, .displayedRoutines (+21 more)
 
 ### Community 4 - "MockUserPreferencesUseCase"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (5): NoOpWidgetTimelineReloader, MockUserPreferencesUseCase, DrinkWaterViewModelTests, SpyWidgetTimelineReloader, StubHydrationNextActionGuideUseCase
 
 ### Community 5 - "MockHealthKitRepository"
 Cohesion: 0.12
 Nodes (6): HealthKitUseCaseImpl, .authorisationStatus, MockHealthKitRepository, .authorisationStatus, .drinkWaterCallCount, HealthKitUseCaseTests
 
-### Community 6 - "RecordCalendarView"
-Cohesion: 0.06
-Nodes (36): CalendarDayView, .accessibilityLabel, .backgroundColor, .body, .borderColor, .dayNumber, .progressPercentage, HydrationProgressBar (+28 more)
+### Community 6 - "CalendarDayView"
+Cohesion: 0.13
+Nodes (14): CalendarDayView, .accessibilityLabel, .backgroundColor, .body, .borderColor, .dayNumber, .progressPercentage, HydrationProgressBar (+6 more)
 
 ### Community 7 - "SpyRoutineUseCase"
 Cohesion: 0.09
 Nodes (6): ProfileRoutineViewModelTests, SpyDrinkWaterUseCase, .currentWaterIntakeML, SpyRoutineRecommendationUseCase, SpyRoutineUseCase, SpyUserPreferencesUseCase
 
-### Community 9 - "DrinkWaterHealthKitDataSource"
-Cohesion: 0.07
-Nodes (7): DrinkWaterDataSource, DrinkWaterHealthKitDataSource, .currentWaterIntakeML, DrinkWaterRepositoryImpl, .currentWaterIntakeML, ReminderHealthKitWriteTests, HealthKitSource
+### Community 9 - "DrinkWaterRepository"
+Cohesion: 0.06
+Nodes (5): DrinkWaterRepositoryImpl, .currentWaterIntakeML, DrinkWaterRepository, ReminderHealthKitWriteTests, HealthKitSource
 
 ### Community 10 - "HydrationRecordListViewModel"
-Cohesion: 0.08
-Nodes (22): HydrationRecordListView, .body, RowListView, .body, .progressLevel, .drinkWaterCount, HydrationRecordDaySummary, .glassCount (+14 more)
+Cohesion: 0.12
+Nodes (16): HydrationRecordListView, .body, RowListView, .body, HydrationRecordListViewModel, .emptyStateDescription, .hasLoadedRecords, .selectedPeriodRangeText (+8 more)
 
 ### Community 11 - "Hydration Logging"
-Cohesion: 0.09
-Nodes (32): PostHog Analytics Consolidation, Documentation SSOT Map, Docs Index, Personalized Challenge Strategy, Personalized Challenge Recommendation Candidates, Challenge Recommendation Tier Rules, Analytics Events, Analytics Event Catalog (+24 more)
+Cohesion: 0.10
+Nodes (29): PostHog Analytics Consolidation, Personalized Challenge Strategy, Personalized Challenge Recommendation Candidates, Challenge Recommendation Tier Rules, Analytics Events, Analytics Event Catalog, Product Analytics Event Contract, PostHog Activity QA (+21 more)
 
 ### Community 12 - "WatchHydrationSnapshot"
 Cohesion: 0.08
 Nodes (15): WatchHydrationUseCaseImpl, WatchHydrationUseCase, WatchHydrationMutationResult, WatchHydrationSnapshot, .eventCount, .isGoalReached, .lastDrinkDate, .progress (+7 more)
 
 ### Community 13 - "MockDrinkWaterUseCase"
-Cohesion: 0.07
-Nodes (13): .body, .yearMonthPickerSheet, HydrationRecordPeriod, .id, month, .title, today, week (+5 more)
+Cohesion: 0.14
+Nodes (3): MockDrinkWaterUseCase, .currentWaterIntakeML, .hasPendingDrinkWater
 
 ### Community 14 - "DrinkWaterViewModel"
 Cohesion: 0.08
-Nodes (19): CustomHydrationAmountValidation, empty, invalid, overLimit, valid, DrinkWaterViewModel, .dailyLimit, .hasCurrentIntake (+11 more)
+Nodes (20): .body, CustomHydrationAmountValidation, empty, invalid, overLimit, valid, DrinkWaterViewModel, .dailyLimit (+12 more)
 
 ### Community 15 - "MockHydrationReminderUseCase"
-Cohesion: 0.08
-Nodes (11): HydrationReminderPermissionGateView, .allowButtonLabel, .benefitCard, .body, .headerSection, .primingView, HydrationReminderPermissionViewModel, Constant (+3 more)
+Cohesion: 0.10
+Nodes (6): .primingView, HydrationReminderPermissionViewModel, Constant, HydrationReminderUseCase, MockHydrationReminderUseCase, HydrationReminderPermissionViewModelTests
 
 ### Community 16 - "HydrationChallengeKind"
 Cohesion: 0.09
 Nodes (29): HydrationChallengeKind, goalAchievement30, .id, .resetPolicy, .stateType, streak7, weeklyAchievement80, HydrationChallengeResetPolicy (+21 more)
 
-### Community 17 - "SettingsViewModel"
+### Community 17 - "UserPreferencesUseCase"
 Cohesion: 0.10
-Nodes (13): MainIconSettingView, .body, .body, WithdrawalSettingView, .body, StaticAppInfoProvider, SystemWidgetTimelineReloader, AppSession (+5 more)
+Nodes (6): AppInfoProviding, OnboardingViewModel, .canGoBack, .isLastPage, UserPreferencesUseCase, OnboardingViewModelTests
 
-### Community 18 - "HydrationChallengeBadgeHistory"
-Cohesion: 0.14
-Nodes (6): ChallengeUseCaseImpl, ChallengeEvaluation, ChallengeMergeResult, HydrationChallengeBadgeHistory, MockChallengeRepository, ChallengeUseCaseTests
+### Community 18 - "ChallengeUseCaseImpl"
+Cohesion: 0.27
+Nodes (3): ChallengeUseCaseImpl, ChallengeEvaluation, ChallengeMergeResult
 
-### Community 19 - "MockDrinkWaterRepository"
-Cohesion: 0.10
-Nodes (6): DrinkWaterUseCaseImpl, .currentWaterIntakeML, MockDrinkWaterRepository, .currentWaterIntakeML, DrinkWaterUseCaseTests, ReminderLoggingTests
+### Community 19 - "DrinkWaterUseCaseImpl"
+Cohesion: 0.15
+Nodes (4): DrinkWaterUseCaseImpl, .currentWaterIntakeML, DrinkWaterUseCaseTests, ReminderLoggingTests
 
 ### Community 20 - "HydrationInsightViewModel"
-Cohesion: 0.10
-Nodes (22): HydrationInsightViewModel, .canRecordRecoveryDrink, .dailyGoalText, .emptyStateCTAs, .hasLoadedInsights, .monthlyAverageText, .routineAdherenceInsightText, .routineRecoveryCard (+14 more)
+Cohesion: 0.12
+Nodes (21): HydrationInsightViewModel, .canRecordRecoveryDrink, .dailyGoalText, .emptyStateCTAs, .hasLoadedInsights, .monthlyAverageText, .routineAdherenceInsightText, .routineAdherenceMetrics (+13 more)
 
 ### Community 21 - "TokenProperty"
-Cohesion: 0.08
-Nodes (14): KeychainStore, KeychainStoring, AppleSignInDataSource, KeyChainDataSource, KeyChainDataSourceImpl, AuthenticationRepositoryImpl, .isAuthenticated, AuthenticationRepository (+6 more)
+Cohesion: 0.13
+Nodes (9): KeychainStore, KeychainStoring, KeyChainDataSourceImpl, TokenProperty, accessToken, email, nickname, refreshToken (+1 more)
 
-### Community 22 - "UserCredential"
-Cohesion: 0.08
-Nodes (10): MockSignInUseCase, SignInUseCaseImpl, .isAuthenticated, UserCredential, MockAuthenticationRepository, .isAuthenticated, SignInUseCaseTests, MockSignInError (+2 more)
+### Community 22 - "SignInUseCaseImpl"
+Cohesion: 0.14
+Nodes (5): SignInUseCaseImpl, .isAuthenticated, MockAuthenticationRepository, .isAuthenticated, SignInUseCaseTests
 
 ### Community 23 - "MockHydrationProgressUseCase"
-Cohesion: 0.18
-Nodes (4): MockHydrationProgressUseCase, HydrationInsightViewModelTests, SpyRoutineUseCase, MockHydrationRoutineAdherenceUseCase
+Cohesion: 0.16
+Nodes (5): HydrationRoutineSchedule, MockHydrationProgressUseCase, HydrationInsightViewModelTests, SpyRoutineUseCase, MockHydrationRoutineAdherenceUseCase
 
 ### Community 24 - "WatchHydrationEvent"
-Cohesion: 0.10
-Nodes (5): WatchHydrationHealthKitDataSource, WatchHydrationLocalDataSource, WatchHydrationRepositoryImpl, WatchHydrationRepository, WatchHydrationEvent
+Cohesion: 0.07
+Nodes (13): HydrationReminderLogResult, failed, goalExceeded, saved, HydrationWriteFailureReason, invalidObjectType, permissionDenied, systemError (+5 more)
 
 ### Community 25 - ".assemble"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (7): RoutineNotificationDataSource, RoutineStorageDataSource, RoutineStorageDataSourceImpl, RoutineRepositoryImpl, RoutineRepositoryImplTests, SpyRoutineNotificationDataSource, SpyRoutineStorageDataSource
 
 ### Community 26 - "MockUserPreferencesRepository"
@@ -365,20 +362,20 @@ Cohesion: 0.16
 Nodes (3): UserPreferencesUseCaseImpl, MockUserPreferencesRepository, UserPreferencesUseCaseTests
 
 ### Community 27 - ".drinkWater"
-Cohesion: 0.12
-Nodes (5): UndoGate, .isWaiting, UndoQuantityStore, State, WatchHydrationUndoTests
+Cohesion: 0.10
+Nodes (7): HealthQuantitySample, UndoDailyGoalRepository, UndoGate, .isWaiting, UndoQuantityStore, State, WatchHydrationUndoTests
 
 ### Community 28 - "Testing"
-Cohesion: 0.14
-Nodes (7): AccountTesting, HydrationImplement, HydrationReminderTesting, HydrationTesting, MulimiAnalyticsTesting, RoutineTesting, Testing
+Cohesion: 0.15
+Nodes (8): AccountTesting, HydrationImplement, HydrationReminderTesting, HydrationTesting, MulimiAnalyticsTesting, MulimiPlatformImplement, MulimiPlatformInterface, Testing
 
 ### Community 29 - "HydrationEvent"
-Cohesion: 0.08
-Nodes (5): MockDrinkWaterUseCase, .currentWaterIntakeML, MockDrinkWaterUseCaseForTesting, .currentWaterIntakeML, HydrationEvent
+Cohesion: 0.11
+Nodes (8): MockDrinkWaterUseCase, .currentWaterIntakeML, HydrationRecordEventRow, .body, .sourceText, .timeText, .volumeText, HydrationEvent
 
 ### Community 30 - "SwiftUI"
-Cohesion: 0.08
-Nodes (14): AlarmKit, AppIntents, Charts, CryptoKit, LocalizationImplement, MulimiUISystemImplement, HydrationPresentationShaderBundleToken, MulimiUIResources (+6 more)
+Cohesion: 0.11
+Nodes (10): Charts, LocalizationImplement, MulimiUISystemImplement, HydrationPresentationShaderBundleToken, MulimiUIResources, BundleToken, StoreKit, SwiftUI (+2 more)
 
 ### Community 31 - "MockHydrationReminderRepository"
 Cohesion: 0.13
@@ -386,55 +383,51 @@ Nodes (4): HydrationReminderUseCaseImpl, HydrationReminderRepository, HydrationR
 
 ### Community 32 - "HydrationRoutine"
 Cohesion: 0.06
-Nodes (7): MockRoutineUseCase, MockRoutineUseCaseForTesting, StarterPlanRoutineStub, UUID, RoutineRepository, HydrationRoutine, HydrationEventModel
+Nodes (9): MockRoutineUseCase, MockRoutineUseCaseForTesting, SpyRoutineUseCase, StarterPlanRoutineStub, HydrationNextActionGuideUseCaseImpl, .weekdayText, RoutineUseCase, HydrationRoutine (+1 more)
 
 ### Community 33 - "HydrationWriteResult"
 Cohesion: 0.11
 Nodes (7): .analyticsFailureReason, .analyticsFailureReason, HydrationWriteResult, failure, .failureReason, .isSuccess, success
 
-### Community 34 - "MockRoutineRepository"
-Cohesion: 0.13
-Nodes (5): PersonalizedChallengeUseCaseTests, RoutineUseCaseImpl, MockRoutineRepository, RoutineRecommendationUseCaseTests, RoutineUseCaseTests
+### Community 34 - "MockDrinkWaterRepository"
+Cohesion: 0.09
+Nodes (5): PersonalizedChallengeUseCaseTests, MockDrinkWaterRepository, .currentWaterIntakeML, RoutineUseCaseImpl, RoutineRecommendationUseCaseTests
 
 ### Community 35 - "String"
-Cohesion: 0.11
-Nodes (13): .postHogValue, AnalyticsParameterName, AnalyticsParameterValue, bool, double, int, string, ProductAnalyticsEvent (+5 more)
+Cohesion: 0.07
+Nodes (22): .postHogValue, AnalyticsParameterName, AnalyticsParameterValue, bool, double, int, string, ProductAnalyticsEvent (+14 more)
 
 ### Community 36 - "BodyProfileViewModel"
-Cohesion: 0.10
-Nodes (12): MockBodyProfileUseCase, BodyProfileViewModel, .availabilityState, .heightSourceText, .helperText, .resolvedHeightText, .resolvedWeightText, .summaryText (+4 more)
+Cohesion: 0.08
+Nodes (18): MockBodyProfileUseCase, BodyProfileViewModel, .availabilityState, .heightSourceText, .helperText, .resolvedHeightText, .resolvedWeightText, .summaryText (+10 more)
 
 ### Community 37 - "HealthKitPermissionViewModel"
-Cohesion: 0.12
-Nodes (7): .body, HealthKitPermissionViewModel, .defaultErrorMessage, .deniedMessage, MockHealthKitUseCase, .authorisationStatus, HealthKitPermissionViewModelTests
+Cohesion: 0.10
+Nodes (9): AnalyticsUseCase, NoOpAnalyticsUseCase, .body, HealthKitPermissionViewModel, .defaultErrorMessage, .deniedMessage, MockHealthKitUseCase, .authorisationStatus (+1 more)
 
 ### Community 38 - "StackRouting"
-Cohesion: 0.09
-Nodes (5): DeepLinkHandling, FullScreenRouting, SheetRouting, StackRouting, .hasPath
+Cohesion: 0.11
+Nodes (4): DeepLinkHandling, FullScreenRouting, StackRouting, .hasPath
 
-### Community 39 - "OnboardingViewModel"
-Cohesion: 0.10
-Nodes (14): OnboardingPage, OnboardingView, .backgroundGradient, .body, .footer, .footerActions, .header, .nextButton (+6 more)
+### Community 39 - "OnboardingView"
+Cohesion: 0.14
+Nodes (10): OnboardingPage, OnboardingView, .backgroundGradient, .body, .footer, .footerActions, .header, .nextButton (+2 more)
 
 ### Community 40 - "preview"
 Cohesion: 0.07
-Nodes (29): concurrency, cancel-in-progress, group, AQUA_GITHUB_TOKEN, GITHUB_TOKEN, TEAM_ID, jobs, preview (+21 more)
-
-### Community 41 - "UserPreferencesDataSourceImpl"
-Cohesion: 0.10
-Nodes (5): SyncedValueStoring, UserPreferencesDataSource, UserPreferencesDataSourceImpl, Constants, UserPreferencesRepositoryImpl
+Nodes (30): concurrency, cancel-in-progress, group, AQUA_GITHUB_TOKEN, GITHUB_TOKEN, TEAM_ID, TUIST_MULIMI_CACHE_ENABLED, jobs (+22 more)
 
 ### Community 42 - "MockAnalyticsUseCase"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (7): MockAnalyticsUseCase, HydrationComebackMode, baseline, card, disabled, HydrationComebackRepository, StubHydrationComebackRepository
 
 ### Community 44 - "HydrationReminderRepositoryImpl"
-Cohesion: 0.16
-Nodes (6): HydrationReminderRepositoryImpl, HydrationReminderRepositoryImplTests, SpyHydrationReminderNotificationDataSource, SpyHydrationReminderStorageDataSource, TestError, scheduleFailed
+Cohesion: 0.20
+Nodes (4): HydrationReminderRepositoryImpl, HydrationReminderRepositoryImplTests, SpyHydrationReminderNotificationDataSource, SpyHydrationReminderStorageDataSource
 
 ### Community 45 - "HydrationStarterPlanViewModel"
-Cohesion: 0.11
-Nodes (10): HydrationStarterPlanView, .body, .checklist, .body, HydrationReadFailureView, .body, HydrationStarterPlanViewModel, .completedStepCount (+2 more)
+Cohesion: 0.12
+Nodes (10): ContentView, .body, .drinkWaterView, HydrationStarterPlanView, .body, .checklist, HydrationStarterPlanViewModel, .completedStepCount (+2 more)
 
 ### Community 46 - "review"
 Cohesion: 0.07
@@ -445,39 +438,39 @@ Cohesion: 0.32
 Nodes (4): DataAssembly, DomainAssembly, PresentationAssembly, PreviewAssembly
 
 ### Community 48 - ".tr"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (18): WatchL10n, WatchMetricRow, .body, WatchNavigationCard, .body, WatchProgressBar, .body, WatchReadFailureView (+10 more)
 
 ### Community 49 - "HydrationReminderAuthorizationStatus"
 Cohesion: 0.12
-Nodes (8): HydrationReminderNotificationDataSource, HydrationReminderAnalyticsParameterName, .analyticsValue, ProductAnalyticsEvent, HydrationReminderAuthorizationStatus, authorized, denied, notDetermined
+Nodes (7): HydrationReminderAnalyticsParameterName, .analyticsValue, ProductAnalyticsEvent, HydrationReminderAuthorizationStatus, authorized, denied, notDetermined
 
-### Community 50 - "unit-tests"
+### Community 50 - "env"
 Cohesion: 0.07
-Nodes (29): concurrency, cancel-in-progress, group, AQUA_GITHUB_TOKEN, GITHUB_TOKEN, IOS_SIMULATOR_DESTINATION, TEAM_ID, TUIST_MULIMI_CLOUD_ENABLED (+21 more)
+Nodes (30): concurrency, cancel-in-progress, group, AQUA_GITHUB_TOKEN, GITHUB_TOKEN, IOS_SIMULATOR_DESTINATION, TEAM_ID, TUIST_MULIMI_CACHE_ENABLED (+22 more)
 
 ### Community 51 - "HydrationProgressUseCaseImpl"
-Cohesion: 0.18
+Cohesion: 0.21
 Nodes (3): HydrationProgressUseCaseImpl, StreakProgress, HydrationProgressUseCaseTests
 
 ### Community 52 - "HydrationRoutineAdherenceInsight"
-Cohesion: 0.15
-Nodes (18): HydrationRoutineAdherenceInsight, .adherenceRate, .bestRoutine, .bestTimeSlot, Constants, .hasDueOccurrences, .mostMissedTimeSlot, TimeSlotAccumulator (+10 more)
+Cohesion: 0.19
+Nodes (14): HydrationRoutineAdherenceInsight, .adherenceRate, .bestRoutine, .bestTimeSlot, CandidateMatch, Constants, .hasDueOccurrences, .mostMissedTimeSlot (+6 more)
 
-### Community 53 - "HydrationChallenge"
-Cohesion: 0.09
-Nodes (5): MockChallengeUseCase, MockChallengeUseCaseForTesting, ChallengeUseCase, HydrationChallenge, .id
+### Community 53 - "ChallengeUseCase"
+Cohesion: 0.11
+Nodes (3): MockChallengeUseCase, MockChallengeUseCaseForTesting, ChallengeUseCase
 
-### Community 54 - "UserPreferencesUseCase"
-Cohesion: 0.08
-Nodes (11): #380 위젯에서 ‘섭취’ 탭으로 복귀, 같은 경로의 수정 전후, 추가 확인, AppInfoProviding, WidgetTimelineReloading, UserPreferencesUseCase, completed, HydrationReminderActionHandler (+3 more)
+### Community 54 - "WidgetTimelineReloading"
+Cohesion: 0.07
+Nodes (17): #380 위젯에서 ‘섭취’ 탭으로 복귀, 같은 경로의 수정 전후, 추가 확인, SystemWidgetTimelineReloader, WidgetTimelineReloading, .dailyWaterLimit, HydrationReminderActionHandler, HydrationReminderActionResult (+9 more)
 
 ### Community 55 - "BodyProfile"
-Cohesion: 0.11
-Nodes (8): MockHealthKitUseCase, BodyProfile, .isComplete, .isEmpty, BodyProfileSource, healthKit, manual, BodyProfileValue
+Cohesion: 0.10
+Nodes (9): MockHealthKitUseCase, HealthKitUseCase, BodyProfile, .isComplete, .isEmpty, BodyProfileSource, healthKit, manual (+1 more)
 
 ### Community 56 - "HydrationRecord"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (5): MockHealthKitUseCaseForTesting, HydrationRecordRow, .body, .dateString, HydrationRecord
 
 ### Community 57 - "생성 프롬프트"
@@ -485,24 +478,28 @@ Cohesion: 0.17
 Nodes (10): 검색 결과 안전 영역 보정, 검색 결과 최초 생성, 생성 프롬프트, 헤더 안전 영역 보정, 헤더 최초 생성, App Store 헤더·검색 결과 에셋, Apple 공식 근거, 디자인 근거와 원본 (+2 more)
 
 ### Community 58 - "Equatable"
-Cohesion: 0.12
-Nodes (21): ChallengeHistoryCardModel, HydrationServingOptionModel, .volumeText, .routineAdherenceMetrics, .routineAdherenceRows, RoutineAdherenceDisplayRow, RoutineAdherenceInsightMetric, RoutineGuidanceMetric (+13 more)
+Cohesion: 0.16
+Nodes (19): HydrationInsightEmptyCTAModel, RoutineGuidanceMetric, RoutineGuidanceSlot, RoutineGuidanceSlotStatus, elapsed, next, upcoming, RoutineGuidanceSummary (+11 more)
 
 ### Community 59 - "HydrationProgressSnapshot"
-Cohesion: 0.11
-Nodes (4): MockHydrationProgressUseCase, MockHydrationProgressUseCaseForTesting, HydrationProgressUseCase, HydrationProgressSnapshot
+Cohesion: 0.13
+Nodes (3): MockHydrationProgressUseCase, MockHydrationProgressUseCaseForTesting, HydrationProgressSnapshot
+
+### Community 60 - "RoutineModel"
+Cohesion: 0.12
+Nodes (4): RoutineImplement, RoutineInterface, RoutineModel, RoutineTesting
 
 ### Community 61 - "HydrationGoalRecommendationUseCaseImpl"
 Cohesion: 0.15
 Nodes (7): HydrationGoalRecommendationUseCaseImpl, Constants, HydrationGoalRecommendationRepository, BodyProfileUseCase, MockHydrationGoalRecommendationRepository, HydrationGoalRecommendationUseCaseTests, MockBodyProfileUseCaseForDomain
 
-### Community 62 - ".resolve"
-Cohesion: 0.15
-Nodes (10): PreviewViews, .challenge, .drinkWater, .hydrationList, .profile, DrinkWaterApp, .body, MulimiWatchApp (+2 more)
+### Community 62 - "MulimiWatchApp"
+Cohesion: 0.17
+Nodes (6): WatchDIContainer, DrinkWaterApp, .body, MulimiWatchApp, .body, WatchDependencyInjectionImplement
 
-### Community 63 - "WatchDailyGoalRepository"
-Cohesion: 0.12
-Nodes (7): MulimiCloudKitImplement, WatchDIContainer, WatchDailyGoalLocalDataSource, WatchDailyGoalUserDefaultsDataSource, WatchDailyGoalRepositoryImpl, WatchDailyGoalRepository, UndoDailyGoalRepository
+### Community 63 - ".makeRootView"
+Cohesion: 0.24
+Nodes (3): WatchDailyGoalLocalDataSource, WatchDailyGoalUserDefaultsDataSource, WatchDailyGoalRepositoryImpl
 
 ### Community 64 - "LogWaterAppIntent"
 Cohesion: 0.16
@@ -512,24 +509,24 @@ Nodes (4): LogWaterAppIntent, Constant, FailureReason, .resolvedVolumeML
 Cohesion: 0.15
 Nodes (4): PackageDescription, ProjectDescription, ProjectDescriptionHelpers, AppVersion
 
-### Community 66 - "HydrationRoutineSchedule"
-Cohesion: 0.17
-Nodes (11): .timeText, HydrationNextActionGuide, Constants, .progress, HydrationNextActionGuideState, approachingRoutine, goalReached, needsGoal (+3 more)
+### Community 66 - "HydrationNextActionGuide"
+Cohesion: 0.08
+Nodes (14): MockHydrationNextActionGuideUseCase, MockHydrationNextActionGuideUseCaseForTesting, .timeText, HydrationNextActionGuide, Constants, .progress, HydrationNextActionGuideState, approachingRoutine (+6 more)
 
 ### Community 67 - "HydrationGoalRecommendationViewModel"
-Cohesion: 0.12
-Nodes (14): DailyLimitSettingView, .body, HydrationGoalRecommendationViewModel, .entryDescription, EntryDestination, bodyProfileSetting, dailyLimitSetting, GoalAlignment (+6 more)
+Cohesion: 0.16
+Nodes (7): DailyLimitSettingView, .body, HydrationGoalRecommendationViewModel, .entryDescription, GoalAlignmentThreshold, HydrationGoalRecommendationUseCase, HydrationProgressUseCase
 
 ### Community 68 - "Top 5"
 Cohesion: 0.14
 Nodes (13): 1. 로그인 없이 시작, 2. 7일 스타터 플랜, 3. 알림 바로 기록, 4. 제어 센터·액션 버튼 기록, 5. 컴백 모드, Candidate Ideas, Decision, Engineer (+5 more)
 
 ### Community 69 - "MainIcon"
-Cohesion: 0.10
-Nodes (12): .description, .displayName, .fillSystemImage, .systemImage, MainIcon, cloud, .`default`, drop (+4 more)
+Cohesion: 0.07
+Nodes (17): SyncedValueStoring, UserPreferencesDataSource, UserPreferencesDataSourceImpl, Constants, UserPreferencesRepositoryImpl, .description, .displayName, .fillSystemImage (+9 more)
 
 ### Community 70 - "Test.swift"
-Cohesion: 0.18
+Cohesion: 0.19
 Nodes (8): ConfigurationAppIntent, .smiley, .starEyes, Provider, SimpleEntry, .body, TestEntryView, .body
 
 ### Community 71 - "#329 빠른 물 기록 가이드 제작·발행"
@@ -537,56 +534,56 @@ Cohesion: 0.11
 Nodes (18): #329 빠른 물 기록 가이드 제작·발행, Capture Assets, Community Draft, Completion Notes, Constraints, Context, Device Verification, First-Use Check (+10 more)
 
 ### Community 72 - "Color"
-Cohesion: 0.10
-Nodes (21): ChallengeBadge, .body, ChallengeCard, .accentColor, .body, .cardBackground, ChallengeHistoryCard, .accentColor (+13 more)
+Cohesion: 0.07
+Nodes (24): DesignSystemFoundationImplement, ChallengeBadge, .body, ChallengeCard, .accentColor, .body, .cardBackground, ChallengeHistoryCard (+16 more)
 
 ### Community 73 - "AccountInterface"
-Cohesion: 0.13
-Nodes (4): AccountInterface, AccountModel, MulimiKeychainImplement, MulimiKeychainInterface
+Cohesion: 0.11
+Nodes (9): AccountInterface, AccountModel, CoreGraphics, MulimiAnalyticsInterface, MulimiAnalyticsModel, MulimiKeychainImplement, MulimiKeychainInterface, Observation (+1 more)
 
 ### Community 74 - "UserDefaults"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (9): UbiquitousMirroredStore, UserDefaults, .appGroup, .dailyLimit, .glassesOfToday, .hasCompletedOnboarding, .mainIcon, .manualBodyHeightCM (+1 more)
 
 ### Community 75 - "HydrationStarterPlan"
-Cohesion: 0.14
-Nodes (9): PreviewStarterPlanRepository, HydrationStarterPlanRepositoryImpl, HydrationQuickRecordingMethod, shortcuts, watch, widget, HydrationStarterPlan, HydrationStarterPlanRepositoryTests (+1 more)
+Cohesion: 0.11
+Nodes (10): PreviewStarterPlanRepository, HydrationStarterPlanRepositoryImpl, HydrationQuickRecordingMethod, shortcuts, watch, widget, HydrationStarterPlan, HydrationStarterPlanRepositoryTests (+2 more)
 
-### Community 76 - "ChallengeView"
+### Community 76 - "RoutineActionIntent"
 Cohesion: 0.13
-Nodes (18): ChallengeCategory, .id, inProgress, recommended, .title, ChallengeSectionHeader, .body, ChallengeView (+10 more)
+Nodes (17): .id, ChallengeSectionHeader, .body, ChallengeView, .body, .challengeContent, .completedCategorySection, .emptyCardBackground (+9 more)
 
 ### Community 77 - "HealthKitDataSourceImpl"
-Cohesion: 0.16
-Nodes (4): HealthKitDataSource, HealthKitDataSourceImpl, HealthKitRepositoryImpl, .authorisationStatus
+Cohesion: 0.07
+Nodes (10): HealthQuantityStoring, HealthKitDataSource, HealthKitDataSourceImpl, .healthKitAuthorizationStatus, .isWaterSharingAuthorized, HealthKitRepositoryImpl, .authorisationStatus, .isWaterSharingAuthorized (+2 more)
 
 ### Community 78 - "AppCoordinator"
-Cohesion: 0.21
-Nodes (8): AppCoordinator, NavigationRoute, AppRoute, hydrationStarterPlan, .id, .presentationStyle, profileRoutineAction, AppCoordinatorTests
+Cohesion: 0.22
+Nodes (3): AppCoordinator, SheetRouting, AppCoordinatorTests
 
 ### Community 79 - "ChallengeStorageDataSourceImpl"
-Cohesion: 0.19
+Cohesion: 0.20
 Nodes (5): ChallengeStorageDataSource, ChallengeStorageDataSourceImpl, ChallengeRepositoryImpl, ChallengeRepository, ChallengeStorageDataSourceTests
 
-### Community 80 - ".loadChallenges"
-Cohesion: 0.22
-Nodes (3): MockChallengeUseCase, MockPersonalizedChallengeUseCase, ChallengeViewModelTests
-
-### Community 81 - "AppDelegate"
+### Community 80 - "ChallengeViewModel"
 Cohesion: 0.09
-Nodes (4): AppDelegate, HydrationReminderNotification, .category, HydrationReminderNotificationTests
+Nodes (9): ChallengeCardModel, ChallengeHistoryCardModel, ChallengeViewModel, .hasLoadedChallenges, HydrationChallenge, .id, MockChallengeUseCase, MockPersonalizedChallengeUseCase (+1 more)
 
-### Community 82 - "DrinkWaterViewModel.swift"
+### Community 81 - ".recordWater"
+Cohesion: 0.18
+Nodes (3): HydrationReminderNotification, .category, HydrationReminderNotificationTests
+
+### Community 82 - "PreviewAssembly.swift"
 Cohesion: 0.09
-Nodes (19): AccountImplement, ChallengeImplement, CoreGraphics, DependencyInjectionImplement, HydrationReminderImplement, HydrationReminderInterface, HydrationReminderModel, MulimiAnalyticsImplement (+11 more)
+Nodes (13): AccountImplement, ChallengeImplement, DependencyInjectionImplement, HydrationReminderImplement, HydrationReminderInterface, HydrationReminderModel, MulimiAnalyticsImplement, MulimiNavigationImplement (+5 more)
 
 ### Community 83 - "#336 Watch 최근 기록 한 건 되돌리기"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (10): #336 Watch 최근 기록 한 건 되돌리기, Completion Notes, Constraints, Context, Goal, Non-Goals, Open Questions, Plan (+2 more)
 
 ### Community 85 - "AppleSignInCredential"
-Cohesion: 0.19
-Nodes (4): AuthenticationServices, AppleSignInCredential, AppleSignInDataSourceImpl, AppleSignInDelegate
+Cohesion: 0.16
+Nodes (5): AuthenticationServices, AppleSignInCredential, AppleSignInDataSource, AppleSignInDataSourceImpl, AppleSignInDelegate
 
 ### Community 86 - ".makeUseCase"
 Cohesion: 0.23
@@ -597,19 +594,19 @@ Cohesion: 0.17
 Nodes (10): Generation and editing — Mulimi Drop v3, Original body layer prompt, Original face layer prompt, Original master prompt, Mulimi Drop — v3, 레이어, 배경과 외관, 앱 적용 (+2 more)
 
 ### Community 88 - "StartTimerIntent"
-Cohesion: 0.18
-Nodes (6): StartTimerIntent, TestControl, .body, Provider, Value, TimerConfiguration
+Cohesion: 0.13
+Nodes (8): StartTimerIntent, TestControl, .body, Provider, Value, TimerConfiguration, LogWaterControl, .body
 
 ### Community 89 - "WatchHydrationViewModel"
 Cohesion: 0.12
 Nodes (11): WatchHydrationResetConfirmation, WatchResetConfirmationView, .dateText, WatchHydrationViewModel, .canDrinkWater, .canRequestReset, .hasCurrentSnapshot, MutationAction (+3 more)
 
-### Community 90 - ".assemble"
-Cohesion: 0.17
+### Community 90 - "HealthKitRepository"
+Cohesion: 0.20
 Nodes (3): BodyProfileUseCaseImpl, HealthKitRepository, BodyProfileUseCaseTests
 
 ### Community 91 - "PersonalizedChallengeUseCaseImpl"
-Cohesion: 0.22
+Cohesion: 0.19
 Nodes (6): PersonalizedChallengeUseCaseImpl, Constants, HydrationChallengeTier, beginner, steady, stretch
 
 ### Community 92 - "lint.yml"
@@ -621,112 +618,112 @@ Cohesion: 0.27
 Nodes (4): .body, ResetClock, .date, WatchHydrationResetTests
 
 ### Community 94 - ".load"
-Cohesion: 0.25
-Nodes (4): ReadRecoveryGoal, ReadRecoveryRepository, WatchHydrationReadRecoveryTests, WatchReadRecoveryClock
+Cohesion: 0.18
+Nodes (5): WatchDailyGoalRepository, ReadRecoveryGoal, ReadRecoveryRepository, WatchHydrationReadRecoveryTests, WatchReadRecoveryClock
 
 ### Community 96 - "Security And Privacy Operations"
-Cohesion: 0.08
-Nodes (19): HealthKit Source of Truth, Reliability Recovery, Shared Hydration Rules, Analytics Allowlist, App Group and iCloud KVS Boundary, Apple Account Deletion Guidance, Apple App Privacy Details, Apple Credential Handling (+11 more)
+Cohesion: 0.07
+Nodes (18): HealthKit Source of Truth, Reliability Recovery, Shared Hydration Rules, Analytics Allowlist, App Group and iCloud KVS Boundary, Apple Account Deletion Guidance, Apple App Privacy Details, Apple Credential Handling (+10 more)
 
 ### Community 97 - "Foundation"
-Cohesion: 0.06
-Nodes (9): ChallengeInterface, ChallengeModel, ChallengeTesting, Foundation, FoundationModels, HydrationInterface, HydrationModel, MulimiCloudKitInterface (+1 more)
+Cohesion: 0.09
+Nodes (4): Foundation, FoundationModels, HydrationInterface, HydrationModel
 
 ### Community 98 - "WatchHydrationUndoTests.swift"
-Cohesion: 0.16
-Nodes (10): HealthKit, MulimiHealthKitImplement, MulimiHealthKitInterface, MulimiHealthKitModel, OSLog, Synchronization, WatchHydrationImplement, WatchHydrationInterface (+2 more)
+Cohesion: 0.19
+Nodes (9): HealthKit, MulimiHealthKitImplement, MulimiHealthKitInterface, MulimiHealthKitModel, Synchronization, WatchHydrationImplement, WatchHydrationInterface, WatchHydrationModel (+1 more)
 
 ### Community 99 - ".reloadInsights"
-Cohesion: 0.21
-Nodes (3): .chartUpperBound, HydrationInsightWeekdayDistribution, .id
+Cohesion: 0.14
+Nodes (8): .chartUpperBound, HydrationInsightWeekdayDistribution, .id, HydrationWeeklyReportTimeSlot, afternoon, evening, morning, .sortOrder
 
 ### Community 100 - "tuist-preview.py"
 Cohesion: 0.24
 Nodes (8): build(), build_number(), main(), prepare_settings(), preview_url(), publish_result(), run(), verify_app()
 
-### Community 101 - "Hashable"
-Cohesion: 0.15
-Nodes (8): FoundationModelsHydrationGoalRecommendationDataSource, Constants, GeneratedHydrationGoalRecommendation, HydrationGoalRecommendation, HydrationGoalRecommendationError, bodyProfileRequired, modelUnavailable, HydrationGoalRecommendationInput
-
-### Community 102 - "AppReviewRequestUseCaseImpl"
-Cohesion: 0.23
-Nodes (3): AppReviewRequestUseCaseImpl, Policy, AppReviewRequestRepository
+### Community 101 - "HydrationGoalRecommendation"
+Cohesion: 0.17
+Nodes (7): FoundationModelsHydrationGoalRecommendationDataSource, Constants, GeneratedHydrationGoalRecommendation, HydrationGoalRecommendationDataSource, HydrationGoalRecommendationRepositoryImpl, HydrationGoalRecommendation, HydrationGoalRecommendationInput
 
 ### Community 103 - "RoutineRecoveryReminderAction"
-Cohesion: 0.15
-Nodes (13): HydrationInsightEmptyAction, dailyGoal, record, routine, HydrationInsightEmptyCTAModel, HydrationWeeklyCoachingAction, dailyGoal, none (+5 more)
+Cohesion: 0.11
+Nodes (13): HydrationInsightEmptyAction, dailyGoal, record, routine, HydrationWeeklyCoachingAction, dailyGoal, none, routine (+5 more)
 
-### Community 105 - "SharedHydrationStoreError"
+### Community 105 - "RoutineNotificationAuthorizationStatus"
 Cohesion: 0.09
-Nodes (16): MockError, .errorDescription, signInFailed, MockError, deleteFailed, .errorDescription, MockError, .errorDescription (+8 more)
+Nodes (6): RoutineRepository, RoutineNotificationAuthorizationStatus, authorized, denied, notDetermined, MockRoutineRepository
 
 ### Community 106 - "ProfileRoutineView"
-Cohesion: 0.19
-Nodes (7): ProfileRoutineView, .guidanceCard, .permissionSection, RoutineGuidanceSlotStatus, elapsed, next, upcoming
+Cohesion: 0.24
+Nodes (3): ProfileRoutineView, .guidanceCard, .permissionSection
 
 ### Community 107 - "Error"
-Cohesion: 0.12
-Nodes (13): AuthenticationError, cancelled, invalidCredential, networkFailed, serverError, unknown, MockError, failed (+5 more)
+Cohesion: 0.04
+Nodes (35): HealthQuantityStoreError, incompleteQuery, internalError, invalidObjectType, permissionDenied, AuthenticationError, cancelled, invalidCredential (+27 more)
 
 ### Community 108 - "Generation prompts"
 Cohesion: 0.18
 Nodes (9): body, cheeks, face, Generation prompts, Master, Mulimi Liquid Glass 아이콘 — #339, v1, 미리보기와 확인, 사용 (+1 more)
 
 ### Community 109 - "ConfigurationAppIntent"
-Cohesion: 0.18
-Nodes (4): ConfigurationAppIntent, .description, .title, ConfigurationAppIntent
+Cohesion: 0.11
+Nodes (8): AppIntents, LogWaterAppShortcuts, .appShortcuts, .shortcutTileColor, ConfigurationAppIntent, .description, .title, ConfigurationAppIntent
 
-### Community 110 - "HydrationGoalRecommendationAvailability"
-Cohesion: 0.16
-Nodes (6): MockHydrationGoalRecommendationUseCase, HydrationGoalRecommendationAvailability, bodyProfileRequired, modelUnavailable, ready, MockHydrationGoalRecommendationUseCase
-
-### Community 111 - "Growth Scorecard"
+### Community 110 - "Hashable"
 Cohesion: 0.07
-Nodes (21): 72-Hour Audit, Before Release, Cadence And Ownership, Decision Rule, Deferred Scope, Experiment Record, Goal, Growth Scorecard (+13 more)
+Nodes (21): MockHydrationGoalRecommendationUseCase, State, bodyProfileRequired, idle, loading, modelUnavailable, ready, HydrationGoalRecommendationAvailability (+13 more)
 
-### Community 112 - "RoutineNotificationAuthorizationStatus"
-Cohesion: 0.06
-Nodes (14): #362 회원 탈퇴 삭제·보존 범위 검증, 결과, 단위 테스트, 미검증, 전제, 조작 순서, 환경, RoutineAlarmMetadata (+6 more)
+### Community 111 - "AnalyticsRepository"
+Cohesion: 0.21
+Nodes (4): AnalyticsUseCaseImpl, PostHogAnalyticsRepository, AnalyticsRepository, NoOpAnalyticsRepository
 
-### Community 113 - "BodyProfileAvailability"
-Cohesion: 0.12
-Nodes (12): State, bodyProfileRequired, idle, loading, modelUnavailable, ready, BodyProfileAvailability, incomplete (+4 more)
+### Community 112 - "UUID"
+Cohesion: 0.07
+Nodes (14): AlarmKit, CryptoKit, #362 회원 탈퇴 삭제·보존 범위 검증, 결과, 단위 테스트, 미검증, 전제, 조작 순서 (+6 more)
+
+### Community 113 - "RoutineWeekday"
+Cohesion: 0.10
+Nodes (14): .localeWeekday, Constants, .nextActionSchedule, RoutineWeekday, .displayOrder, friday, .id, monday (+6 more)
 
 ### Community 114 - "#358 하네스 문서와 운영 구조도 최신화"
 Cohesion: 0.17
 Nodes (11): #358 하네스 문서와 운영 구조도 최신화, Completion Notes, Constraints, Context, Goal, Plan, Rollback, Validation (+3 more)
 
 ### Community 115 - "HydrationReminderSlot"
-Cohesion: 0.12
-Nodes (9): HydrationReminderNotificationDataSourceImpl, Constant, .notificationCenter, HydrationReminderSlot, afternoon, evening, .hour, .minute (+1 more)
+Cohesion: 0.11
+Nodes (10): HydrationReminderNotificationDataSource, HydrationReminderNotificationDataSourceImpl, Constant, .notificationCenter, HydrationReminderSlot, afternoon, evening, .hour (+2 more)
 
-### Community 116 - "GlareCircleView"
-Cohesion: 0.15
-Nodes (5): DesignSystemFoundationImplement, MulimiUISystem — 화면에서 사용, GlareCircleView, .body, WaterDropGlareEffectModifier
+### Community 116 - ".fetchHydrationRecord"
+Cohesion: 0.17
+Nodes (4): .recordListSection, .todayTimelineSection, HydrationRecordListViewModelTests, RecordSpyWidgetTimelineReloader
 
-### Community 118 - "View"
-Cohesion: 0.28
-Nodes (6): BodyProfileSettingView, .body, .healthSyncCard, .summaryCard, RoutineRecoveryCardModel, View
+### Community 117 - "HydrationChallengeBadgeHistory"
+Cohesion: 0.22
+Nodes (3): HydrationChallengeBadgeHistory, MockChallengeRepository, ChallengeUseCaseTests
 
-### Community 119 - "HydrationWriteFailureReason"
+### Community 118 - "HydrationRecordDaySummary"
 Cohesion: 0.13
-Nodes (8): HydrationReminderLogResult, failed, goalExceeded, saved, HydrationWriteFailureReason, invalidObjectType, permissionDenied, systemError
+Nodes (13): .progressLevel, HydrationRecordDaySummaryRow, .body, .progressPercent, .drinkWaterCount, HydrationRecordDaySummary, .glassCount, .id (+5 more)
+
+### Community 119 - "DrinkWaterHealthKitDataSource"
+Cohesion: 0.16
+Nodes (4): OSLog, DrinkWaterDataSource, DrinkWaterHealthKitDataSource, .currentWaterIntakeML
 
 ### Community 120 - "HealthKitAuthorizationStatus"
 Cohesion: 0.26
 Nodes (6): .analyticsValue, ProductAnalyticsEvent, HealthKitAuthorizationStatus, notDetermined, sharingAuthorized, sharingDenied
 
 ### Community 121 - "CaseIterable"
-Cohesion: 0.15
-Nodes (12): HydrationInsightCategory, analysis, .id, routine, .title, .categoryPicker, .periodPicker, LiquidGlassSegment (+4 more)
+Cohesion: 0.11
+Nodes (19): ChallengeCategory, completed, .id, inProgress, recommended, .title, .categoryPicker, HydrationInsightCategory (+11 more)
 
 ### Community 122 - "#356 디자인 시스템 계층 분리"
 Cohesion: 0.18
 Nodes (10): #356 디자인 시스템 계층 분리, Completion Notes, Constraints, Context, Decisions, Goal, Plan, Rollback (+2 more)
 
-### Community 123 - "HydrationBanner"
-Cohesion: 0.40
-Nodes (3): HydrationBanner, .badge, .body
+### Community 123 - "RecordCalendarView"
+Cohesion: 0.13
+Nodes (11): RecordCalendarView, .body, .calendarDays, .emptyStateCard, .periodHeader, .selectableYears, .summaryMetricColumns, .weekDayHeader (+3 more)
 
 ### Community 124 - "ContentState"
 Cohesion: 0.36
@@ -741,8 +738,8 @@ Cohesion: 0.18
 Nodes (11): App — 10개, Core — 13개, Features — 24개, Shared — 6개, Tests — 8개, 검증과 갱신, 생성 검증 결과, 실행·공유 경계 (+3 more)
 
 ### Community 127 - "DIContainer"
-Cohesion: 0.14
-Nodes (9): DependencyInjectionModel, #350 HealthKit 조회 실패 복구, 검증 기록, 경계, 목적, 작업 순서, 추가 검증의 제한, DIContainer (+1 more)
+Cohesion: 0.19
+Nodes (8): DependencyInjectionModel, DIContainer, .resolver, PreviewViews, .challenge, .drinkWater, .hydrationList, .profile
 
 ### Community 128 - "#381 홈 화면 위젯의 수위 표시"
 Cohesion: 0.33
@@ -757,16 +754,24 @@ Cohesion: 0.19
 Nodes (8): ProfileView, .body, .goalRecommendationCard, .goalRecommendationRoute, .routineCard, AccountRoute, profileRoutine, setting
 
 ### Community 132 - "#320 — 7일 스타터 플랜 제품 적용"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (9): #320 — 7일 스타터 플랜 제품 적용, Constraints And Decisions, Context, Goal, Implementation Notes (2026-09-14), Non-Goals, Plan, Rollback (+1 more)
 
-### Community 133 - "Mulimi"
+### Community 133 - "Docs Index"
 Cohesion: 0.08
-Nodes (36): Agent Onboarding Guide, Graphify-Assisted Code Navigation, Claude Agent Entrypoint, Delivery Workflow, Git Flow Delivery Strategy, Issue Closure Policy, Documentation Maintenance, Documentation Source of Truth Map (+28 more)
+Nodes (38): Delivery Workflow, Git Flow Delivery Strategy, Issue Closure Policy, Documentation Maintenance, Stale Document Handling, Active Exec Plans, Active Plan Lifecycle, Completed Exec Plans (+30 more)
 
 ### Community 134 - ".tr"
-Cohesion: 0.05
-Nodes (40): HealthKitPermissionGateView, .accessCard, .descriptionText, .footnoteText, .headerColor, .headerSection, .headerSystemImage, .permissionView (+32 more)
+Cohesion: 0.04
+Nodes (49): #350 조회 실패 화면, DrinkWaterView, .canManageRecords, .comebackBanner, .dropControls, .glassCount, .hydrationBanners, .isAppReviewRequestBlocked (+41 more)
+
+### Community 135 - "AuthenticationRepositoryImpl"
+Cohesion: 0.15
+Nodes (4): KeyChainDataSource, AuthenticationRepositoryImpl, .isAuthenticated, AuthenticationRepository
+
+### Community 136 - "MockAppReviewRequestUseCase"
+Cohesion: 0.12
+Nodes (3): NoOpAppReviewRequestUseCase, AppReviewRequestUseCase, MockAppReviewRequestUseCase
 
 ### Community 138 - "Accessibility and Dynamic Type Audit"
 Cohesion: 0.50
@@ -776,21 +781,17 @@ Nodes (4): Accessibility and Dynamic Type Audit, Dynamic Type Adaptation, Reduce
 Cohesion: 0.29
 Nodes (3): AuthenticationNetworkDataSource, AuthenticationNetworkDataSourceImpl, AuthTokens
 
-### Community 140 - "AppReviewRequestStorageDataSourceImpl"
-Cohesion: 0.27
-Nodes (4): AppReviewRequestStorageDataSource, AppReviewRequestStorageDataSourceImpl, AppReviewRequestRepositoryImpl, AppReviewRequestStorageDataSourceTests
-
-### Community 143 - "HydrationGoalRecommendationUnavailableReason"
-Cohesion: 0.22
-Nodes (8): HydrationGoalRecommendationDataSource, HydrationGoalRecommendationRepositoryImpl, HydrationGoalRecommendationUnavailableReason, appleIntelligenceNotEnabled, deviceNotEligible, modelNotReady, unknown, unsupportedLocale
+### Community 143 - "ChallengeInterface"
+Cohesion: 0.19
+Nodes (3): ChallengeInterface, ChallengeModel, ChallengeTesting
 
 ### Community 145 - "WaterDropArtwork"
-Cohesion: 0.21
-Nodes (6): AppReviewRequestTaskID, WaterDropArtwork, .animatableData, .body, WaterDropView, .body
+Cohesion: 0.15
+Nodes (9): AppReviewRequestTaskID, WaterDropArtwork, .animatableData, .body, WaterDropView, .body, .body, HydrationReadFailureView (+1 more)
 
-### Community 146 - "HydrationGoalRecommendationCard"
-Cohesion: 0.32
-Nodes (3): HydrationGoalRecommendationCard, .body, .content
+### Community 146 - "View"
+Cohesion: 0.15
+Nodes (13): BodyProfileSettingView, .body, .healthSyncCard, .summaryCard, HydrationGoalRecommendationCard, .body, .content, HydrationReminderPermissionGateView (+5 more)
 
 ### Community 152 - "#371 물 마시기 화면 검증"
 Cohesion: 0.20
@@ -798,10 +799,10 @@ Nodes (9): #371 물 마시기 화면 검증, 관찰 결과, 로컬 검사, 목�
 
 ### Community 153 - "Sendable"
 Cohesion: 0.10
-Nodes (13): HydrationReminderActionResult, duplicate, failed, goalExceeded, permissionRequired, protectedDataUnavailable, saved, signInRequired (+5 more)
+Nodes (8): MockHydrationRoutineAdherenceUseCase, MockHydrationRoutineAdherenceUseCaseForTesting, ReadRecoveryClock, InsightRecoveryClock, RecordRecoveryClock, HydrationRoutineAdherenceUseCase, UndoHealthStore, State
 
 ### Community 154 - "Tuist Builds·Xcode Cache·Module Cache 연결"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (9): Completion Notes, Constraints, Context, Goal, Open Questions, Plan, Rollback, Tuist Builds·Xcode Cache·Module Cache 연결 (+1 more)
 
 ### Community 155 - "Challenge State Model"
@@ -812,21 +813,21 @@ Nodes (4): Challenge Recalculation and Merge Cycle, Challenge State Model, Cumul
 Cohesion: 0.20
 Nodes (10): CI, GitHub Actions, Tuist Builds와 캐시, Xcode Cloud, 공식 근거, 로컬 준비, 문제 해결, 빌드 기록 확인 (+2 more)
 
-### Community 157 - "RoutineUseCase"
-Cohesion: 0.30
-Nodes (5): UserPreferencesRepository, DrinkWaterRepository, HydrationNextActionGuideUseCaseImpl, HydrationRoutineAdherenceUseCaseImpl, RoutineUseCase
-
 ### Community 158 - "HydrationInsightView"
-Cohesion: 0.10
-Nodes (14): HydrationInsightView, .emptyState, .emptyStateCTAButtons, .insightContent, .metricColumns, .routineAdherenceCard, .selectedCategoryContent, .weekdayPatternCard (+6 more)
+Cohesion: 0.09
+Nodes (17): BadgeView, .body, HydrationInsightView, .emptyState, .emptyStateCTAButtons, .insightContent, .metricColumns, .routineAdherenceCard (+9 more)
 
-### Community 159 - "MulimiUISystemTests"
-Cohesion: 0.22
-Nodes (5): 디자인 시스템, 리소스와 플랫폼, 모듈과 의존 방향, 접근성과 검증, MulimiUISystemTests
+### Community 159 - "DesignTokens"
+Cohesion: 0.09
+Nodes (15): DesignSystemFoundation — UISystem에서 사용, MulimiUISystem — 화면에서 사용, 공개 API, 디자인 시스템, 리소스와 플랫폼, 모듈과 의존 방향, 접근성과 검증, DesignTokens (+7 more)
 
 ### Community 160 - "Generation — Mulimi Water Glass v2"
 Cohesion: 0.25
 Nodes (6): droplet, Generation — Mulimi Water Glass v2, glass, Master, water, Mulimi — Water Glass v2
+
+### Community 161 - "AppReviewRequestState"
+Cohesion: 0.17
+Nodes (5): AppReviewRequestStorageDataSource, AppReviewRequestRepositoryImpl, AppReviewRequestRepository, AppReviewRequestState, MockAppReviewRequestRepository
 
 ### Community 162 - "LogWaterAmountOption"
 Cohesion: 0.20
@@ -836,61 +837,57 @@ Nodes (8): LogWaterAmountOption, bottle, custom, glass, .presetID, .servingType,
 Cohesion: 0.21
 Nodes (8): HydrationServing, .additionalPresets, HydrationServingPreset, bottle, .id, tumbler, .volumeML, .logButton
 
-### Community 165 - "DrinkWaterWidgetEntryView"
-Cohesion: 0.29
-Nodes (6): DrinkWaterWidget, .body, DrinkWaterWidgetEntryView, .body, .intakeSummary, .waterLevel
+### Community 164 - "HealthKitPermissionGateView"
+Cohesion: 0.15
+Nodes (13): HealthKitPermissionGateView, .accessCard, .descriptionText, .footnoteText, .headerColor, .headerSection, .headerSystemImage, .permissionView (+5 more)
 
 ### Community 166 - "#321 수분 알림 바로 기록"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (11): #321 수분 알림 바로 기록, Completion Notes, Constraints, Context, Goal, Non-Goals, Open Questions, Plan (+3 more)
 
-### Community 167 - "HydrationRoutineAdherenceUseCase"
-Cohesion: 0.18
-Nodes (3): MockHydrationRoutineAdherenceUseCase, MockHydrationRoutineAdherenceUseCaseForTesting, HydrationRoutineAdherenceUseCase
+### Community 167 - "Growth Scorecard"
+Cohesion: 0.15
+Nodes (13): Cadence And Ownership, Decision Rule, Deferred Scope, Experiment Record, Goal, Growth Scorecard, Input And Health Metrics, Measurement Boundary (+5 more)
 
-### Community 169 - "HealthQuantitySample"
-Cohesion: 0.24
-Nodes (6): HealthQuantitySample, HealthQuantityStoreError, incompleteQuery, internalError, invalidObjectType, permissionDenied
+### Community 172 - "#350 HealthKit 조회 실패 복구"
+Cohesion: 0.33
+Nodes (6): #350 HealthKit 조회 실패 복구, 검증 기록, 경계, 목적, 작업 순서, 추가 검증의 제한
 
-### Community 171 - "DesignTokens"
-Cohesion: 0.27
-Nodes (8): DesignSystemFoundation — UISystem에서 사용, 공개 API, DesignTokens, Control, Motion, Palette, Spacing, Typography
-
-### Community 174 - "ContentView"
-Cohesion: 0.23
-Nodes (4): ContentView, .body, .drinkWaterView, HydrationStarterPlanTests
+### Community 174 - "HydrationRoutineAdherenceStatus"
+Cohesion: 0.33
+Nodes (6): HydrationRoutineAdherenceStatus, inactive, needsAttention, noDueOccurrences, noRecords, onTrack
 
 ### Community 176 - "check-ui-boundaries.py"
 Cohesion: 0.33
 Nodes (6): calls(), check(), check_feature_dependency(), fields(), target_declarations(), tokens()
 
 ### Community 177 - "Layer Responsibilities"
-Cohesion: 0.07
-Nodes (23): AI PR Review Workflow, Architecture Review Policy, Git Flow PR Filter, Textual Diff Selection, CI Lint and Architecture Gate, Lint Workflow, Domain Data Presentation Test Matrix, PR Unit Tests Workflow (+15 more)
+Cohesion: 0.06
+Nodes (27): AI PR Review Workflow, Architecture Review Policy, Git Flow PR Filter, Textual Diff Selection, CI Lint and Architecture Gate, Lint Workflow, Domain Data Presentation Test Matrix, PR Unit Tests Workflow (+19 more)
 
-### Community 178 - "LogWaterAppShortcuts"
-Cohesion: 0.33
-Nodes (3): LogWaterAppShortcuts, .appShortcuts, .shortcutTileColor
+### Community 178 - "GoalAlignment"
+Cohesion: 0.40
+Nodes (5): GoalAlignment, aboveGoal, aligned, belowGoal, unknown
 
 ### Community 179 - "SettingMenu"
 Cohesion: 0.25
 Nodes (7): SettingDetailView, SettingMenu, bodyProfile, dailyLimit, .id, mainIcon, withdrawal
 
 ### Community 180 - ".weekdays"
-Cohesion: 0.28
-Nodes (4): .timeText, .weekdayText, .shortDisplayName, RoutineScheduleFormat
+Cohesion: 0.32
+Nodes (3): .timeText, .shortDisplayName, RoutineScheduleFormat
 
 ### Community 181 - "#360 Tuist Previews 적용"
 Cohesion: 0.18
 Nodes (10): #360 Tuist Previews 적용, Constraints, Context, Goal, Plan, Progress, Remaining Validation, Rollback (+2 more)
 
-### Community 182 - "HealthKitError"
-Cohesion: 0.25
-Nodes (5): HealthKitError, healthKitInternalError, incompleteExecuteQuery, invalidObjectType, permissionDenied
+### Community 182 - "Release And QA Runbook"
+Cohesion: 0.50
+Nodes (4): 72-Hour Audit, Before Release, Release Activity Check, Release And QA Runbook
 
 ### Community 183 - "DrinkWaterEntry"
-Cohesion: 0.13
-Nodes (12): .body, DrinkWaterLockScreenWidgetEntryView, .body, .hydrationContent, DrinkWaterEntry, .example, .intakeML, .intakeText (+4 more)
+Cohesion: 0.14
+Nodes (8): DrinkWaterEntry, .example, .intakeML, .intakeText, .isLimitReached, .progressFraction, .progressText, DrinkWaterWidgetProvider
 
 ### Community 185 - "AppTab"
 Cohesion: 0.29
@@ -904,6 +901,10 @@ Nodes (9): GitHub 연결과 CI, Preview 실행, Tuist Previews, 검증과 문제
 Cohesion: 0.33
 Nodes (5): DIEnvironment, .current, preview, production, testing
 
+### Community 191 - "EntryDestination"
+Cohesion: 0.67
+Nodes (3): EntryDestination, bodyProfileSetting, dailyLimitSetting
+
 ### Community 192 - "홈·잠금 화면 수분 위젯 검증 (#375)"
 Cohesion: 0.33
 Nodes (5): 실행 기록, 잠금 화면과 딥링크, 한 잔 기록과 목표 상태, 홈·잠금 화면 수분 위젯 검증 (#375), 홈 화면
@@ -912,25 +913,21 @@ Nodes (5): 실행 기록, 잠금 화면과 딥링크, 한 잔 기록과 목표 �
 Cohesion: 0.40
 Nodes (4): 독립적인 시나리오 검토, 선별한 에이전트 절차 검증, 실행하지 않은 검사와 한계, 실행한 검사
 
-### Community 195 - "NavigationPresentationStyle"
-Cohesion: 0.40
-Nodes (4): NavigationPresentationStyle, fullScreenCover, push, sheet
+### Community 195 - "AppRoute"
+Cohesion: 0.18
+Nodes (10): NavigationRoute, AppRoute, hydrationStarterPlan, .id, .presentationStyle, profileRoutineAction, NavigationPresentationStyle, fullScreenCover (+2 more)
 
 ### Community 196 - "홈 화면 위젯의 수분 기록 조회 (#376)"
 Cohesion: 0.50
 Nodes (3): HealthKit 서명 확인, 시뮬레이터 재현, 홈 화면 위젯의 수분 기록 조회 (#376)
-
-### Community 197 - ".authorizationStatus"
-Cohesion: 0.40
-Nodes (3): .healthKitAuthorizationStatus, .isWaterSharingAuthorized, .isWaterSharingAuthorized
 
 ### Community 198 - ".swiftlint.yml"
 Cohesion: 0.40
 Nodes (4): excluded, included, only_rules, reporter
 
 ### Community 199 - "Test"
-Cohesion: 0.12
-Nodes (10): Test, TestBundle, .body, TestLiveActivity, .body, DrinkWaterLockScreenWidget, DrinkWaterWidgetBundle, .body (+2 more)
+Cohesion: 0.22
+Nodes (5): Test, TestBundle, .body, TestLiveActivity, .body
 
 ### Community 200 - "AuthProvider"
 Cohesion: 0.40
@@ -944,14 +941,6 @@ Nodes (5): NextStep, chooseMethod, finish, recordWater, saveRoutine
 Cohesion: 0.50
 Nodes (3): Local Validation Reporting, Mulimi Pull Request Template, PR Review Checklist
 
-### Community 203 - "Profile Information Architecture"
-Cohesion: 0.67
-Nodes (3): Profile Information Architecture, Profile Root, Settings Screen
-
-### Community 204 - "BadgeView"
-Cohesion: 0.67
-Nodes (3): BadgeView, .body, .weekdayPatternDetails
-
 ## Ambiguous Edges - Review These
 - `HealthKit Source of Truth` → `CloudKit-Backed Hydration Store`  [AMBIGUOUS]
   Docs/swiftdata-cloudkit-sync.md · relation: conceptually_related_to
@@ -960,22 +949,22 @@ Nodes (3): BadgeView, .body, .weekdayPatternDetails
 
 ## Knowledge Gaps
 - **461 isolated node(s):** `.goalRecommendationRoute`, `.resolver`, `production`, `preview`, `testing` (+456 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1253 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **33 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1255 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `String` connect `String` to `RoutineWeekday`, `AnalyticsUseCase`, `ChallengeViewModel`, `ProfileRoutineViewModel`, `RecordCalendarView`, `SpyRoutineUseCase`, `DrinkWaterHealthKitDataSource`, `HydrationRecordListViewModel`, `MockDrinkWaterUseCase`, `DrinkWaterViewModel`, `MockHydrationReminderUseCase`, `HydrationChallengeKind`, `SettingsViewModel`, `HydrationChallengeBadgeHistory`, `MockDrinkWaterRepository`, `HydrationInsightViewModel`, `TokenProperty`, `UserCredential`, `.drinkWater`, `HydrationEvent`, `HydrationRoutine`, `HydrationWriteResult`, `BodyProfileViewModel`, `HealthKitPermissionViewModel`, `OnboardingViewModel`, `UserPreferencesDataSourceImpl`, `MockAnalyticsUseCase`, `HealthKitQuantityStore`, `HydrationStarterPlanViewModel`, `.tr`, `HydrationReminderAuthorizationStatus`, `HydrationProgressUseCaseImpl`, `HydrationRoutineAdherenceInsight`, `HydrationChallenge`, `UserPreferencesUseCase`, `BodyProfile`, `HydrationRecord`, `Equatable`, `LogWaterAppIntent`, `ProjectDescription`, `HydrationRoutineSchedule`, `HydrationGoalRecommendationViewModel`, `MainIcon`, `Color`, `UserDefaults`, `HydrationStarterPlan`, `ChallengeView`, `HealthKitDataSourceImpl`, `AppCoordinator`, `ChallengeStorageDataSourceImpl`, `AppDelegate`, `AppleSignInCredential`, `StartTimerIntent`, `WatchHydrationViewModel`, `PersonalizedChallengeUseCaseImpl`, `.reloadInsights`, `Hashable`, `AppReviewRequestUseCaseImpl`, `RoutineRecoveryReminderAction`, `SharedHydrationStoreError`, `ProfileRoutineView`, `Error`, `ConfigurationAppIntent`, `Growth Scorecard`, `RoutineNotificationAuthorizationStatus`, `HydrationReminderSlot`, `UnavailableHealthStore`, `View`, `HealthKitAuthorizationStatus`, `CaseIterable`, `HydrationBanner`, `ContentState`, `ProfileView`, `.tr`, `HealthQuantityStoring`, `.shouldRequestAfterSuccessfulHydrationRecord`, `AuthTokens`, `AppReviewRequestStorageDataSourceImpl`, `DrinkWaterUseCase`, `HydrationGoalRecommendationCard`, `MockUserPreferencesUseCase`, `MockUserPreferencesUseCaseForTesting`, `Sendable`, `HydrationInsightView`, `AppReviewRequestState`, `LogWaterAmountOption`, `HydrationServingPreset`, `DrinkWaterWidgetEntryView`, `.make`, `MockAppReviewRequestUseCase`, `SettingMenu`, `.weekdays`, `DrinkWaterEntry`, `Test`, `BadgeView`?**
-  _High betweenness centrality (0.274) - this node is a cross-community bridge._
+- **Why does `String` connect `String` to `HydrationRoutineRecommendation`, `SettingsViewModel`, `PersonalizedHydrationChallenge`, `ProfileRoutineViewModel`, `CalendarDayView`, `SpyRoutineUseCase`, `DrinkWaterRepository`, `HydrationRecordListViewModel`, `MockDrinkWaterUseCase`, `DrinkWaterViewModel`, `MockHydrationReminderUseCase`, `HydrationChallengeKind`, `ChallengeUseCaseImpl`, `DrinkWaterUseCaseImpl`, `HydrationInsightViewModel`, `TokenProperty`, `MockHydrationProgressUseCase`, `.drinkWater`, `HydrationEvent`, `HydrationRoutine`, `HydrationWriteResult`, `MockDrinkWaterRepository`, `BodyProfileViewModel`, `HealthKitPermissionViewModel`, `OnboardingView`, `MockAnalyticsUseCase`, `HealthKitQuantityStore`, `HydrationStarterPlanViewModel`, `.tr`, `HydrationReminderAuthorizationStatus`, `HydrationProgressUseCaseImpl`, `HydrationRoutineAdherenceInsight`, `WidgetTimelineReloading`, `BodyProfile`, `HydrationRecord`, `Equatable`, `LogWaterAppIntent`, `ProjectDescription`, `HydrationNextActionGuide`, `HydrationGoalRecommendationViewModel`, `MainIcon`, `Color`, `UserDefaults`, `HydrationStarterPlan`, `RoutineActionIntent`, `HealthKitDataSourceImpl`, `ChallengeStorageDataSourceImpl`, `ChallengeViewModel`, `.recordWater`, `AppleSignInCredential`, `StartTimerIntent`, `WatchHydrationViewModel`, `PersonalizedChallengeUseCaseImpl`, `.reloadInsights`, `HydrationGoalRecommendation`, `AppReviewRequestUseCaseImpl`, `RoutineRecoveryReminderAction`, `ProfileRoutineView`, `Error`, `ConfigurationAppIntent`, `AnalyticsRepository`, `UUID`, `RoutineWeekday`, `HydrationReminderSlot`, `HydrationChallengeBadgeHistory`, `HydrationRecordDaySummary`, `HealthKitAuthorizationStatus`, `CaseIterable`, `RecordCalendarView`, `ContentState`, `ProfileView`, `.tr`, `AuthenticationRepositoryImpl`, `MockAppReviewRequestUseCase`, `AuthTokens`, `AppReviewRequestStorageDataSourceImpl`, `DrinkWaterUseCase`, `View`, `MockUserPreferencesUseCase`, `MockUserPreferencesUseCaseForTesting`, `Sendable`, `UserCredential`, `HydrationInsightView`, `AppReviewRequestState`, `LogWaterAmountOption`, `HydrationServingPreset`, `HealthKitPermissionGateView`, `MockDrinkWaterUseCaseForTesting`, `HydrationRoutineAdherenceEvent`, `HydrationRoutineAdherenceStatus`, `SettingMenu`, `.weekdays`, `DrinkWaterEntry`, `AppRoute`, `Test`?**
+  _High betweenness centrality (0.259) - this node is a cross-community bridge._
 - **Are the 23 inferred relationships involving `HydrationInsightViewModel` (e.g. with `.assemble()` and `.assemble()`) actually correct?**
   _`HydrationInsightViewModel` has 23 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `.goalRecommendationRoute`, `.resolver`, `production` to the rest of the system?**
   _461 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `RoutineWeekday` be split into smaller, more focused modules?**
-  _Cohesion score 0.06346153846153846 - nodes in this community are weakly interconnected._
-- **Why does `Docs Index` connect `Hydration Logging` to `Security And Privacy Operations`, `ProjectDescription`, `#381 홈 화면 위젯의 수위 표시`, `#320 — 7일 스타터 플랜 제품 적용`, `Mulimi`, `#356 디자인 시스템 계층 분리`, `Top 5`, `Accessibility and Dynamic Type Audit`, `Profile Information Architecture`, `Layer Responsibilities`, `#358 하네스 문서와 운영 구조도 최신화`, `#360 Tuist Previews 적용`, `Tuist Builds·Xcode Cache·Module Cache 연결`, `Challenge State Model`, `아이폰에서 물 마시기 기록을 쉽게: 위젯·애플워치·단축어 설정법`, `SwiftUI`?**
-  _High betweenness centrality (0.095) - this node is a cross-community bridge._
+- **Should `HydrationRoutineRecommendation` be split into smaller, more focused modules?**
+  _Cohesion score 0.1241565452091768 - nodes in this community are weakly interconnected._
+- **Why does `Docs Index` connect `Docs Index` to `Security And Privacy Operations`, `ProjectDescription`, `#381 홈 화면 위젯의 수위 표시`, `Top 5`, `#321 수분 알림 바로 기록`, `Accessibility and Dynamic Type Audit`, `Hydration Logging`, `Layer Responsibilities`, `#358 하네스 문서와 운영 구조도 최신화`, `#336 Watch 최근 기록 한 건 되돌리기`, `#360 Tuist Previews 적용`, `#356 디자인 시스템 계층 분리`, `Challenge State Model`, `아이폰에서 물 마시기 기록을 쉽게: 위젯·애플워치·단축어 설정법`?**
+  _High betweenness centrality (0.105) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

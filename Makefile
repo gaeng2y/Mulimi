@@ -41,8 +41,8 @@ generate: tuist-setup
 
 ## tuist-setup: Sets up the Xcode cache service after Tuist authentication.
 tuist-setup:
-	@case "$${TUIST_MULIMI_CLOUD_ENABLED:-1}" in \
-		0|false|FALSE|no|NO) echo "Tuist cloud services disabled; using local sources and caches." ;; \
+	@case ":$${TUIST_MULIMI_CLOUD_ENABLED:-1}:$${TUIST_MULIMI_CACHE_ENABLED:-1}:" in \
+		*:0:*|*:false:*|*:FALSE:*|*:no:*|*:NO:*) echo "Tuist remote cache disabled." ;; \
 		*) mise exec -- tuist setup cache ;; \
 	esac
 

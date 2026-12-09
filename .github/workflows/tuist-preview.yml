@@ -23,6 +23,7 @@ jobs:
       id-token: write
     env:
       TEAM_ID: "8UV3Y69NB7"
+      TUIST_MULIMI_CACHE_ENABLED: "0"
       GITHUB_TOKEN: ${{ github.token }}
       AQUA_GITHUB_TOKEN: ${{ github.token }}
     steps:
@@ -48,11 +49,6 @@ jobs:
 
       - name: Prepare Secrets.xcconfig for simulator builds
         run: sed "s/YOUR_TEAM_ID/${TEAM_ID}/g" XCConfig/Secrets.xcconfig.template > XCConfig/Secrets.xcconfig
-
-      - name: Install dependencies and warm shared module cache
-        run: |
-          tuist install
-          make tuist-cache
 
       - name: Build and share simulator preview
         run: make preview-share
