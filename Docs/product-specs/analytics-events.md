@@ -185,12 +185,12 @@ PostHog iOS SDK가 기본으로 추가하는 아래 속성은 제품 event param
 
 ## Related Code
 
-- `Project/Core/Analytics/Domain/Sources/Entity/ProductAnalyticsEvent.swift`
-- `Project/Core/Analytics/Domain/Sources/UseCase/AnalyticsUseCase.swift`
-- `Project/Core/Analytics/Domain/Sources/UseCase/AnalyticsUseCaseImpl.swift`
-- `Project/Core/Analytics/Data/Sources/PostHogAnalyticsRepository.swift`
-- `Project/App/DependencyInjection/Sources/Production/DomainAssembly.swift`
-- `Project/App/DependencyInjection/Sources/Production/DataAssembly.swift`
+- `Project/Core/Analytics/Model/Sources/ProductAnalyticsEvent.swift`
+- `Project/Core/Analytics/Interface/Sources/AnalyticsUseCase.swift`
+- `Project/Core/Analytics/Implement/Sources/AnalyticsUseCaseImpl.swift`
+- `Project/Core/Analytics/Implement/Sources/PostHogAnalyticsRepository.swift`
+- `Project/App/DependencyInjection/Implement/Production/DomainAssembly.swift`
+- `Project/App/DependencyInjection/Implement/Production/DataAssembly.swift`
 
 ## Related Docs
 

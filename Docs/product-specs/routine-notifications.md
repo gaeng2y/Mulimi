@@ -37,12 +37,12 @@
 
 ## Related Code
 
-- `Project/Features/Routine/Presentation/Sources/View/Profile/ProfileRoutineView.swift`
-- `Project/Features/Routine/Presentation/Sources/View/Profile/RoutineEditorView.swift`
-- `Project/Features/Routine/Presentation/Sources/ViewModel/ProfileRoutineViewModel.swift`
-- `Project/Features/Routine/Domain/Sources/UseCase/RoutineRecommendationUseCaseImpl.swift`
-- `Project/Features/Routine/Domain/Sources/UseCase/HydrationRoutineAdherenceUseCaseImpl.swift`
-- `Project/Features/Routine/Data/Sources/DataSource/RoutineNotificationDataSource.swift`
+- `Project/Features/Routine/Implement/Presentation/Sources/View/Profile/ProfileRoutineView.swift`
+- `Project/Features/Routine/Implement/Presentation/Sources/View/Profile/RoutineEditorView.swift`
+- `Project/Features/Routine/Implement/Presentation/Sources/ViewModel/ProfileRoutineViewModel.swift`
+- `Project/Features/Routine/Implement/Domain/Sources/UseCase/RoutineRecommendationUseCaseImpl.swift`
+- `Project/Features/Routine/Implement/Domain/Sources/UseCase/HydrationRoutineAdherenceUseCaseImpl.swift`
+- `Project/Features/Routine/Implement/Data/Sources/DataSource/RoutineNotificationDataSource.swift`
 
 ## 수분 리마인더 바로 기록 (#321)
 

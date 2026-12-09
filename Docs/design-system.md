@@ -39,7 +39,7 @@ Foundation은 SwiftUI 기반 UI 모듈이다. 기능 Domain의 순수성 규칙�
 - `WaterDropGlareEffectModifier`, `View.waterDropGlareEffect()`: 기존 물방울 반사 효과 API. 원의 배치·크기·투명도는 Mulimi 표현에 속한다.
 
 ```swift
-import MulimiUISystem
+import MulimiUISystemImplement
 import SwiftUI
 
 LiquidGlassSegmentedControl(

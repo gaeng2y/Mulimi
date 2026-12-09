@@ -127,7 +127,7 @@ iOS 26 이상, Watch는 watchOS 26 이상이 필요합니다. 처음에는 물�
 ## Validation
 
 - 문서 검증: `git diff --check`, `git diff --cached --check` 통과. 가이드·실행 기록·문서 허브의 상대 파일 링크와 제목 앵커 확인 통과.
-- 구현 대조: [타깃·최소 OS](../../../Project/App/Project.swift), [홈 화면 위젯](../../../Project/Widget/Sources/DrinkWaterWidget.swift), [잠금 화면 위젯](../../../Project/Widget/Sources/DrinkWaterLockScreenWidget.swift), [App Shortcut 문구](../../../Project/App/Sources/AppIntents/LogWaterAppShortcuts.swift), [기록량·권한·오류 처리](../../../Project/App/Sources/AppIntents/LogWaterAppIntent.swift), [공용 기록 단위](../../../Project/Features/Hydration/Domain/Sources/Entity/HydrationServing.swift), [Watch 기록](../../../Project/Features/WatchHydration/Domain/Sources/UseCase/WatchHydrationUseCaseImpl.swift), [기존 인앱 안내](../../../Project/Shared/Localization/Resources/Localizable.xcstrings).
+- 구현 대조: [타깃·최소 OS](../../../Project/App/Project.swift), [홈 화면 위젯](../../../Project/Widget/Sources/DrinkWaterWidget.swift), [잠금 화면 위젯](../../../Project/Widget/Sources/DrinkWaterLockScreenWidget.swift), [App Shortcut 문구](../../../Project/App/Sources/AppIntents/LogWaterAppShortcuts.swift), [기록량·권한·오류 처리](../../../Project/App/Sources/AppIntents/LogWaterAppIntent.swift), [공용 기록 단위](../../../Project/Features/Hydration/Model/Sources/HydrationServing.swift), [Watch 기록](../../../Project/Features/WatchHydration/Implement/Domain/Sources/UseCase/WatchHydrationUseCaseImpl.swift), [기존 인앱 안내](../../../Project/Shared/Localization/Resources/Localizable.xcstrings).
 - 시스템 설정 경로는 가이드에 연결한 Apple 공식 문서와 대조했다. 물리미 배포 설치본의 동작·이미지·초보자 검증은 위 표와 같이 미실시다.
 - 문서 전용 변경이므로 Swift 테스트·앱 빌드·Tuist 생성과 그래프 전체 재생성은 수행하지 않는다.
 

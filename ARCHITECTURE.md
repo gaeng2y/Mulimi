@@ -34,7 +34,7 @@ Project/
 - 앱 타깃, 엔트리포인트, 루트 조립
 - 조립 루트 `DependencyInjection`(`Project/App/DependencyInjection`) 소유 — 소비자는 실행 타깃뿐이다
 - `ContentView`와 앱 수준 흐름 연결
-- 전역 내비게이션 소유: `MulimiNavigation` 타깃(`AppCoordinator`, `AppRoute`). feature는 coordinator를 직접 알지 않고 feature 소유 라우트 값 또는 클로저로 의도만 전달한다.
+- 전역 내비게이션 소유: `MulimiNavigationImplement`의 AppCoordinator와 `MulimiNavigationModel`의 AppRoute. feature는 coordinator를 직접 알지 않고 feature 소유 라우트 값 또는 클로저로 의도만 전달한다.
 
 ### Feature Presentation
 
@@ -55,7 +55,7 @@ Project/
 ### Core
 
 - `Project/Core`는 시스템 인프라 서비스 레이어로, 비즈니스 기능·UI를 소유하지 않고 feature나 Localization에 역방향 의존하지 않는다.
-- `Project/Core/Analytics`: `MulimiAnalytics`(분석 계약)와 `MulimiAnalyticsData`(PostHog 구현). 분석 소비자는 `MulimiAnalytics`만 의존하고, `MulimiAnalyticsData`는 DI 조립(`DataAssembly`)에서만 사용한다.
+- `Project/Core/Analytics`: `MulimiAnalyticsInterface`(분석 계약)와 `MulimiAnalyticsImplement`(PostHog 구현). 분석 소비자는 `MulimiAnalyticsInterface`만 의존하고, `MulimiAnalyticsImplement`는 DI 조립(`DataAssembly`)에서만 사용한다.
 - `Project/Core/Platform`: `MulimiPlatform`. `Bundle`·`WidgetCenter` 등 시스템 API를 프레젠테이션이 직접 만지지 않게 하는 어댑터(`AppInfoProviding`, `WidgetTimelineReloading`)를 가진다.
 - `Project/Core/Keychain`: `MulimiKeychain`. String 키 기반 범용 Keychain 저장소(`KeychainStoring`). feature Data가 자기 키 체계를 얹어 사용한다.
 - `Project/Core/CloudKit`: `MulimiCloudKit`(iOS+watchOS). iCloud KVS 원본 + 로컬 UserDefaults 미러 규칙을 구현한 `UbiquitousMirroredStore`를 가진다. 목표 수분량 동기화의 단일 구현이며 Account Data와 WatchHydration Data가 함께 사용한다.
@@ -63,9 +63,7 @@ Project/
 
 ### Features
 
-- `Account`, `Hydration`, `Routine`, `Challenge`는 각각 `Domain`, `Data`, `Presentation` 타깃을 가진다.
-- `HydrationReminder`는 권한 상태·알림 시간대를 `Model`에, UseCase·Repository 계약을 `Interface`에 둔다. 하나의 `HydrationReminderImplement` 타깃이 Domain·Data·Presentation 폴더를 포함하며 앱 DI가 연결한다. 테스트 타깃은 공용 대역을 `HydrationReminderTesting`에서 가져온다. [이관표와 직접 의존성](Docs/project-architecture-and-dependencies.md#hydration-reminder-migration)
-- `WatchHydration`도 Watch 전용 `Domain`, `Data`, `Presentation` 타깃을 가진다.
+기능별 `Interface / Implement / Model / Testing` 프레임워크를 사용한다. `Implement/{Domain,Data,Presentation}`은 하나의 구현 타깃 안에서 책임을 나누는 폴더다. 각 기능의 공용 Mock은 Testing에서 제공한다. 기능 간에는 공개 계약과 모델을 참조한다. 프로필·설정처럼 여러 기능의 화면 상태가 필요한 조합은 앱의 `DependencyInjectionImplement`가 소유한다.
 
 ### Widget
 
@@ -81,20 +79,14 @@ Project/
 ## Dependency Direction
 
 ```text
-App -> Feature Presentation
-App / DependencyInjection -> Feature Presentation + Feature Data + Feature Domain
-Feature Presentation -> Feature Domain
-Feature Data -> Feature Domain
-HydrationReminder{Implement,Testing} -> HydrationReminderInterface -> HydrationReminderModel
-Widget -> DependencyInjection + AccountDomain + HydrationDomain + RoutineDomain
-ChallengeDomain -> RoutineDomain -> HydrationDomain -> AccountDomain
-MulimiWatch (single-target app) -> WatchDependencyInjection -> WatchHydration Presentation / Data / Domain
-Feature Presentation / Data -> Shared as needed
-App / Feature Presentation -> MulimiUISystem -> DesignSystemFoundation
-Feature Domain -> no UI dependency
+Mulimi / WidgetExtension → DependencyInjectionImplement → FeatureImplement
+MulimiWatch → WatchDependencyInjectionImplement → WatchHydrationImplement
+FeatureImplement / FeatureTesting → FeatureInterface → FeatureModel
+ChallengeModel → RoutineModel → HydrationModel
+FeatureImplement → MulimiUISystemImplement → DesignSystemFoundationImplement
 ```
 
-위 흐름은 주요 의존 방향의 요약이다. `ChallengeDomain -> HydrationDomain`, `RoutineDomain -> AccountDomain` 직접 참조와 기능 간 Presentation 조합 등 전체 선언은 구조·의존성 스냅샷에서 확인한다. Watch의 공용 수분 규칙 재사용은 소스 공유이며, `WatchHydrationDomain -> HydrationDomain` 타깃 의존성은 아니다.
+WatchHydrationModel은 HydrationModel의 수분 단위·기록 결과·다음 행동 모델 세 파일을 동일 소스에서 컴파일한다. 소스 공유와 타깃 직접 의존의 전체 목록은 [타깃 이관표](Docs/project-architecture-and-dependencies.md)에 있다.
 
 ## Core User Flow
 
@@ -106,8 +98,8 @@ SignIn
   -> ContentView
 ```
 
-- 루트 세션 상태는 `AccountPresentation`의 `AppSession`
-- 전역 push 내비게이션은 `ContentView`와 `MulimiNavigation`의 `AppCoordinator`가 담당
+- 루트 세션 상태는 `AccountImplement`의 `AppSession`
+- 전역 push 내비게이션은 `ContentView`와 `MulimiNavigationImplement`의 `AppCoordinator`가 담당
 - 탭 내부에 새 전역 `NavigationStack`을 추가하지 않는다
 
 ## Source of Truth
@@ -128,7 +120,7 @@ SignIn
 - ViewModel은 프레젠테이션 상태만 관리한다.
 - ViewModel이 다른 ViewModel의 상태를 직접 변경하지 않는다.
 - `250ml = 1잔` 규칙은 `HydrationServing`으로만 다룬다.
-- 앱/워치가 함께 쓰는 `HydrationServing`, `HydrationWriteResult`, `HydrationNextActionGuide`는 `Hydration` 소스를 `WatchHydrationDomain`에서도 컴파일한다.
+- 앱/워치가 함께 쓰는 `HydrationServing`, `HydrationWriteResult`, `HydrationNextActionGuide`는 `Hydration` 소스를 `WatchHydrationModel`에서도 컴파일한다.
 - HealthKit 문제를 로컬 수분 원장 이중 저장으로 덮지 않는다.
 - 워치/위젯이 앱과 다른 수분 계산 규칙을 만들지 않는다.
 

@@ -80,12 +80,12 @@ SignIn
 ## Related Code
 
 - `Project/App/Sources/ContentView.swift`
-- `Project/Features/Hydration/Presentation/Sources/View/DrinkWater/HydrationStarterPlanView.swift`
-- `Project/Features/Hydration/Presentation/Sources/ViewModel/HydrationStarterPlanViewModel.swift`
+- `Project/Features/Hydration/Implement/Presentation/Sources/View/DrinkWater/HydrationStarterPlanView.swift`
+- `Project/Features/Hydration/Implement/Presentation/Sources/ViewModel/HydrationStarterPlanViewModel.swift`
 - `Project/App/Sources/RootView.swift`
-- `Project/Features/Account/Presentation/Sources/View/Authentication/OnboardingView.swift`
+- `Project/Features/Account/Implement/Presentation/Sources/View/Authentication/OnboardingView.swift`
 - `Project/Features/HydrationReminder/Implement/Presentation/Sources/View/HydrationReminderPermissionGateView.swift`
-- `Project/Features/Hydration/Presentation/Sources/View/Authentication/HealthKitPermissionGateView.swift`
+- `Project/Features/Hydration/Implement/Presentation/Sources/View/Authentication/HealthKitPermissionGateView.swift`
 
 ## Related Docs
 

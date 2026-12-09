@@ -244,10 +244,10 @@ Archive에는 기존 서명·배포 설정이 필요하다. 로컬 컴파일 검
 
 ## Related Code
 
-- `Project/Features/Hydration/Domain/Sources/Entity/HydrationServing.swift`
-- `Project/Features/Hydration/Domain/Sources/Entity/HydrationNextActionGuide.swift`
-- `Project/Features/Routine/Domain/Sources/UseCase/HydrationNextActionGuideUseCaseImpl.swift`
-- `Project/Features/Hydration/Data/Sources/Repository/HealthKitRepositoryImpl.swift`
+- `Project/Features/Hydration/Model/Sources/HydrationServing.swift`
+- `Project/Features/Hydration/Model/Sources/HydrationNextActionGuide.swift`
+- `Project/Features/Routine/Implement/Domain/Sources/UseCase/HydrationNextActionGuideUseCaseImpl.swift`
+- `Project/Features/Hydration/Implement/Data/Sources/Repository/HealthKitRepositoryImpl.swift`
 - `Project/Widget/Sources/`
 - `Project/Features/WatchHydration/Domain/Sources/`
 

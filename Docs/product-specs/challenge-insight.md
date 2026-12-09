@@ -128,14 +128,14 @@ xcodebuild build -workspace Mulimi.xcworkspace -scheme Mulimi -configuration Rel
 
 ## Related Code
 
-- `Project/Features/Challenge/Presentation/Sources/View/ChallengeView.swift`
-- `Project/Features/Hydration/Presentation/Sources/View/HydrationInsight/HydrationInsightView.swift`
-- `Project/Features/Challenge/Presentation/Sources/ViewModel/ChallengeViewModel.swift`
-- `Project/Features/Hydration/Presentation/Sources/ViewModel/HydrationInsightViewModel.swift`
-- `Project/Features/Hydration/Presentation/Sources/ViewModel/DrinkWaterViewModel.swift`
-- `Project/Features/Hydration/Domain/Sources/Entity/HydrationProgressSnapshot.swift`
-- `Project/Features/Hydration/Data/Sources/Repository/HydrationComebackRepositoryImpl.swift`
-- `Project/App/Navigation/Sources/AppRoute.swift`
-- `Project/Features/Routine/Domain/Sources/Entity/RoutineActionIntent.swift`
-- `Project/Features/Routine/Domain/Sources/UseCase/HydrationRoutineAdherenceUseCaseImpl.swift`
-- `Project/Features/Routine/Domain/Sources/Entity/HydrationRoutineAdherenceInsight.swift`
+- `Project/Features/Challenge/Implement/Presentation/Sources/View/ChallengeView.swift`
+- `Project/Features/Hydration/Implement/Presentation/Sources/View/HydrationInsight/HydrationInsightView.swift`
+- `Project/Features/Challenge/Implement/Presentation/Sources/ViewModel/ChallengeViewModel.swift`
+- `Project/Features/Hydration/Implement/Presentation/Sources/ViewModel/HydrationInsightViewModel.swift`
+- `Project/Features/Hydration/Implement/Presentation/Sources/ViewModel/DrinkWaterViewModel.swift`
+- `Project/Features/Hydration/Model/Sources/HydrationProgressSnapshot.swift`
+- `Project/Features/Hydration/Implement/Data/Sources/Repository/HydrationComebackRepositoryImpl.swift`
+- `Project/App/Navigation/Model/Sources/AppRoute.swift`
+- `Project/Features/Routine/Model/Sources/RoutineActionIntent.swift`
+- `Project/Features/Routine/Implement/Domain/Sources/UseCase/HydrationRoutineAdherenceUseCaseImpl.swift`
+- `Project/Features/Routine/Model/Sources/HydrationRoutineAdherenceInsight.swift`

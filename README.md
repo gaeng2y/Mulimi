@@ -59,9 +59,8 @@
 - `Data`
   - Repository 구현체, HealthKit/UserDefaults/iCloud KVS 연동
 - `Features`
-  - `Account`, `Hydration`, `Routine`, `Challenge`의 `Domain / Data / Presentation` 수직 모듈
-  - `HydrationReminder`는 `Interface`, `Implement`, `Model`, `Testing` 네 프레임워크를 사용합니다. 유스케이스 구현, 데이터, 화면은 `Implement`의 하위 폴더입니다. 테스트 대역은 `HydrationReminderTesting`에 둡니다.
-  - `WatchHydration`은 watchOS 전용 3개 레이어
+  - 모든 기능은 `Interface`, `Implement`, `Model`, `Testing` 네 프레임워크를 사용합니다. 유스케이스 구현, 데이터, 화면은 `Implement`의 하위 폴더입니다. 각 기능의 테스트 대역은 Testing에 둡니다.
+  - `WatchHydration`은 같은 네 역할을 watchOS에서 빌드합니다.
 - `Core`
   - `Analytics`, `Platform`, `CloudKit`, `HealthKit`, `Keychain` 시스템 인프라
   - 기능·UI를 소유하지 않는 `Mulimi*` 계약과 어댑터
@@ -93,7 +92,7 @@ SignIn
 
 - 루트 내비게이션은 `ContentView`의 단일 `NavigationStack`에서 관리합니다.
 - 탭 간 공용 이동은 `AppCoordinator`와 `AppRoute`로 처리합니다.
-- 인증 상태는 `AccountPresentation`의 `AppSession`, 전역 라우팅은 `MulimiNavigation`의 `AppCoordinator`가 담당합니다.
+- 인증 상태는 `AccountImplement`의 `AppSession`, 전역 라우팅은 `MulimiNavigationImplement`의 `AppCoordinator`가 담당합니다.
 
 ## 💾 데이터/저장소 전략
 
@@ -132,8 +131,7 @@ Mulimi/
 │   │   ├── Hydration/
 │   │   ├── HydrationReminder/
 │   │   ├── Routine/
-│   │   ├── WatchHydration/
-│   │   └── TestSupport/         # 공용 Mock 소스, 독립 타깃 아님
+│   │   └── WatchHydration/
 │   ├── Widget/
 │   │   ├── Sources/
 │   │   └── Resources/
@@ -160,25 +158,17 @@ Mulimi/
 └── ci_scripts/
 ```
 
-### 대표 모듈
+### 모듈 역할
 
-- `Project/App`
-  - `Mulimi`, `WidgetExtension`, `MulimiWatch`(단일 watchOS 앱), `MulimiNavigation`(전역 내비게이션)
-- `Project/Core`
-  - `Analytics`: `MulimiAnalytics`(분석 계약), `MulimiAnalyticsData`(PostHog 구현)
-  - `Platform`: `MulimiPlatform`(`Bundle`·`WidgetCenter` 어댑터)
-  - `CloudKit`: `MulimiCloudKit`(iCloud KVS+미러 저장소, iOS·watchOS)
-  - `HealthKit`: `MulimiHealthKit`(HealthKit quantity 저장소, iOS·watchOS)
-  - `Keychain`: `MulimiKeychain`(String 키 Keychain 저장소)
-- `Project/Features/Account`, `Hydration`, `Routine`, `Challenge`
-  - 각 기능의 `<Feature>Domain`, `<Feature>Data`, `<Feature>Presentation`
-- `Project/Features/HydrationReminder`
-  - `Interface`, `Model`, `Implement/{Domain,Data,Presentation}`, `Testing`에 코드를 둡니다. [타깃 이관표](Docs/project-architecture-and-dependencies.md#hydration-reminder-migration)
-- `Project/Features/WatchHydration`
-  - `WatchHydrationDomain`, `WatchHydrationData`, `WatchHydrationPresentation`
-  - `HydrationServing`, `HydrationWriteResult`, `HydrationNextActionGuide` 소스를 앱 수분 기능과 공유해 별도 컴파일하며 `HydrationDomain` 타깃에는 의존하지 않음
-- `Project/App/DependencyInjection`
-  - `DependencyInjection`, `DependencyInjectionPreview`, `DependencyInjectionTesting`, `WatchDependencyInjection`
+| 범위 | 타깃 구성 |
+| --- | --- |
+| 여섯 기능 | 기능마다 `Interface`, `Implement`, `Model`, `Testing` 프레임워크와 단위 테스트 번들 하나 |
+| Core | 시스템 계약은 Interface, 어댑터는 Implement. 분석 이벤트와 HealthKit 샘플은 Model, 분석 대역은 Testing |
+| Shared | 번역·디자인·유틸리티는 각 Implement가 소스와 리소스를 제공. Persistence의 iOS·Watch 구현은 독립 빌드 가능 |
+| App | iOS·Watch DI와 전역 내비게이션 소유. 여러 기능의 화면을 연결하는 조합은 iOS DI에 위치 |
+| 실행 제품 | Mulimi 앱, WidgetExtension 확장, MulimiWatch 앱 |
+
+[모듈별 이전·이후 타깃 및 직접 의존성](Docs/project-architecture-and-dependencies.md)
 
 ## 🚀 시작하기
 

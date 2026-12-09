@@ -74,7 +74,7 @@ Onboarding 완료
 - `Project/Features/HydrationReminder/Implement/Presentation/Sources/ViewModel/HydrationReminderPermissionViewModel.swift`
 - `Project/Features/HydrationReminder/Implement/Presentation/Sources/View/HydrationReminderPermissionGateView.swift`
 - `Project/App/Sources/RootView.swift`
-- `Project/App/Navigation/Sources/AppCoordinator.swift`
+- `Project/App/Navigation/Implement/Sources/AppCoordinator.swift`
 - `Project/App/Sources/AppDelegate.swift`
 
 ## Related Docs
