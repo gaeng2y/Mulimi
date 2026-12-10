@@ -7,7 +7,7 @@
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/gaeng2y/Mulimi",
-      "revision": "5b08b19ecdc94e391a561c10586a46404721674b"
+      "revision": "452e0bba2d6244b276065d9b4a5b9c9fccd04955"
     },
     "legend": {
       "entries": {
@@ -37,9 +37,9 @@
       "sources": [{ "path": "Docs/delivery-workflow.md", "label": "리뷰·머지·이슈 종료" }, { "path": ".github/pull_request_template.md", "label": "검증·문서 보고" }] },
     { "id": "archive-plan", "row": 1, "col": 0, "size": [250, 96], "type": "backend", "label": "8. 실행 계획 정리", "sublabel": "완료 기록 · 후속 작업", "tag": "인덱스·링크 갱신",
       "sources": [{ "path": "Docs/exec-plans/completed/README.md", "label": "이동 조건" }, { "path": "Docs/exec-plans/tech-debt-tracker.md", "label": "남은 작업 추적" }] },
-    { "id": "release-cloud", "row": 2, "col": 1, "size": [250, 96], "type": "cloud", "label": "Xcode Cloud", "sublabel": "Release archive 준비", "tag": "별도 릴리스 설정",
-      "sources": [{ "path": "ci_scripts/ci_post_clone.sh", "label": "설정·Tuist·아이콘 준비" }, { "path": "Docs/xcode-cloud-release-build.md", "label": "콘솔 설정·릴리스 절차" }] },
-    { "id": "tuist-services", "row": 2, "col": 2, "size": [250, 96], "type": "external", "label": "Tuist Builds·캐시", "sublabel": "Xcode · Module Cache", "tag": "gaeng2y/mulimi",
+    { "id": "release-cloud", "row": 2, "col": 1, "size": [250, 96], "type": "cloud", "label": "Xcode Cloud", "sublabel": "릴리스 IPA 후처리", "tag": "main 버전 태그",
+      "sources": [{ "path": "ci_scripts/ci_post_clone.sh", "label": "설정·Tuist·아이콘 준비" }, { "path": "ci_scripts/ci_post_xcodebuild.sh", "label": "서명된 IPA 후처리" }, { "path": "Docs/xcode-cloud-release-build.md", "label": "콘솔 설정·릴리스 절차" }] },
+    { "id": "tuist-services", "row": 2, "col": 2, "size": [250, 96], "type": "external", "label": "Tuist", "sublabel": "빌드·캐시·릴리스", "tag": "gaeng2y/mulimi",
       "sources": [{ "path": "Tuist.swift", "label": "기록·캐시 설정" }, { "path": "Makefile", "label": "로컬 서비스·캐시 준비" }, { "path": "Docs/tuist-builds-and-cache.md", "label": "로컬·CI 인증과 사용" }] }
   ],
   "connections": [

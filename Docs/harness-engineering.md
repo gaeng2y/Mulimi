@@ -232,19 +232,19 @@ node bin/archify.mjs visual-check "$mulimi_repo/Docs/diagrams/$mulimi_diagram.ht
 
 ### Harness Artifact Validation
 
-2026-10-26, archify 2.16 / Node.js 24.18.1 / Google Chrome에서 Tuist Builds·캐시와 CI 인증 경로를 추가한 운영 구조도를 검증했다. 근거 파일 참조는 중복 포함 25개다. 앱 구조도의 이전 검증 기록은 [구조·의존성 문서](project-architecture-and-dependencies.md#생성-검증-결과)에 보존한다.
+2026-12-11에 Xcode Cloud 릴리스 IPA 후처리를 반영한 운영 구조도를 검증했다. 근거 파일 참조는 중복 포함 26개다. 앱 구조도의 이전 검증 기록은 [구조·의존성 문서](project-architecture-and-dependencies.md#생성-검증-결과)에 보존한다.
 
 ```text
 diagram_type: architecture
 output: Docs/diagrams/mulimi-harness-architecture.html
-source_revision: 5b08b19ecdc94e391a561c10586a46404721674b
-specification_sha256: 763d9f9915b7b316b7e1f7fff2708ba7e551871a6bec621d86ceff95f94de6cd
-specification_bytes: 5989
-artifact_sha256: 271bf0d2cfb54aaaccad3785325c949e4512218b7f291c1fdd5d4e9a62e66797
-artifact_bytes: 713135
+source_revision: 452e0bba2d6244b276065d9b4a5b9c9fccd04955
+specification_sha256: bb238a2d599ad421db1f7d3fedea826e0b55254bdd7a5414cc136f3dae6b0920
+specification_bytes: 6058
+artifact_sha256: 698d443c3b093a5507d4e1f882b35326ded3541e3038b9f99cda7fcd1bb9de84
+artifact_bytes: 713280
 validation: 9/9 showcase, 0 errors, 0 warnings
 visual_review: passed
-correction_rounds: 1 (OIDC 인증 라벨 위치)
+correction_rounds: 0
 ```
 
 자동 검증은 1440×900, 1600×1000, 1920×1080, 2048×1320에서 넘침 없음과 캡처 생성을 확인했다. 1440×900·2048×1320의 라이트·다크 캡처 4장을 직접 확인해 라벨·화살표·범례·카드가 잘리지 않는 것을 확인했다. `visual-check.json`의 `visualReview: pending`은 자동 검증 결과로 유지하며, 이 문단이 별도의 육안 검증 기록이다. 원본·HTML의 실제 SHA-256 및 바이트 수와 화면 검증 receipt를 대조한다.
