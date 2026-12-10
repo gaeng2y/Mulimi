@@ -1,6 +1,6 @@
 # Tuist Previews
 
-Preview는 수동으로 공유한다. 로컬에서는 등록된 iPhone용 Debug 빌드를, GitHub Actions에서는 선택한 브랜치의 시뮬레이터용 Debug 빌드를 게시한다. [`gaeng2y/mulimi`](https://tuist.dev/gaeng2y/mulimi)
+Preview는 요청 시 수동으로 공유하고, main 릴리스 태그에서는 실기기용 Release 빌드를 자동 공유한다. 로컬에서는 등록된 iPhone용 Debug 빌드를, GitHub Actions에서는 선택한 브랜치의 시뮬레이터용 Debug 빌드를 게시한다. [`gaeng2y/mulimi`](https://tuist.dev/gaeng2y/mulimi)
 
 ## 설정과 준비
 
@@ -111,3 +111,18 @@ make preview-build
 | `Simulator.app` 없음 / Code 260 | 선택한 Xcode의 Simulator GUI 설치를 확인한다. 다운로드·설치가 끝났다면 `simctl launch`로 앱 동작을 별도로 확인할 수 있지만, `tuist run` 전체 성공으로 기록하지 않는다. |
 
 PR에는 로컬 검사, 실제 공유·실행, Actions 결과를 각각 기록한다. 실기기용 배포는 서명·프로비저닝과 설치 검증을 포함해 별도로 진행한다.
+
+## 릴리스 태그에서 실기기 Preview 공유
+
+`2.8.0`은 Xcode Cloud의 **Release Distribution / Archive - iOS**로 성공한 태그다. [해당 커밋의 검사](https://github.com/gaeng2y/Mulimi/commit/186e0aa/checks)에서 확인할 수 있다. App Store Connect에서 이 워크플로의 태그 시작 조건이 실제 버전 태그(예: `2.8.0`)와 일치하는지 확인한다.
+
+- Cloud의 archive 후처리는 성공한 `Release Distribution` 태그 실행에서 태그·체크아웃 커밋 일치와 `main` 포함 여부를 검사한다. App Store Connect에서 등록 기기용 Ad Hoc 배포 산출물을 제공하도록 설정하고, 프로젝트 Preview 업로드 권한이 있는 `TUIST_TOKEN`을 비밀 변수로 둔다.
+- `CI_AD_HOC_SIGNED_APP_PATH`의 IPA에서 앱·위젯·Watch 서명, 직접 설치 프로파일, 버전과 리소스를 검사하고 그 파일을 공유한다. Cloud 로그에 태그·커밋·버전·빌드 번호와 설치 링크가 남는다. 등록된 iPhone에서 설치·실행한 버전을 릴리스 기록과 대조한다.
+- 실패하면 Cloud 로그의 경고를 확인하고 해당 빌드의 **동일한 Ad Hoc IPA**를 내려받는다. 아래 명령은 빌드나 TestFlight 배포를 시작하지 않는다. 같은 바이너리 ID와 빌드 번호를 다시 올리면 Tuist가 중복 업로드를 거부한다. 이 경우 대시보드의 기존 링크와 기기 설치를 확인한다. 새 빌드 번호로 재배포하지 않는다.
+
+```sh
+git switch --detach 2.8.0
+CI_TAG=2.8.0 mise exec -- scripts/release/share-preview.sh /path/to/Mulimi.ipa
+```
+
+[Apple의 Xcode Cloud 변수 안내](https://developer.apple.com/documentation/xcode/environment-variable-reference)

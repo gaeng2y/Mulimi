@@ -55,7 +55,7 @@ Mulimi에 새로 들어온 AI 에이전트를 위한 온보딩 문서다. 이 �
 
 ## Do
 
-- PR에서는 시뮬레이터 테스트를 실행한다. Preview는 수동으로만 공유하며, 사용자가 “tuist share 해줘”라고 요청하면 로컬에서 `make preview-share`로 서명한 실기기 빌드를 공유한다.
+- PR에서는 시뮬레이터 테스트를 실행한다. 자동 Preview는 main 릴리스 태그의 Xcode Cloud 배포에서만 공유하며, 사용자가 “tuist share 해줘”라고 요청하면 로컬에서 `make preview-share`로 서명한 실기기 빌드를 공유한다.
 - 모든 판단·완료 보고에 확인 가능한 증거를 남긴다. 검증 수준과 미검증 항목은 `Docs/quality-gates.md`의 증거 기준을 따른다.
 - 앱 버그는 수정 전에 시뮬레이터에서 재현·캡처하고, 수정한 빌드로 같은 경로를 다시 실행해 수정 후 증거를 남긴다. 재현 불가를 수정 완료로 보고하지 않는다.
 - 변경 영향은 `mulimi-blast-radius`, 인터페이스·상태 소유권·레이어 경계 설계는 `mulimi-architect`, 재현·수정 검증은 `mulimi-verify` 절차를 사용한다.

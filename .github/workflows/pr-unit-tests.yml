@@ -32,6 +32,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Test release archive hooks without publishing
+        run: python3 scripts/tests/test_release_hook.py
+
       - name: Test preview scripts without uploading
         run: make preview-check
 
