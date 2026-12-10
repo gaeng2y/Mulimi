@@ -2,6 +2,7 @@ import AccountInterface
 import DependencyInjectionImplement
 import Foundation
 import HydrationInterface
+import OSLog
 import WidgetKit
 
 struct DrinkWaterWidgetProvider: AppIntentTimelineProvider {
@@ -31,6 +32,9 @@ struct DrinkWaterWidgetProvider: AppIntentTimelineProvider {
     ) async -> Timeline<DrinkWaterEntry> {
         let currentDate = Date()
         let entry = await makeEntry(date: currentDate)
+        let family = String(describing: context.family)
+        Logger(subsystem: "gaeng2y.DrinkWater", category: "WidgetTimeline")
+            .info("family=\(family, privacy: .public) available=\(!entry.hasReadError, privacy: .public)")
         let nextDay = Calendar.current.dateInterval(of: .day, for: currentDate)?.end
             ?? currentDate.addingTimeInterval(15 * 60)
         // Never carry today's total into tomorrow while WidgetKit delays a reload.

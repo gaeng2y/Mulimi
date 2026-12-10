@@ -2,6 +2,7 @@ import Foundation
 import HealthKit
 import MulimiHealthKitInterface
 import MulimiHealthKitModel
+import OSLog
 
 /// HealthKit quantity 샘플에 대한 범용 저장소.
 /// 권한 정책·도메인 매핑은 소비자(feature Data)가 담당하고,
@@ -105,7 +106,10 @@ public final class HealthKitQuantityStore: HealthQuantityStoring, @unchecked Sen
                 limit: HKObjectQueryNoLimit,
                 sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
             ) { _, samples, error in
-                if error != nil {
+                if let error {
+                    let cause = error as NSError
+                    Logger(subsystem: "gaeng2y.DrinkWater", category: "HealthKitSampleQuery")
+                        .error("Query failed: domain=\(cause.domain, privacy: .public) code=\(cause.code, privacy: .public)")
                     continuation.resume(throwing: HealthQuantityStoreError.internalError)
                     return
                 }
