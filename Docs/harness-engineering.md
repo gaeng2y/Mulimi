@@ -156,7 +156,7 @@ ci_scripts/ci_post_clone.sh -> Xcode Cloud post-clone 준비
 | 커밋 훅 | `.githooks/pre-commit` | `make hooks`로 설치한다. 추가·복사·수정·이름 변경된 staged `.swift` 경로가 있으면 해당 파일의 SwiftLint와 전체 아키텍처 검사를 실행한다. 문서만 변경하거나 Swift 파일 삭제만 있는 커밋은 건너뛴다. |
 | Lint CI | `.github/workflows/lint.yml` | `main`·`develop` 대상 PR과 수동 실행에서 SwiftLint, 아키텍처 검사, UI 경계 회귀 테스트를 실행한다. |
 | PR Unit Tests | `.github/workflows/pr-unit-tests.yml` | 외부 의존성을 시뮬레이터용으로 소스 빌드한다. 같은 저장소 PR·수동 실행은 OIDC 인증 후 `tuist xcodebuild`로 기록을 전송한다. fork PR은 클라우드 기능을 끈다. Icon Composer와 iOS 7개 스킴·Watch를 검증한다. [빌드·테스트 절차](skills/xcode-build-test.md#pr-ci-scope)를 따른다. |
-| Local / GitHub Actions | `scripts/tuist-preview.py`, `.github/workflows/tuist-preview.yml` | 로컬 수동 공유는 서명한 iPhone용 빌드를 사용한다. Actions 수동 실행은 선택한 브랜치의 시뮬레이터용 앱·위젯·Watch를 검증해 공유한다. PR Unit Tests는 공유 스크립트의 회귀 검사를 실행한다. |
+| Local / GitHub Actions | `scripts/tuist-preview.py`, `.github/workflows/tuist-preview.yml` | main 릴리스 태그는 Xcode Cloud에서 Ad Hoc IPA를 공유한다. 로컬 수동 공유는 서명한 iPhone용 빌드를 사용한다. Actions 수동 실행은 선택한 브랜치의 시뮬레이터용 앱·위젯·Watch를 검증해 공유한다. PR Unit Tests는 공유 스크립트의 회귀 검사를 실행한다. |
 | AI PR Review | `.github/workflows/ai-pr-review.yml` | Git Flow에 맞는 non-draft PR의 생성·ready 전환에서 실행한다. 키·텍스트 diff가 없으면 리뷰를 생략한다. 조건은 [전달 흐름](delivery-workflow.md#ai-review-automation)을 따른다. |
 | Xcode Cloud | `ci_scripts/ci_post_clone.sh` | PostHog 설정·도구·아이콘을 준비한다. `TUIST_TOKEN`이 있으면 Tuist 캐시와 기록을 활성화하고 없으면 클라우드 기능을 끈다. Release 프로젝트를 생성하며 archive·서명·배포는 [Cloud 콘솔 설정](xcode-cloud-release-build.md#2-xcode-cloud-워크플로-생성)을 따른다. |
 | 수동 문서·구조도 검증 | `Docs/diagrams/`, 로컬 archify 스킬 | 링크·소스 근거를 대조하고 구조도 원본에서 HTML·화면 검증 산출물을 생성한다. |
@@ -232,19 +232,19 @@ node bin/archify.mjs visual-check "$mulimi_repo/Docs/diagrams/$mulimi_diagram.ht
 
 ### Harness Artifact Validation
 
-2026-10-26, archify 2.16 / Node.js 24.18.1 / Google Chrome에서 Tuist Builds·캐시와 CI 인증 경로를 추가한 운영 구조도를 검증했다. 근거 파일 참조는 중복 포함 25개다. 앱 구조도의 이전 검증 기록은 [구조·의존성 문서](project-architecture-and-dependencies.md#생성-검증-결과)에 보존한다.
+2026-12-11에 Xcode Cloud 릴리스 IPA 후처리를 반영한 운영 구조도를 검증했다. 근거 파일 참조는 중복 포함 26개다. 앱 구조도의 이전 검증 기록은 [구조·의존성 문서](project-architecture-and-dependencies.md#생성-검증-결과)에 보존한다.
 
 ```text
 diagram_type: architecture
 output: Docs/diagrams/mulimi-harness-architecture.html
-source_revision: 5b08b19ecdc94e391a561c10586a46404721674b
-specification_sha256: 763d9f9915b7b316b7e1f7fff2708ba7e551871a6bec621d86ceff95f94de6cd
-specification_bytes: 5989
-artifact_sha256: 271bf0d2cfb54aaaccad3785325c949e4512218b7f291c1fdd5d4e9a62e66797
-artifact_bytes: 713135
+source_revision: 452e0bba2d6244b276065d9b4a5b9c9fccd04955
+specification_sha256: bb238a2d599ad421db1f7d3fedea826e0b55254bdd7a5414cc136f3dae6b0920
+specification_bytes: 6058
+artifact_sha256: 698d443c3b093a5507d4e1f882b35326ded3541e3038b9f99cda7fcd1bb9de84
+artifact_bytes: 713280
 validation: 9/9 showcase, 0 errors, 0 warnings
 visual_review: passed
-correction_rounds: 1 (OIDC 인증 라벨 위치)
+correction_rounds: 0
 ```
 
 자동 검증은 1440×900, 1600×1000, 1920×1080, 2048×1320에서 넘침 없음과 캡처 생성을 확인했다. 1440×900·2048×1320의 라이트·다크 캡처 4장을 직접 확인해 라벨·화살표·범례·카드가 잘리지 않는 것을 확인했다. `visual-check.json`의 `visualReview: pending`은 자동 검증 결과로 유지하며, 이 문단이 별도의 육안 검증 기록이다. 원본·HTML의 실제 SHA-256 및 바이트 수와 화면 검증 receipt를 대조한다.

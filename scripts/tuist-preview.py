@@ -162,11 +162,38 @@ def build(output, number, device):
     return metadata, derived_data
 
 
+def share_release_ipa(ipa, tag):
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", tag):
+        raise ValueError("Expected a numeric release tag (e.g. 2.8.0).")
+    commit = run("git", "rev-parse", "HEAD", capture=True)
+    if commit != run("git", "rev-parse", f"refs/tags/{tag}^{{commit}}", capture=True):
+        raise ValueError("Check out the release tag before sharing its IPA.")
+    ipa = ipa.resolve(strict=True)
+    if ipa.suffix != ".ipa":
+        raise ValueError("Expected an exported device IPA.")
+    with tempfile.TemporaryDirectory() as directory:
+        run("ditto", "-x", "-k", ipa, directory)
+        app = Path(directory) / "Payload/Mulimi.app"
+        with (app / "Info.plist").open("rb") as stream:
+            number = plistlib.load(stream)["CFBundleVersion"]
+        if verify_app(app, number, device=True) != tag:
+            raise ValueError("The IPA marketing version does not match the release tag.")
+    response = run("tuist", "share", ipa, "--json", capture=True)
+    print(f"Release Preview: {tag} ({number}), {commit}, Release / iOS: {preview_url(json.loads(response))}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("build", "share"))
     parser.add_argument("--platform", choices=("simulator", "device"), required=True)
+    parser.add_argument("--ipa", type=Path, help="Share an existing ad hoc release IPA without rebuilding.")
+    parser.add_argument("--release-tag")
     args = parser.parse_args()
+    if args.ipa or args.release_tag:
+        if not (args.ipa and args.release_tag and args.action == "share" and args.platform == "device"):
+            parser.error("--ipa and --release-tag require share --platform device")
+        share_release_ipa(args.ipa, args.release_tag)
+        return
     number = build_number(os.environ)
     if args.action == "share" and os.environ.get("GITHUB_ACTIONS") != "true":
         # project show checks a user session; CI authenticates with OIDC in the workflow.

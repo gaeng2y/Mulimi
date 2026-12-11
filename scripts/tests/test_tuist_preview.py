@@ -7,6 +7,7 @@ import plistlib
 import subprocess
 import tempfile
 import unittest
+from zipfile import ZipFile
 from unittest.mock import patch
 
 
@@ -49,6 +50,36 @@ class PreviewTests(unittest.TestCase):
 
     def test_verifies_all_embedded_bundles(self):
         self.assertEqual(preview.verify_app(self.app, "123.1"), "2.6.0")
+
+    def test_release_upload_uses_the_exported_ipa_and_rejects_wrong_version(self):
+        ipa = (self.root / "release.ipa").resolve()
+        for rel, platform in ((".", "iPhoneOS"), ("PlugIns/WidgetExtension.appex", "iPhoneOS"),
+                              ("Watch/MulimiWatch.app", "WatchOS")):
+            self.change_plist(rel, CFBundleSupportedPlatforms=[platform])
+        with ZipFile(ipa, "w") as archive:
+            for file in self.app.rglob("*"):
+                if file.is_file():
+                    archive.write(file, "Payload/" + file.relative_to(self.root).as_posix())
+
+        def command(*args, capture=False):
+            if args[0] == "git":
+                return "example-commit"
+            if args[0] == "ditto":
+                return subprocess.run(args, check=True)
+            if args[0] == "security":
+                return plistlib.dumps({"ProvisionedDevices": ["fixture"]}).decode()
+            if args[0] == "codesign":
+                return
+            self.assertEqual(args, ("tuist", "share", ipa, "--json"))
+            return '{"url":"https://tuist.dev/example/preview"}'
+
+        with patch.object(preview, "run", side_effect=command) as run:
+            preview.share_release_ipa(ipa, "2.6.0")
+            run.assert_called_with("tuist", "share", ipa, "--json", capture=True)
+            run.reset_mock()
+            with self.assertRaisesRegex(ValueError, "marketing version"):
+                preview.share_release_ipa(ipa, "2.7.0")
+            self.assertFalse(any(call.args[0] == "tuist" for call in run.call_args_list))
 
     def test_rejects_stale_watch_and_widget_versions(self):
         for relative in ("Watch/MulimiWatch.app", "PlugIns/WidgetExtension.appex"):

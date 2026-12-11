@@ -5,9 +5,9 @@
   "status": "pass",
   "visualReview": "pending",
   "artifact": {
-    "path": "/Users/gaeng2y/Documents/github/Mulimi/Docs/diagrams/mulimi-harness-architecture.html",
-    "sha256": "271bf0d2cfb54aaaccad3785325c949e4512218b7f291c1fdd5d4e9a62e66797",
-    "bytes": 713135
+    "path": "/private/tmp/mulimi-pr390-format/Docs/diagrams/mulimi-harness-architecture.html",
+    "sha256": "698d443c3b093a5507d4e1f882b35326ded3541e3038b9f99cda7fcd1bb9de84",
+    "bytes": 713280
   },
   "state": {
     "detail": "read",

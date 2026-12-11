@@ -5,7 +5,7 @@ Xcode Cloud에는 PR 유닛 테스트 워크플로를 만들지 않습니다. PR
 
 ## 1) 저장소 준비
 - 커스텀 스크립트 경로를 Xcode Cloud 표준인 `ci_scripts/`로 사용
-- 현재 스크립트: `ci_scripts/ci_post_clone.sh`
+- 준비 스크립트: `ci_scripts/ci_post_clone.sh`. Archive 후 `ci_scripts/ci_post_xcodebuild.sh`에서 해당 릴리스의 [실기기 Preview](tuist-previews.md#릴리스-태그에서-실기기-preview-공유)를 게시한다.
 - 스크립트에서 수행:
   - `mise` 설치/활성화
   - `tuist install`
@@ -37,9 +37,9 @@ PR 유닛 테스트 워크플로에서도 생성 직후 같은 보정과 회귀 
 ## 2) Xcode Cloud 워크플로 생성
 Xcode > Report navigator > Cloud 또는 App Store Connect > Xcode Cloud에서 워크플로 생성:
 
-1. Workflow name: `Release-Build`
+1. Workflow name: `Release Distribution`
 2. Start Condition (권장):
-   - `Tag changes` with pattern: `v*`
+   - `Tag changes` 로 main 릴리스 버전 태그(예: `2.8.0`)를 선택한다.
 3. Action:
    - `Archive`
 4. Scheme:
@@ -70,7 +70,7 @@ Tuist 토큰은 `Secrets.xcconfig`에 기록하지 않는다. `TUIST_TOKEN`이 �
 ### Release 기능 확인 (#322 / #323)
 
 - `XCConfig/Release.xcconfig`는 `MULIMI_CONTROL_WIDGET_EXPERIMENT`와 `MULIMI_COMEBACK_EXPERIMENT`를 기본 활성화한다. App과 DependencyInjection 프로젝트가 이 파일을 공유한다. 앱 프로젝트에만 조건을 넣으면 별도 framework에서 결정하는 컴백 모드가 활성화되지 않는다.
-- `Release-Build`의 일반 `Mulimi / Release` archive에는 Control Widget과 컴백 카드가 함께 포함된다. 별도 환경 변수나 명령행 플래그는 필요하지 않다. Debug는 기존 비활성 상태를 유지한다.
+- `Release Distribution`의 일반 `Mulimi / Release` archive에는 Control Widget과 컴백 카드가 함께 포함된다. 별도 환경 변수나 명령행 플래그는 필요하지 않다. Debug는 기존 비활성 상태를 유지한다.
 - TestFlight·App Store archive의 기본값은 같다. 설정 반영과 실제 서명·업로드·배포는 별개이며, 배포 전에 두 기능의 실기기 QA를 수행한다. 컴백 카드는 모든 실행에서 강제로 표시하지 않고 2~6일 기록 공백 등 기존 자격 조건을 따른다.
 - 두 기능을 함께 검증한 결과를 각 기능의 단독 실험 성공으로 해석하지 않는다. 분리 비교용 플래그와 측정 절차는 [Control 실험](product-specs/hydration-logging.md#control-widget-experiment-322), [컴백 실험](product-specs/challenge-insight.md#comeback-experiment-323)을 따른다.
 
@@ -106,8 +106,8 @@ xcodebuild -workspace Mulimi.xcworkspace -scheme DependencyInjection -configurat
 
 ## 4) 운영 방식
 - 릴리즈 빌드 트리거:
-  - `git tag v1.0.0`
-  - `git push origin v1.0.0`
+  - `git tag 1.0.0`
+  - `git push origin 1.0.0`
 - 빌드 결과는 Xcode Cloud 대시보드에서 확인
 
 ## 5) 현재 범위
