@@ -115,3 +115,18 @@ xcodebuild -workspace Mulimi.xcworkspace -scheme DependencyInjection -configurat
 - 포함: Release dSYM 생성 및 PostHog symbol set 업로드
 - 제외: Xcode Cloud 기반 PR 유닛 테스트 게이팅
 - GitHub Actions 담당: PR lint, UI 포함 architecture check·경계 회귀 검사, 공용 UI·내비게이션·기능·Watch 테스트. 현재 스킴과 실행 순서는 [PR CI 검증 범위](skills/xcode-build-test.md#pr-ci-scope)를 따른다.
+
+## 릴리스 IPA 크기 기록
+
+Xcode Cloud의 `Release Distribution`이 버전 태그에서 archive에 성공하면 후처리 스크립트가 태그 커밋의 `main` 포함 여부를 확인한다. `CI_APP_STORE_SIGNED_APP_PATH`가 가리키는 App Store용 IPA 하나를 사용하며, 번들 ID·마케팅 버전·플랫폼을 확인한 뒤 Tuist에 제출한다. 이 경로에는 번들 분석 쓰기 권한이 있는 비밀 변수 `TUIST_TOKEN`이 필요하다.
+
+Cloud 로그에서 태그, 커밋 SHA, 버전·빌드 번호와 Tuist 분석 링크를 확인한다. 첫 릴리스에서는 **Bundles**에서 해당 버전의 설치·다운로드 크기가 모두 표시되는지도 확인한다. 분석이 실패하면 Cloud 로그에 경고가 남고 기존 TestFlight 배포는 계속된다.
+
+재시도할 때에는 해당 빌드의 **App Store 서명 IPA**를 내려받고 동일한 태그를 체크아웃한 뒤 아래 명령을 실행한다. 예시 태그와 경로는 실제 릴리스로 바꾼다.
+
+```sh
+git switch --detach 2.8.0
+CI_TAG=2.8.0 mise exec -- scripts/release/inspect-bundle.sh "/path/to/Mulimi.ipa"
+```
+
+Tuist 4.206.0의 `tuist inspect bundle "<IPA>" --json`은 로컬에서만 측정하므로 배포 스크립트는 `--json`을 생략한다. 다운로드 크기는 내보낸 IPA의 크기다. IPA를 내보내기 전의 `.xcarchive`만 분석하면 설치 크기만 얻을 수 있다. [Tuist 번들 분석](https://tuist.dev/en/docs/guides/features/bundle-insights/apple) · [Xcode Cloud 환경 변수](https://developer.apple.com/documentation/xcode/environment-variable-reference)

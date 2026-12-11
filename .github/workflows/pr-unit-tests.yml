@@ -102,6 +102,9 @@ jobs:
           xcodebuild -showsdks
           echo "Using destination ${IOS_SIMULATOR_DESTINATION}"
 
+      - name: Test release IPA inspection without uploading
+        run: python3 scripts/tests/test_release_bundle.py
+
       - name: Run unit tests
         run: |
           set -euo pipefail
