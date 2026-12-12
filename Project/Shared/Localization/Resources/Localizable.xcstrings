@@ -7162,6 +7162,40 @@
         }
       }
     },
+    "withdrawalRoutineFailureFormat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routines removed this time: %1$lld. Routines remaining: %2$lld. Your login information and hydration reminders are still in place. Confirm withdrawal again to continue with the remaining routines.\n\n%3$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 시도에서 루틴 %1$lld개를 삭제했고 %2$lld개가 남았습니다. 로그인 정보와 수분 알림은 유지됩니다. 다시 탈퇴를 확인하면 남은 루틴부터 정리합니다.\n\n%3$@"
+          }
+        }
+      }
+    },
+    "withdrawalCredentialsFailureFormat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routine cleanup is complete. Some login information still needs to be removed. Your hydration reminders are still in place. Confirm withdrawal again to finish removing your login information.\n\n%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "루틴 정리는 끝났지만 로그인 정보 삭제를 마치지 못했습니다. 수분 알림은 유지됩니다. 다시 탈퇴를 확인하면 남은 로그인 정보를 정리합니다.\n\n%@"
+          }
+        }
+      }
+    },
     "withdrawalProgressTitle" : {
       "extractionState" : "manual",
       "localizations" : {
