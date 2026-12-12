@@ -15,7 +15,7 @@ public protocol KeyChainDataSource: Sendable {
     func validateToken() -> Bool
     func save(property: TokenProperty, value: String)
     func load(property: TokenProperty) -> String
-    func delete(property: TokenProperty)
+    func delete(property: TokenProperty) throws
 }
 
 public struct KeyChainDataSourceImpl: KeyChainDataSource {
@@ -37,7 +37,7 @@ public struct KeyChainDataSourceImpl: KeyChainDataSource {
         store.load(key: property.rawValue)
     }
 
-    public func delete(property: TokenProperty) {
-        store.delete(key: property.rawValue)
+    public func delete(property: TokenProperty) throws {
+        try store.delete(key: property.rawValue)
     }
 }

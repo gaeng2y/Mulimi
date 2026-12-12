@@ -35,12 +35,15 @@ public struct KeychainStore: KeychainStoring {
         return ""
     }
 
-    public func delete(key: String) {
+    public func delete(key: String) throws {
         let query: NSDictionary = [
             kSecClass: kSecClassGenericPassword,
             kSecAttrAccount: key
         ]
 
-        SecItemDelete(query)
+        let status = SecItemDelete(query)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
+        }
     }
 }
