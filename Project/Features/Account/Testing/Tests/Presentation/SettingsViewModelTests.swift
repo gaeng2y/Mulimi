@@ -21,7 +21,9 @@ struct SettingsViewModelTests {
 
     private final class SpyRoutineUseCase: RoutineUseCase, @unchecked Sendable {
         var routines: [HydrationRoutine]
-        var deleteError: Error?
+        var failingID: UUID?
+        var onFirstDelete: (@MainActor @Sendable () async -> Void)?
+        var attemptedIDs: [UUID] = []
 
         init(routines: [HydrationRoutine] = []) {
             self.routines = routines
@@ -33,7 +35,12 @@ struct SettingsViewModelTests {
         func saveRoutine(_ routine: HydrationRoutine) async throws {}
 
         func deleteRoutine(id: UUID) async throws {
-            if let deleteError { throw deleteError }
+            attemptedIDs.append(id)
+            if let action = onFirstDelete {
+                onFirstDelete = nil
+                await action()
+            }
+            if id == failingID { throw MockError.deleteFailed }
             routines.removeAll { $0.id == id }
         }
     }
@@ -142,11 +149,14 @@ struct SettingsViewModelTests {
     @MainActor
     @Test("requestWithdrawal/cancelWithdrawal은 확인 상태를 토글한다")
     func withdrawalRequestAndCancel() {
+        let routines = SpyRoutineUseCase(routines: Self.makeRoutines())
+        let signIn = MockSignInUseCase()
+        let reminders = MockHydrationReminderUseCase()
         let viewModel = SettingsViewModel(
             userPreferencesUseCase: MockUserPreferencesUseCase(),
-            signInUseCase: MockSignInUseCase(),
-            hydrationReminderUseCase: MockHydrationReminderUseCase(),
-            routineUseCase: SpyRoutineUseCase(),
+            signInUseCase: signIn,
+            hydrationReminderUseCase: reminders,
+            routineUseCase: routines,
             appSession: AppSession(),
             widgetTimelineReloader: NoOpWidgetTimelineReloader(),
             appInfoProvider: StaticAppInfoProvider(appVersion: "1.2.0", appBuildNumber: "15")
@@ -157,6 +167,9 @@ struct SettingsViewModelTests {
 
         viewModel.withdrawalError = "temporary-error"
         viewModel.cancelWithdrawal()
+        #expect(routines.attemptedIDs.isEmpty)
+        #expect(signIn.deleteAccountCallCount == 0)
+        #expect(reminders.cancelRemindersCallCount == 0)
         #expect(viewModel.showWithdrawalConfirmation == false)
         #expect(viewModel.withdrawalError == nil)
     }
@@ -182,6 +195,8 @@ struct SettingsViewModelTests {
         )
         viewModel.requestWithdrawal()
 
+        routineUseCase.onFirstDelete = { await viewModel.confirmWithdrawal() }
+        await viewModel.confirmWithdrawal()
         await viewModel.confirmWithdrawal()
 
         #expect(routineUseCase.routines.isEmpty)
@@ -219,7 +234,8 @@ struct SettingsViewModelTests {
         #expect(hydrationReminderUseCase.cancelRemindersCallCount == 0)
         #expect(viewModel.isWithdrawing == false)
         #expect(viewModel.showWithdrawalConfirmation == true)
-        #expect(viewModel.withdrawalError == MockError.deleteFailed.localizedDescription)
+        #expect(viewModel.withdrawalError?.contains(MockError.deleteFailed.localizedDescription) == true)
+        #expect(viewModel.withdrawalError != MockError.deleteFailed.localizedDescription)
         #expect(appSession.isAuthenticated == true)
     }
 
@@ -229,7 +245,8 @@ struct SettingsViewModelTests {
         let signInUseCase = MockSignInUseCase()
         let hydrationReminderUseCase = MockHydrationReminderUseCase()
         let routineUseCase = SpyRoutineUseCase(routines: Self.makeRoutines())
-        routineUseCase.deleteError = MockError.deleteFailed
+        let ids = routineUseCase.routines.map(\.id)
+        routineUseCase.failingID = ids[1]
         let appSession = AppSession(isAuthenticated: true)
         let viewModel = SettingsViewModel(
             userPreferencesUseCase: MockUserPreferencesUseCase(),
@@ -244,16 +261,18 @@ struct SettingsViewModelTests {
 
         await viewModel.confirmWithdrawal()
 
-        #expect(routineUseCase.routines.count == 2)
+        #expect(routineUseCase.routines.map(\.id) == [ids[1]])
         #expect(signInUseCase.deleteAccountCallCount == 0)
         #expect(hydrationReminderUseCase.cancelRemindersCallCount == 0)
-        #expect(viewModel.withdrawalError == MockError.deleteFailed.localizedDescription)
+        #expect(viewModel.withdrawalError?.contains(MockError.deleteFailed.localizedDescription) == true)
+        #expect(viewModel.withdrawalError?.components(separatedBy: "1").count == 3)
         #expect(appSession.isAuthenticated == true)
 
-        routineUseCase.deleteError = nil
+        routineUseCase.failingID = nil
         await viewModel.confirmWithdrawal()
 
         #expect(routineUseCase.routines.isEmpty)
+        #expect(routineUseCase.attemptedIDs == [ids[0], ids[1], ids[1]])
         #expect(signInUseCase.deleteAccountCallCount == 1)
         #expect(appSession.isAuthenticated == false)
     }

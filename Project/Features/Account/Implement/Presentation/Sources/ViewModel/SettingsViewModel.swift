@@ -9,6 +9,7 @@
 import AccountInterface
 import AccountModel
 import HydrationReminderInterface
+import LocalizationImplement
 import MulimiAnalyticsInterface
 import MulimiPlatformInterface
 import RoutineInterface
@@ -30,7 +31,7 @@ public final class SettingsViewModel {
     public let appVersion: String
     public let appBuildNumber: String
     public var showWithdrawalConfirmation: Bool = false
-    public var isWithdrawing: Bool = false
+    public private(set) var isWithdrawing: Bool = false
     public var withdrawalError: String?
 
     public init(
@@ -106,25 +107,34 @@ public final class SettingsViewModel {
 
     @MainActor
     public func confirmWithdrawal() async {
+        guard !isWithdrawing, appSession.isAuthenticated else { return }
         isWithdrawing = true
+        defer { isWithdrawing = false }
         withdrawalError = nil
 
-        do {
-            // 루틴 알람 정리가 실패하면 계정을 남겨 같은 확인으로 재시도할 수 있게 한다.
-            for routine in routineUseCase.fetchRoutines() {
+        let routines = routineUseCase.fetchRoutines()
+        for (index, routine) in routines.enumerated() {
+            do {
                 try await routineUseCase.deleteRoutine(id: routine.id)
+            } catch {
+                withdrawalError = L10n.tr(
+                    "withdrawalRoutineFailureFormat", index, routines.count - index, error.localizedDescription
+                )
+                return
             }
-            try await signInUseCase.deleteAccount()
-            await hydrationReminderUseCase.cancelReminders()
-            analyticsUseCase.reset()
-            showWithdrawalConfirmation = false
-
-            appSession.isAuthenticated = false
-        } catch {
-            withdrawalError = error.localizedDescription
         }
 
-        isWithdrawing = false
+        do {
+            try await signInUseCase.deleteAccount()
+        } catch {
+            withdrawalError = L10n.tr("withdrawalCredentialsFailureFormat", error.localizedDescription)
+            return
+        }
+
+        await hydrationReminderUseCase.cancelReminders()
+        analyticsUseCase.reset()
+        showWithdrawalConfirmation = false
+        appSession.isAuthenticated = false
     }
 
     public func cancelWithdrawal() {

@@ -65,11 +65,7 @@ public final class RoutineNotificationDataSourceImpl: RoutineNotificationDataSou
         // Mulimi currently uses AlarmKit only for routine reminders, so a full reset
         // keeps edit/delete flows deterministic before we schedule the latest routine set.
         for alarm in alarms {
-            do {
-                try alarmManager.cancel(id: alarm.id)
-            } catch {
-                continue
-            }
+            try alarmManager.cancel(id: alarm.id)
         }
     }
 

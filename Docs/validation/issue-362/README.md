@@ -53,3 +53,21 @@ git apply -R Docs/validation/issue-362/qa-harness.patch
 - AlarmKit 알람 취소는 화면 밖 상태다. 시뮬레이터에서는 루틴 저장소가 비는 것만 확인했다. `deleteRoutine`이 남은 루틴만으로 다시 스케줄하는 동작은 `RoutineRepositoryImplTests`가 다루고, 다시 스케줄하기 전 기존 알람을 모두 취소하는 `RoutineNotificationDataSourceImpl.cancelExistingAlarms`는 코드로만 확인했다. 실기기에서 탈퇴 후 알람이 울리지 않는지는 확인하지 않았다.
 - iCloud KVS 목표량 보존과 다른 기기 동기화는 확인하지 않았다.
 - 루틴 정리 실패 경로는 단위 테스트로만 확인했다.
+
+## 2026-12-12 부분 실패와 재시도
+
+수정 전 기준은 `develop@d884088`이다. iPhone 17 시뮬레이터(iOS 27.2, `7E58A8DC-5780-4142-8823-85F6F298F08F`)의 전용 검증 앱에 저장소의 `WithdrawalSettingView`와 수정 전·후 `SettingsViewModel`을 각각 연결했다. 두 빌드에 같은 테스트 대역을 주입했다. 활성 루틴 두 개 중 첫 번째 삭제는 성공하고 두 번째 삭제는 알람 취소 오류를 반환한다.
+
+1. 한국어 탈퇴 화면에서 **회원 탈퇴하기 → 탈퇴**를 누른다.
+2. [수정 전 화면](before-partial-routine-failure.png)은 알람을 취소하지 못했다는 원인만 표시했다.
+3. [수정 후 화면](after-partial-routine-failure.png)과 해당 경고창의 접근성 텍스트에는 이번에 삭제한 루틴 1개, 남은 루틴 1개, 로그인 정보와 수분 알림 보존, 재확인 시 이어서 처리하는 단계가 표시됐다. 테스트 대역을 사용해 실제 로그인 정보나 알람을 삭제하지 않았다.
+
+iPhone 18 Pro 시뮬레이터(iOS 27.2)에서 처리 중·완료 직후 확인을 다시 호출한 결과, 수정 전에는 계정 삭제·수분 알림 취소·분석 초기화가 각각 3회, 수정 후에는 각각 1회였다. 루틴 두 번째 항목에서 실패한 후 재시도하면 남은 항목만 다시 삭제했다. Keychain 삭제 오류를 주입한 저장소 테스트에서는 로그인 상태가 유지되고 다음 시도에서 남은 항목이 모두 삭제됐다.
+
+Xcode 27.2에서 각 스킴을 아래처럼 실행했다. Account 42개, Routine 39개, HydrationReminder 28개 테스트가 통과했다. 기기의 실제 AlarmKit 전달 여부와 iCloud 기기 간 동기화는 기존 실기기 확인 항목이다.
+
+```sh
+xcodebuild test -workspace Mulimi.xcworkspace -scheme AccountImplement \
+  -destination 'platform=iOS Simulator,id=<SIM_ID>' -parallel-testing-enabled NO
+# 같은 명령에서 RoutineImplement, HydrationReminderImplement 스킴도 실행한다.
+```
