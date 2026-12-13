@@ -291,3 +291,112 @@ struct RoutineRepositoryImplTests {
         #expect(notification.scheduledRoutines == [removedRoutine, remainingRoutine])
     }
 }
+
+@Suite("루틴 변경 순서")
+struct RoutineMutationTests {
+    private actor AlarmScheduler: RoutineNotificationDataSource {
+        private let scenario: Scenario
+        private var resumeScheduling: CheckedContinuation<Void, Never>?
+        private(set) var attempts: [[HydrationRoutine]] = []
+        private(set) var active: [HydrationRoutine] = []
+        let paused = AsyncStream<Void>.makeStream()
+
+        init(scenario: Scenario) {
+            self.scenario = scenario
+        }
+
+        func authorizationStatus() async -> RoutineNotificationAuthorizationStatus { .authorized }
+        func requestAuthorization() async throws -> RoutineNotificationAuthorizationStatus { .authorized }
+
+        func scheduleNotifications(for routines: [HydrationRoutine]) async throws {
+            attempts.append(routines)
+            let attempt = attempts.count
+
+            // Hold the initial schedule, or its rollback if the first attempt failed.
+            if attempt == (scenario == .rollback ? 2 : 1) {
+                await withCheckedContinuation { continuation in
+                    resumeScheduling = continuation
+                    paused.continuation.yield()
+                }
+            }
+            if scenario.failsScheduling && attempt == 1 { throw RoutineError.scheduleFailed }
+            active = routines
+        }
+
+        func resume() {
+            resumeScheduling?.resume()
+            resumeScheduling = nil
+        }
+    }
+
+    enum Scenario: CaseIterable {
+        case twoDeletes, createDelete, editDelete, consecutiveSaves, scheduleFailure, rollback
+
+        var failsScheduling: Bool {
+            self == .scheduleFailure || self == .rollback
+        }
+    }
+
+    @Test("겹친 변경은 직전 저장 또는 복구가 끝난 목록을 사용한다", arguments: Scenario.allCases)
+    func overlappingChanges(_ scenario: Scenario) async throws {
+        let suite = "RoutineMutationTests." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let storage = RoutineStorageDataSourceImpl(userDefaults: defaults)
+        let alarms = AlarmScheduler(scenario: scenario)
+        let repository = RoutineRepositoryImpl(storageDataSource: storage, notificationDataSource: alarms)
+        let firstCaller = RoutineUseCaseImpl(repository: repository)
+        let secondCaller = RoutineUseCaseImpl(repository: repository)
+        let a = makeRoutine("A", hour: 8)
+        let b = makeRoutine("B", hour: 9)
+        let c = makeRoutine("C", hour: 10)
+        let d = makeRoutine("D", hour: 11)
+        let edited = HydrationRoutine(
+            id: a.id, title: "A 수정", hour: 8, minute: 0, weekdays: [.monday], isEnabled: true
+        )
+        storage.saveRoutines([a, b, c])
+
+        let first = Task {
+            switch scenario {
+            case .twoDeletes, .scheduleFailure, .rollback: try await firstCaller.deleteRoutine(id: a.id)
+            case .createDelete, .consecutiveSaves: try await firstCaller.saveRoutine(d)
+            case .editDelete: try await firstCaller.saveRoutine(edited)
+            }
+        }
+        var pauses = alarms.paused.stream.makeAsyncIterator()
+        await pauses.next()
+        #expect(storage.fetchRoutines() == [a, b, c])
+
+        let second = Task.immediate {
+            if scenario == .consecutiveSaves {
+                try await secondCaller.saveRoutine(edited)
+            } else {
+                try await secondCaller.deleteRoutine(id: b.id)
+            }
+        }
+        await alarms.resume()
+        if scenario.failsScheduling {
+            await #expect(throws: RoutineError.scheduleFailed) { try await first.value }
+        } else {
+            try await first.value
+        }
+        try await second.value
+
+        let expected: [HydrationRoutine] = switch scenario {
+        case .twoDeletes: [c]
+        case .createDelete: [a, c, d]
+        case .editDelete: [edited, c]
+        case .consecutiveSaves: [edited, b, c, d]
+        case .scheduleFailure, .rollback: [a, c]
+        }
+        #expect(storage.fetchRoutines() == expected)
+        #expect(await alarms.active == expected)
+        if scenario.failsScheduling {
+            #expect(await alarms.attempts == [[b, c], [a, b, c], [a, c]])
+        }
+    }
+
+    private func makeRoutine(_ title: String, hour: Int) -> HydrationRoutine {
+        HydrationRoutine(title: title, hour: hour, minute: 0, weekdays: [.monday], isEnabled: true)
+    }
+}

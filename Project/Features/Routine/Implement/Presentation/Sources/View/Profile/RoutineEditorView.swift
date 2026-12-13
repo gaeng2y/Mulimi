@@ -73,6 +73,7 @@ struct RoutineEditorView: View {
                     Text(L10n.tr("profileRoutineEditorWeekdaysFooter"))
                 }
             }
+            .disabled(viewModel.isSaving)
             .navigationTitle(
                 viewModel.isEditingDraft
                 ? L10n.tr("profileRoutineEditTitle")
@@ -84,18 +85,25 @@ struct RoutineEditorView: View {
                     Button(L10n.tr("commonCancelTitle")) {
                         viewModel.dismissEditor()
                     }
+                    .disabled(viewModel.isSaving)
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(L10n.tr("commonApplyTitle")) {
-                        Task {
-                            await viewModel.saveDraft()
+                    if viewModel.isSaving {
+                        ProgressView()
+                            .accessibilityLabel(L10n.tr("profileRoutineSaving"))
+                    } else {
+                        Button(L10n.tr("commonApplyTitle")) {
+                            Task {
+                                await viewModel.saveDraft()
+                            }
                         }
+                        .disabled(!viewModel.canSaveDraft)
                     }
-                    .disabled(!viewModel.canSaveDraft || viewModel.isSaving)
                 }
             }
         }
+        .interactiveDismissDisabled(viewModel.isSaving)
         .alert(
             viewModel.permissionPromptTitle,
             isPresented: Binding(

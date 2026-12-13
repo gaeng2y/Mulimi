@@ -58,6 +58,7 @@ public struct ProfileRoutineView: View {
                         .foregroundColor(.secondary)
                 } else {
                     ForEach(viewModel.displayedRoutines) { routine in
+                        let isDeleting = viewModel.deletingIDs.contains(routine.id)
                         Button {
                             viewModel.presentEditRoutine(routine)
                         } label: {
@@ -69,10 +70,15 @@ public struct ProfileRoutineView: View {
 
                                     Spacer()
 
-                                    Text(routine.isEnabled ? L10n.tr("profileRoutineEnabledBadge") : L10n.tr("profileRoutineDisabledBadge"))
-                                        .font(.caption)
-                                        .fontWeight(.semibold)
-                                        .foregroundColor(routine.isEnabled ? .accentColor : .secondary)
+                                    if isDeleting {
+                                        ProgressView(L10n.tr("profileRoutineDeleting"))
+                                            .controlSize(.small)
+                                    } else {
+                                        Text(routine.isEnabled ? L10n.tr("profileRoutineEnabledBadge") : L10n.tr("profileRoutineDisabledBadge"))
+                                            .font(.caption)
+                                            .fontWeight(.semibold)
+                                            .foregroundColor(routine.isEnabled ? .accentColor : .secondary)
+                                    }
                                 }
 
                                 Text("\(routine.timeText) · \(routine.weekdayText)")
@@ -82,13 +88,18 @@ public struct ProfileRoutineView: View {
                             .padding(.vertical, 4)
                         }
                         .buttonStyle(.plain)
+                        .disabled(isDeleting)
                         .swipeActions {
-                            Button(role: .destructive) {
-                                Task {
-                                    await viewModel.deleteRoutine(routine)
+                            // Keep the row visible until scheduling succeeds.
+                            if !isDeleting {
+                                Button {
+                                    Task {
+                                        await viewModel.deleteRoutine(routine)
+                                    }
+                                } label: {
+                                    Text(L10n.tr("commonDeleteTitle"))
                                 }
-                            } label: {
-                                Text(L10n.tr("commonDeleteTitle"))
+                                .tint(.red)
                             }
                         }
                     }

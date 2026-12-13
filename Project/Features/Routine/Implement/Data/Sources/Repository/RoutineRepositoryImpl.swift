@@ -3,6 +3,7 @@ import RoutineInterface
 import RoutineModel
 
 public struct RoutineRepositoryImpl: RoutineRepository {
+    private let mutations = RoutineMutationQueue()
     private let storageDataSource: RoutineStorageDataSource
     private let notificationDataSource: RoutineNotificationDataSource
 
@@ -28,31 +29,24 @@ public struct RoutineRepositoryImpl: RoutineRepository {
     }
 
     public func saveRoutine(_ routine: HydrationRoutine) async throws {
-        if routine.isEnabled {
-            let currentStatus = await notificationDataSource.authorizationStatus()
-            guard currentStatus == .authorized else {
-                throw RoutineError.permissionDenied
+        try await mutations.run {
+            if routine.isEnabled {
+                guard await notificationDataSource.authorizationStatus() == .authorized else {
+                    throw RoutineError.permissionDenied
+                }
             }
+
+            let current = fetchRoutines()
+            let updated = upsert(routine, in: current).sorted(by: sortRoutines(lhs:rhs:))
+            try await commit(updated, replacing: current)
         }
-
-        let currentRoutines = storageDataSource.fetchRoutines()
-            .sorted(by: sortRoutines(lhs:rhs:))
-        let updatedRoutines = upsert(routine, in: currentRoutines)
-            .sorted(by: sortRoutines(lhs:rhs:))
-
-        try await scheduleNotifications(for: updatedRoutines, rollbackTo: currentRoutines)
-        storageDataSource.saveRoutines(updatedRoutines)
     }
 
     public func deleteRoutine(id: UUID) async throws {
-        let currentRoutines = storageDataSource.fetchRoutines()
-            .sorted(by: sortRoutines(lhs:rhs:))
-        let updatedRoutines = currentRoutines
-            .filter { $0.id != id }
-            .sorted(by: sortRoutines(lhs:rhs:))
-
-        try await scheduleNotifications(for: updatedRoutines, rollbackTo: currentRoutines)
-        storageDataSource.saveRoutines(updatedRoutines)
+        try await mutations.run {
+            let current = fetchRoutines()
+            try await commit(current.filter { $0.id != id }, replacing: current)
+        }
     }
 
     private func upsert(_ routine: HydrationRoutine, in routines: [HydrationRoutine]) -> [HydrationRoutine] {
@@ -79,19 +73,41 @@ public struct RoutineRepositoryImpl: RoutineRepository {
         return lhs.title < rhs.title
     }
 
-    private func scheduleNotifications(
-        for routines: [HydrationRoutine],
-        rollbackTo previousRoutines: [HydrationRoutine]
-    ) async throws {
+    private func commit(_ routines: [HydrationRoutine], replacing previousRoutines: [HydrationRoutine]) async throws {
         do {
             try await notificationDataSource.scheduleNotifications(for: enabledRoutines(from: routines))
         } catch {
             try? await notificationDataSource.scheduleNotifications(for: enabledRoutines(from: previousRoutines))
             throw RoutineError.scheduleFailed
         }
+        storageDataSource.saveRoutines(routines)
     }
 
     private func enabledRoutines(from routines: [HydrationRoutine]) -> [HydrationRoutine] {
         routines.filter(\.isEnabled)
+    }
+}
+
+// Keep the turn across suspension points, including any rollback, until the write finishes.
+private actor RoutineMutationQueue {
+    private var isRunning = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    func run(_ operation: @Sendable () async throws -> Void) async throws {
+        if isRunning {
+            await withCheckedContinuation { waiters.append($0) }
+        } else {
+            isRunning = true
+        }
+
+        defer {
+            if waiters.isEmpty {
+                isRunning = false
+            } else {
+                waiters.removeFirst().resume()
+            }
+        }
+        try Task.checkCancellation()
+        try await operation()
     }
 }

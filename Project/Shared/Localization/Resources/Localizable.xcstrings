@@ -5831,6 +5831,28 @@
         }
       }
     },
+    "profileRoutineDeleting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제 중"
+          }
+        }
+      }
+    },
+    "profileRoutineSaving" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장 중"
+          }
+        }
+      }
+    },
     "profileRoutineGuidanceActualDetail" : {
       "extractionState" : "manual",
       "localizations" : {

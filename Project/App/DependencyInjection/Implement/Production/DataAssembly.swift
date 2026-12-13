@@ -110,6 +110,7 @@ public final class DataAssembly: Assembly {
                 notificationDataSource: resolver.resolve(RoutineNotificationDataSource.self)!
             )
         }
+        .inObjectScope(.container)
 
         // MARK: - HydrationReminder
         container.register(HydrationReminderNotificationDataSource.self) { _ in

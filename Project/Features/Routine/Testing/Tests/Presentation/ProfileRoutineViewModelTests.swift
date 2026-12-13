@@ -16,6 +16,11 @@ struct ProfileRoutineViewModelTests {
         var authorizationStatus: RoutineNotificationAuthorizationStatus = .notDetermined
         var requestAuthorizationResult: Result<RoutineNotificationAuthorizationStatus, Error> = .success(.authorized)
         var saveRoutineError: Error?
+        var deleteRoutineError: Error?
+        var onAuthorization: (@MainActor @Sendable () async -> Void)?
+        var onDelete: (@MainActor @Sendable () async -> Void)?
+        private(set) var deleteCount = 0
+        private(set) var saveCount = 0
         private(set) var savedRoutine: HydrationRoutine?
         private(set) var deletedRoutineID: UUID?
         private(set) var requestAuthorizationCallCount = 0
@@ -25,7 +30,11 @@ struct ProfileRoutineViewModelTests {
         }
 
         func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus {
-            authorizationStatus
+            if let action = onAuthorization {
+                onAuthorization = nil
+                await action()
+            }
+            return authorizationStatus
         }
 
         func requestNotificationAuthorization() async throws -> RoutineNotificationAuthorizationStatus {
@@ -40,6 +49,7 @@ struct ProfileRoutineViewModelTests {
         }
 
         func saveRoutine(_ routine: HydrationRoutine) async throws {
+            saveCount += 1
             if let saveRoutineError {
                 throw saveRoutineError
             }
@@ -53,6 +63,12 @@ struct ProfileRoutineViewModelTests {
         }
 
         func deleteRoutine(id: UUID) async throws {
+            deleteCount += 1
+            if let action = onDelete {
+                onDelete = nil
+                await action()
+            }
+            if let deleteRoutineError { throw deleteRoutineError }
             deletedRoutineID = id
             routines.removeAll { $0.id == id }
         }
@@ -596,5 +612,69 @@ extension ProfileRoutineViewModelTests {
         await model.load()
         #expect(!model.hasReadError)
         #expect(model.hasLoadedHydration)
+    }
+
+    @MainActor
+    @Test("권한 확인부터 저장이 끝날 때까지 중복 저장을 차단한다")
+    func repeatedSaveDuringAuthorization() async {
+        let useCase = SpyRoutineUseCase()
+        useCase.authorizationStatus = .authorized
+        let model = makeViewModel(routineUseCase: useCase)
+        model.presentCreateRoutine()
+        model.editorDraft.title = "아침"
+        useCase.onAuthorization = {
+            #expect(model.isSaving)
+            await model.saveDraft()
+            await model.saveDraftWithoutNotifications()
+            await model.requestDraftNotificationAuthorization()
+        }
+
+        await model.saveDraft()
+        #expect(!model.isSaving)
+        #expect(useCase.saveCount == 1)
+        #expect(useCase.requestAuthorizationCallCount == 0)
+    }
+
+    @MainActor
+    @Test("삭제 중인 행만 편집과 중복 삭제를 막고 완료 후 상태를 지운다")
+    func repeatedDelete() async {
+        let useCase = SpyRoutineUseCase()
+        let routine = HydrationRoutine(title: "아침", hour: 8, minute: 0, weekdays: [.monday], isEnabled: true)
+        useCase.routines = [routine]
+        let model = makeViewModel(routineUseCase: useCase)
+        await model.load()
+        useCase.onDelete = {
+            #expect(model.deletingIDs == [routine.id])
+            model.presentEditRoutine(routine)
+            #expect(!model.isEditorPresented)
+            await model.deleteRoutine(routine)
+        }
+
+        await model.deleteRoutine(routine)
+        #expect(model.deletingIDs.isEmpty)
+        #expect(useCase.deleteCount == 1)
+        #expect(model.displayedRoutines.isEmpty)
+    }
+
+    @MainActor
+    @Test("삭제 실패 후 행 상태를 복원해 재시도할 수 있다")
+    func retryFailedDelete() async {
+        let useCase = SpyRoutineUseCase()
+        let routine = HydrationRoutine(title: "아침", hour: 8, minute: 0, weekdays: [.monday], isEnabled: true)
+        useCase.routines = [routine]
+        let model = makeViewModel(routineUseCase: useCase)
+        await model.load()
+
+        useCase.deleteRoutineError = RoutineError.scheduleFailed
+        await model.deleteRoutine(routine)
+        #expect(model.deletingIDs.isEmpty)
+        #expect(model.displayedRoutines == [routine])
+        #expect(model.errorMessage == L10n.tr("profileRoutineDeleteError"))
+
+        model.clearErrorMessage()
+        useCase.deleteRoutineError = nil
+        await model.deleteRoutine(routine)
+        #expect(model.displayedRoutines.isEmpty)
+        #expect(useCase.deleteCount == 2)
     }
 }
