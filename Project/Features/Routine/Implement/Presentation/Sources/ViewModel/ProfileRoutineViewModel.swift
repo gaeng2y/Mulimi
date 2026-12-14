@@ -159,7 +159,8 @@ public final class ProfileRoutineViewModel {
     private var isLoading = false
     public private(set) var dailyWaterLimitML = 0
     public var isEditorPresented = false
-    public var isSaving = false
+    public private(set) var isSaving = false
+    private(set) var deletingIDs: Set<UUID> = []
     public var errorMessage: String?
     var permissionPrompt: RoutinePermissionPrompt?
     var editorDraft = RoutineEditorDraft()
@@ -431,6 +432,7 @@ public final class ProfileRoutineViewModel {
     }
 
     public func presentEditRoutine(_ routine: HydrationRoutine) {
+        guard !deletingIDs.contains(routine.id) else { return }
         permissionPrompt = nil
         editorDraft = RoutineEditorDraft(routine: routine)
         isEditorPresented = true
@@ -472,6 +474,10 @@ public final class ProfileRoutineViewModel {
     }
 
     public func saveDraft() async {
+        guard isEditorPresented, !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
+
         guard canSaveDraft else {
             errorMessage = L10n.tr("profileRoutineValidationError")
             return
@@ -498,6 +504,10 @@ public final class ProfileRoutineViewModel {
     }
 
     public func requestDraftNotificationAuthorization() async {
+        guard isEditorPresented, !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
+
         do {
             notificationStatus = try await routineUseCase.requestNotificationAuthorization()
 
@@ -514,6 +524,10 @@ public final class ProfileRoutineViewModel {
     }
 
     public func saveDraftWithoutNotifications() async {
+        guard isEditorPresented, !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
+
         var routine = editorDraft.makeRoutine()
         routine.isEnabled = false
         permissionPrompt = nil
@@ -525,6 +539,10 @@ public final class ProfileRoutineViewModel {
     }
 
     public func deleteRoutine(_ routine: HydrationRoutine) async {
+        guard routines.contains(where: { $0.id == routine.id }),
+              deletingIDs.insert(routine.id).inserted else { return }
+        defer { deletingIDs.remove(routine.id) }
+
         do {
             try await routineUseCase.deleteRoutine(id: routine.id)
             analyticsUseCase.track(
@@ -534,9 +552,18 @@ public final class ProfileRoutineViewModel {
                     weekdayCount: routine.weekdays.count
                 )
             )
-            await load()
+            await refreshAfterMutation()
         } catch {
             errorMessage = L10n.tr("profileRoutineDeleteError")
+        }
+    }
+
+    private func refreshAfterMutation() async {
+        // An in-flight hydration refresh may have already read the old list.
+        if isLoading {
+            routines = routineUseCase.fetchRoutines()
+        } else {
+            await load()
         }
     }
 
@@ -545,8 +572,6 @@ public final class ProfileRoutineViewModel {
     }
 
     private func persistDraft(_ routine: HydrationRoutine) async {
-        isSaving = true
-        defer { isSaving = false }
         let isUpdatingExistingRoutine = routines.contains { $0.id == routine.id }
 
         do {
@@ -564,7 +589,7 @@ public final class ProfileRoutineViewModel {
                         weekdayCount: routine.weekdays.count
                     )
             )
-            await load()
+            await refreshAfterMutation()
             dismissEditor()
         } catch let error as RoutineError {
             switch error {
