@@ -19,6 +19,8 @@ public final class MockRoutineRepository: RoutineRepository, @unchecked Sendable
         return routines
     }
 
+    public func checkAlarmSchedule(repair: Bool) async throws {}
+
     public func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus {
         authorizationStatus
     }

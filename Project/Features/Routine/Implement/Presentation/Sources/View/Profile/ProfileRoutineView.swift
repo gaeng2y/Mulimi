@@ -92,7 +92,18 @@ public struct ProfileRoutineView: View {
                     }
                 }
             }
-            if viewModel.hasLoadedHydration && !viewModel.hasReadError {
+            if viewModel.needsAlarmRecovery {
+                Section {
+                    Label(viewModel.summaryHeadline, systemImage: "exclamationmark.triangle")
+                    Text(viewModel.summaryDescription)
+                    if !viewModel.needsAlarmPermission {
+                        Button(L10n.tr("profileRoutineRecoverAlarms")) {
+                            Task { await viewModel.recoverAlarms() }
+                        }
+                        .disabled(viewModel.isRecoveringAlarms)
+                    }
+                }
+            } else if viewModel.hasLoadedHydration && !viewModel.hasReadError {
                 Section(L10n.tr("profileRoutineGuidanceSectionTitle")) {
                     guidanceCard
                 }
@@ -137,6 +148,10 @@ public struct ProfileRoutineView: View {
                                     if isDeleting {
                                         ProgressView(L10n.tr("profileRoutineDeleting"))
                                             .controlSize(.small)
+                                    } else if viewModel.needsAlarmRecovery {
+                                        Text(viewModel.summaryBadgeText)
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundColor(.secondary)
                                     } else {
                                         Text(routine.isEnabled ? L10n.tr("profileRoutineEnabledBadge") : L10n.tr("profileRoutineDisabledBadge"))
                                             .font(.caption)

@@ -8,65 +8,158 @@ import SwiftUI
 public protocol RoutineNotificationDataSource: Sendable {
     func authorizationStatus() async -> RoutineNotificationAuthorizationStatus
     func requestAuthorization() async throws -> RoutineNotificationAuthorizationStatus
+    func matchesSchedule(for routines: [HydrationRoutine]) async throws -> Bool
     func scheduleNotifications(for routines: [HydrationRoutine]) async throws
 }
 
-public final class RoutineNotificationDataSourceImpl: RoutineNotificationDataSource, @unchecked Sendable {
+struct RoutineAlarmSnapshot: Hashable {
+    let id: UUID
+    let schedule: Alarm.Schedule?
+}
+
+struct RoutineAlarmRequest {
+    let routine: HydrationRoutine
+    let weekday: RoutineWeekday
+
+    var id: UUID {
+        UUID(stableHashInput: "\(routine.id.uuidString).\(weekday.rawValue)")
+    }
+
+    var schedule: Alarm.Schedule {
+        .relative(.init(
+            time: .init(hour: routine.hour, minute: routine.minute),
+            repeats: .weekly([weekday.localeWeekday])
+        ))
+    }
+}
+
+protocol RoutineAlarmManaging: Sendable {
+    var authorizationState: AlarmManager.AuthorizationState { get }
+    func requestAuthorization() async throws -> AlarmManager.AuthorizationState
+    func alarms() throws -> [RoutineAlarmSnapshot]
+    func cancel(id: UUID) throws
+    func schedule(_ request: RoutineAlarmRequest) async throws
+}
+
+public final class RoutineNotificationDataSourceImpl: RoutineNotificationDataSource {
+    private let manager: any RoutineAlarmManaging
+
+    public convenience init(alarmManager: AlarmManager = .shared) {
+        self.init(manager: SystemRoutineAlarmManager(alarmManager: alarmManager))
+    }
+
+    init(manager: any RoutineAlarmManaging) {
+        self.manager = manager
+    }
+
+    public func authorizationStatus() async -> RoutineNotificationAuthorizationStatus {
+        mapAuthorizationState(manager.authorizationState)
+    }
+
+    public func requestAuthorization() async throws -> RoutineNotificationAuthorizationStatus {
+        mapAuthorizationState(try await manager.requestAuthorization())
+    }
+
+    public func matchesSchedule(for routines: [HydrationRoutine]) async throws -> Bool {
+        let expected = requests(for: routines).map { RoutineAlarmSnapshot(id: $0.id, schedule: $0.schedule) }
+        return try Set(currentAlarms()) == Set(expected)
+    }
+
+    public func scheduleNotifications(for routines: [HydrationRoutine]) async throws {
+        try cancelExistingAlarms()
+        for request in requests(for: routines) {
+            do {
+                try await manager.schedule(request)
+            } catch {
+                throw RoutineError.scheduleFailed
+            }
+        }
+        guard try await matchesSchedule(for: routines) else {
+            throw RoutineError.verificationFailed
+        }
+    }
+
+    private func requests(for routines: [HydrationRoutine]) -> [RoutineAlarmRequest] {
+        routines.filter(\.isEnabled).flatMap { routine in
+            routine.weekdays.map { RoutineAlarmRequest(routine: routine, weekday: $0) }
+        }
+    }
+
+    private func currentAlarms() throws -> [RoutineAlarmSnapshot] {
+        do {
+            return try manager.alarms()
+        } catch {
+            throw RoutineError.verificationFailed
+        }
+    }
+
+    private func cancelExistingAlarms() throws {
+        // Mulimi에서 AlarmKit을 사용하는 기능은 루틴뿐이다.
+        let alarms = try currentAlarms()
+        for alarm in alarms {
+            do {
+                try manager.cancel(id: alarm.id)
+            } catch {
+                // 조회 후 이미 사라진 알람만 취소 완료로 인정한다.
+                guard let remaining = try? manager.alarms(),
+                      !remaining.contains(where: { $0.id == alarm.id }) else {
+                    throw RoutineError.cancellationFailed
+                }
+            }
+        }
+        if !alarms.isEmpty, try !currentAlarms().isEmpty {
+            throw RoutineError.cancellationFailed
+        }
+    }
+
+    private func mapAuthorizationState(
+        _ state: AlarmManager.AuthorizationState
+    ) -> RoutineNotificationAuthorizationStatus {
+        switch state {
+        case .notDetermined:
+            return .notDetermined
+        case .denied:
+            return .denied
+        case .authorized:
+            return .authorized
+        @unknown default:
+            return .notDetermined
+        }
+    }
+}
+
+private struct SystemRoutineAlarmManager: RoutineAlarmManaging, @unchecked Sendable {
     private enum Constant {
         static let tintColor = Color.blue
         static let stopButtonSystemImageName = "drop.fill"
     }
 
-    private let alarmManager: AlarmManager
+    let alarmManager: AlarmManager
 
-    public init(alarmManager: AlarmManager = .shared) {
-        self.alarmManager = alarmManager
+    var authorizationState: AlarmManager.AuthorizationState { alarmManager.authorizationState }
+
+    func requestAuthorization() async throws -> AlarmManager.AuthorizationState {
+        try await alarmManager.requestAuthorization()
     }
 
-    public func authorizationStatus() async -> RoutineNotificationAuthorizationStatus {
-        mapAuthorizationState(alarmManager.authorizationState)
+    func alarms() throws -> [RoutineAlarmSnapshot] {
+        try alarmManager.alarms.map { RoutineAlarmSnapshot(id: $0.id, schedule: $0.schedule) }
     }
 
-    public func requestAuthorization() async throws -> RoutineNotificationAuthorizationStatus {
-        let state = try await alarmManager.requestAuthorization()
-        return mapAuthorizationState(state)
+    func cancel(id: UUID) throws {
+        try alarmManager.cancel(id: id)
     }
 
-    public func scheduleNotifications(for routines: [HydrationRoutine]) async throws {
-        try cancelExistingAlarms()
-
-        for routine in routines where routine.isEnabled {
-            for weekday in routine.weekdays {
-                let configuration = AlarmManager.AlarmConfiguration.alarm(
-                    schedule: .relative(
-                        .init(
-                            time: .init(hour: routine.hour, minute: routine.minute),
-                            repeats: .weekly([weekday.localeWeekday])
-                        )
-                    ),
-                    attributes: AlarmAttributes(
-                        presentation: alarmPresentation(for: routine),
-                        metadata: RoutineAlarmMetadata(routineID: routine.id, weekday: weekday),
-                        tintColor: Constant.tintColor
-                    )
-                )
-
-                _ = try await alarmManager.schedule(
-                    id: alarmIdentifier(for: routine.id, weekday: weekday),
-                    configuration: configuration
-                )
-            }
-        }
-    }
-
-    private func cancelExistingAlarms() throws {
-        let alarms = try alarmManager.alarms
-
-        // Mulimi currently uses AlarmKit only for routine reminders, so a full reset
-        // keeps edit/delete flows deterministic before we schedule the latest routine set.
-        for alarm in alarms {
-            try alarmManager.cancel(id: alarm.id)
-        }
+    func schedule(_ request: RoutineAlarmRequest) async throws {
+        let configuration = AlarmManager.AlarmConfiguration.alarm(
+            schedule: request.schedule,
+            attributes: AlarmAttributes(
+                presentation: alarmPresentation(for: request.routine),
+                metadata: RoutineAlarmMetadata(routineID: request.routine.id, weekday: request.weekday),
+                tintColor: Constant.tintColor
+            )
+        )
+        _ = try await alarmManager.schedule(id: request.id, configuration: configuration)
     }
 
     private func alarmPresentation(for routine: HydrationRoutine) -> AlarmPresentation {
@@ -92,25 +185,6 @@ public final class RoutineNotificationDataSourceImpl: RoutineNotificationDataSou
 
     private func localizedStringResource(for value: String) -> LocalizedStringResource {
         LocalizedStringResource(String.LocalizationValue(value))
-    }
-
-    private func alarmIdentifier(for routineID: UUID, weekday: RoutineWeekday) -> Alarm.ID {
-        UUID(stableHashInput: "\(routineID.uuidString).\(weekday.rawValue)")
-    }
-
-    private func mapAuthorizationState(
-        _ state: AlarmManager.AuthorizationState
-    ) -> RoutineNotificationAuthorizationStatus {
-        switch state {
-        case .notDetermined:
-            return .notDetermined
-        case .denied:
-            return .denied
-        case .authorized:
-            return .authorized
-        @unknown default:
-            return .notDetermined
-        }
     }
 }
 

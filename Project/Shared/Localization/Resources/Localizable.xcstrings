@@ -5798,6 +5798,17 @@
         }
       }
     },
+    "profileRoutineCancellationFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기존 루틴 알람을 취소하지 못했어요."
+          }
+        }
+      }
+    },
     "profileRoutineConfiguredHeadline" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5831,6 +5842,17 @@
         }
       }
     },
+    "profileRoutineDeleteFailureFormat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "루틴을 삭제하지 못했어요. %@"
+          }
+        }
+      }
+    },
     "profileRoutineDeleting" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5838,6 +5860,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "삭제 중"
+          }
+        }
+      }
+    },
+    "profileRoutineRecoverAlarms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알람 다시 설정"
+          }
+        }
+      }
+    },
+    "profileRoutineRecoveryBadge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인 필요"
+          }
+        }
+      }
+    },
+    "profileRoutineRecoveryDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장한 루틴과 실제 알람이 다를 수 있어요. 저장한 루틴에 맞춰 알람을 다시 설정해 주세요."
+          }
+        }
+      }
+    },
+    "profileRoutineRecoveryFailedFormat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 이전 알람도 복구하지 못했어요."
+          }
+        }
+      }
+    },
+    "profileRoutineRecoveryTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "루틴 알람을 확인해 주세요"
           }
         }
       }
@@ -6905,6 +6982,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "루틴 이름과 반복 요일을 확인해주세요."
+          }
+        }
+      }
+    },
+    "profileRoutineVerificationFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "루틴 알람이 제대로 설정됐는지 확인하지 못했어요."
           }
         }
       }

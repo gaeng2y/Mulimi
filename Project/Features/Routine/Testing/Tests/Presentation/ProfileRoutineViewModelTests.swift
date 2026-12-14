@@ -32,6 +32,14 @@ struct ProfileRoutineViewModelTests {
             return routines
         }
 
+        var checkError: RoutineError?
+        var checks: [Bool] = []
+
+        func checkAlarmSchedule(repair: Bool) async throws {
+            checks.append(repair)
+            if let checkError { throw checkError }
+        }
+
         func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus {
             if let action = onAuthorization {
                 onAuthorization = nil
@@ -672,7 +680,9 @@ extension ProfileRoutineViewModelTests {
         await model.deleteRoutine(routine)
         #expect(model.deletingIDs.isEmpty)
         #expect(model.displayedRoutines == [routine])
-        #expect(model.errorMessage == L10n.tr("profileRoutineDeleteError"))
+        #expect(model.errorMessage == L10n.tr(
+            "profileRoutineDeleteFailureFormat", L10n.tr("profileRoutineScheduleFailureAlertTitle")
+        ))
 
         model.clearErrorMessage()
         useCase.deleteRoutineError = nil
@@ -711,5 +721,79 @@ extension ProfileRoutineViewModelTests {
         #expect(!model.canSaveDraft)
         await model.deleteRoutine(original)
         #expect(useCase.deleteCount == 0)
+    }
+
+    @MainActor
+    @Test("복구 실패 후 재진입과 재시도에서 검증 완료 전까지 활성으로 표시하지 않는다")
+    func recoveryAfterDelete() async {
+        let useCase = SpyRoutineUseCase()
+        let routine = HydrationRoutine(title: "아침", hour: 8, minute: 0, weekdays: [.monday], isEnabled: true)
+        useCase.authorizationStatus = .authorized
+        useCase.routines = [routine]
+        let model = makeViewModel(routineUseCase: useCase)
+        await model.load()
+        useCase.deleteRoutineError = RoutineError.recoveryFailed(original: .cancellationFailed, rollback: .scheduleFailed)
+        await model.deleteRoutine(routine)
+        #expect(model.errorMessage?.contains(L10n.tr("profileRoutineCancellationFailed")) == true)
+        #expect(model.summaryBadgeText == L10n.tr("profileRoutineRecoveryBadge"))
+        #expect(model.needsAlarmRecovery)
+
+        useCase.checkError = .verificationFailed
+        let reopened = makeViewModel(routineUseCase: useCase)
+        await reopened.load()
+        #expect(reopened.needsAlarmRecovery)
+        #expect(reopened.displayedRoutines == [routine])
+        await reopened.recoverAlarms()
+        #expect(reopened.needsAlarmRecovery)
+        #expect(reopened.errorMessage == L10n.tr("profileRoutineVerificationFailed"))
+        reopened.clearErrorMessage()
+        useCase.checkError = nil
+        await reopened.recoverAlarms()
+        #expect(!reopened.needsAlarmRecovery)
+        #expect(reopened.summaryBadgeText == L10n.tr("profileRoutineStatusActiveCountFormat", 1))
+        #expect(useCase.checks == [false, false, true, true])
+        #expect(useCase.deleteCount == 1)
+    }
+
+    @MainActor
+    @Test("전체 비활성화 중 취소와 복구가 실패하면 편집 내용을 유지하고 재시도를 안내한다")
+    func recoveryAfterDisabling() async {
+        let useCase = SpyRoutineUseCase()
+        let routine = HydrationRoutine(title: "아침", hour: 8, minute: 0, weekdays: [.monday], isEnabled: true)
+        useCase.authorizationStatus = .authorized
+        useCase.routines = [routine]
+        let model = makeViewModel(routineUseCase: useCase)
+        await model.load()
+        model.presentEditRoutine(routine)
+        model.editorDraft.isEnabled = false
+        useCase.saveRoutineError = RoutineError.recoveryFailed(original: .cancellationFailed, rollback: .scheduleFailed)
+        await model.saveDraft()
+        #expect(model.needsAlarmRecovery)
+        #expect(model.isEditorPresented)
+        #expect(model.permissionPrompt == .scheduleFailure)
+        #expect(model.permissionPromptMessage == L10n.tr("profileRoutineRecoveryDescription"))
+        #expect(model.displayedRoutines == [routine])
+        useCase.saveRoutineError = nil
+        await model.saveDraft()
+        #expect(!model.needsAlarmRecovery)
+        #expect(!model.isEditorPresented)
+        #expect(model.displayedRoutines.first?.isEnabled == false)
+    }
+
+    @MainActor
+    @Test("권한이 필요한 경우 먼저 권한을 요청하고 승인 후 알람을 재확인한다")
+    func permissionBeforeRecovery() async {
+        let useCase = SpyRoutineUseCase()
+        useCase.routines = [HydrationRoutine(title: "아침", hour: 8, minute: 0, weekdays: [.monday], isEnabled: true)]
+        useCase.checkError = .permissionDenied
+        let model = makeViewModel(routineUseCase: useCase)
+        await model.load()
+        #expect(model.needsAlarmPermission)
+        #expect(model.summaryDescription == L10n.tr("profileRoutinePermissionPrompt"))
+        useCase.checkError = nil
+        await model.requestNotificationAuthorization()
+        #expect(!model.needsAlarmPermission)
+        #expect(!model.needsAlarmRecovery)
+        #expect(useCase.checks == [false, false])
     }
 }
