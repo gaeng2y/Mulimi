@@ -10,6 +10,21 @@ import Testing
 
 @Suite("HydrationNextActionGuideUseCase Tests")
 struct HydrationNextActionGuideUseCaseTests {
+    @Test("루틴 조회 오류를 빈 목록으로 계산하지 않는다")
+    func routineReadFailure() async {
+        let repository = MockRoutineRepository()
+        repository.readError = .corruptedData
+        let routines = RoutineUseCaseImpl(repository: repository)
+        let useCase = HydrationNextActionGuideUseCaseImpl(
+            drinkWaterRepository: MockDrinkWaterRepository(),
+            userPreferencesRepository: MockUserPreferencesRepository(),
+            routineUseCase: routines
+        )
+        await #expect(throws: RoutineStorageError.corruptedData) {
+            try await useCase.guide(referenceDate: .now, calendar: .current)
+        }
+    }
+
     @Test("남은 양과 잔 수, 다음 루틴까지 시간을 함께 계산한다")
     func guideCombinesRemainingServingAndNextRoutine() async throws {
         let calendar = makeCalendar()

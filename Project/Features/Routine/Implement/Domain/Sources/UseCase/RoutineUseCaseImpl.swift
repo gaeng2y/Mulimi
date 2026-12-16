@@ -9,8 +9,8 @@ public struct RoutineUseCaseImpl: RoutineUseCase {
         self.repository = repository
     }
 
-    public func fetchRoutines() -> [HydrationRoutine] {
-        repository.fetchRoutines()
+    public func fetchRoutines() throws -> [HydrationRoutine] {
+        try repository.fetchRoutines()
     }
 
     public func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus {

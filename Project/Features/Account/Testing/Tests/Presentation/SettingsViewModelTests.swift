@@ -29,7 +29,13 @@ struct SettingsViewModelTests {
             self.routines = routines
         }
 
-        func fetchRoutines() -> [HydrationRoutine] { routines }
+        var readError: RoutineStorageError?
+
+        func fetchRoutines() throws -> [HydrationRoutine] {
+            if let readError { throw readError }
+            return routines
+        }
+
         func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus { .authorized }
         func requestNotificationAuthorization() async throws -> RoutineNotificationAuthorizationStatus { .authorized }
         func saveRoutine(_ routine: HydrationRoutine) async throws {}
@@ -237,6 +243,36 @@ struct SettingsViewModelTests {
         #expect(viewModel.withdrawalError?.contains(MockError.deleteFailed.localizedDescription) == true)
         #expect(viewModel.withdrawalError != MockError.deleteFailed.localizedDescription)
         #expect(appSession.isAuthenticated == true)
+    }
+
+    @MainActor
+    @Test("루틴 조회 실패 시 계정과 알림을 유지하고 재조회 성공 후에만 탈퇴한다")
+    func withdrawalReadFailure() async {
+        let signIn = MockSignInUseCase()
+        let reminders = MockHydrationReminderUseCase()
+        let routines = SpyRoutineUseCase(routines: Self.makeRoutines())
+        let session = AppSession(isAuthenticated: true)
+        let model = SettingsViewModel(
+            userPreferencesUseCase: MockUserPreferencesUseCase(),
+            signInUseCase: signIn,
+            hydrationReminderUseCase: reminders,
+            routineUseCase: routines,
+            appSession: session,
+            widgetTimelineReloader: NoOpWidgetTimelineReloader(),
+            appInfoProvider: StaticAppInfoProvider(appVersion: "1.2.0", appBuildNumber: "15")
+        )
+        routines.readError = .corruptedData
+        model.requestWithdrawal()
+        await model.confirmWithdrawal()
+        #expect(model.withdrawalError != nil)
+        #expect(routines.attemptedIDs.isEmpty)
+        #expect(signIn.deleteAccountCallCount == 0)
+        #expect(reminders.cancelRemindersCallCount == 0)
+        #expect(session.isAuthenticated)
+        routines.readError = nil
+        await model.confirmWithdrawal()
+        #expect(routines.routines.isEmpty)
+        #expect(signIn.deleteAccountCallCount == 1)
     }
 
     @MainActor

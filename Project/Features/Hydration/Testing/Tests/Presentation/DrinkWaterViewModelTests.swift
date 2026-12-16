@@ -10,10 +10,35 @@ import MulimiAnalyticsTesting
 @testable import MulimiPlatformImplement
 @testable import MulimiPlatformInterface
 @testable import RoutineInterface
+import RoutineModel
 import Testing
 
 @Suite("DrinkWaterViewModel Tests")
 struct DrinkWaterViewModelTests {
+    @MainActor
+    @Test("루틴 안내 조회에 실패해도 홈의 수분 기록을 읽고 재시도할 수 있다")
+    func routineFailureDoesNotBlockIntake() async {
+        let water = MockDrinkWaterUseCase()
+        water.currentWaterIntakeMLValue = 500
+        let guide = StubHydrationNextActionGuideUseCase()
+        let model = DrinkWaterViewModel(
+            waterUseCase: water,
+            userPreferencesUseCase: MockUserPreferencesUseCase(),
+            nextActionGuideUseCase: guide,
+            widgetTimelineReloader: NoOpWidgetTimelineReloader()
+        )
+        guide.readError = .corruptedData
+        await model.refreshState()
+        #expect(model.hasRoutineReadError)
+        #expect(!model.hasReadError)
+        #expect(!model.isFirstRecordGuideActive)
+        #expect(model.hasCurrentIntake)
+        #expect(model.currentWaterIntakeML == 500)
+        guide.readError = nil
+        await model.refreshState()
+        #expect(!model.hasRoutineReadError)
+    }
+
     @MainActor
     @Test("초기화 시 legacy 마이그레이션과 초기 상태를 반영한다")
     func initializeState() async {
@@ -992,10 +1017,12 @@ private final class StubHydrationNextActionGuideUseCase: HydrationNextActionGuid
         currentIntakeML: 0,
         dailyGoalML: 2_000
     )
+    var readError: RoutineStorageError?
     private(set) var guideCallCount = 0
 
     func guide(referenceDate: Date, calendar: Calendar) async throws -> HydrationNextActionGuide {
         guideCallCount += 1
+        if let readError { throw readError }
         return guideValue
     }
 }

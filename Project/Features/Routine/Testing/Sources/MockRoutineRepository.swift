@@ -5,6 +5,7 @@ import RoutineModel
 public final class MockRoutineRepository: RoutineRepository, @unchecked Sendable {
     public init() {}
 
+    public var readError: RoutineStorageError?
     public var routines: [HydrationRoutine] = []
     public var authorizationStatus: RoutineNotificationAuthorizationStatus = .notDetermined
     public var requestAuthorizationResult: Result<RoutineNotificationAuthorizationStatus, Error> = .success(.authorized)
@@ -13,8 +14,9 @@ public final class MockRoutineRepository: RoutineRepository, @unchecked Sendable
     public var capturedRoutine: HydrationRoutine?
     public var capturedDeletedRoutineID: UUID?
 
-    public func fetchRoutines() -> [HydrationRoutine] {
-        routines
+    public func fetchRoutines() throws -> [HydrationRoutine] {
+        if let readError { throw readError }
+        return routines
     }
 
     public func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus {

@@ -9,6 +9,19 @@ import Testing
 
 @Suite("RoutineRecommendationUseCase Tests")
 struct RoutineRecommendationUseCaseTests {
+    @Test("루틴 조회 오류를 빈 목록으로 계산하지 않는다")
+    func routineReadFailure() async {
+        let repository = MockRoutineRepository()
+        repository.readError = .corruptedData
+        let routines = RoutineUseCaseImpl(repository: repository)
+        let useCase = RoutineRecommendationUseCaseImpl(
+            routineUseCase: routines, drinkWaterRepository: MockDrinkWaterRepository()
+        )
+        await #expect(throws: RoutineStorageError.corruptedData) {
+            try await useCase.fetchRecommendations(referenceDate: .now, calendar: .current)
+        }
+    }
+
     @Test("아침 첫 물이 늦어지는 날이 많으면 아침 루틴 추천을 반환한다")
     func morningStartRecommendation() async throws {
         let calendar = makeCalendar()

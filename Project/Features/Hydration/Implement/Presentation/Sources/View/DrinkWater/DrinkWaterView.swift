@@ -234,6 +234,18 @@ public struct DrinkWaterView: View {
                         retry: { await viewModel.refreshState() }
                     )
                     .padding(.horizontal, 24)
+                } else if viewModel.hasRoutineReadError || starterPlanViewModel?.hasRoutineReadError == true {
+                    VStack {
+                        Label(L10n.tr("routineReadFailureTitle"), systemImage: "exclamationmark.triangle")
+                        Button(L10n.tr("routineReadRetry")) {
+                            Task {
+                                await viewModel.refreshState()
+                                await starterPlanViewModel?.refresh()
+                            }
+                        }
+                        .disabled(viewModel.isRefreshing)
+                    }
+                    .padding(.horizontal, 24)
                 }
 
                 if viewModel.hasCurrentIntake {

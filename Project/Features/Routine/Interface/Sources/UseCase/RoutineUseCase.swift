@@ -2,7 +2,7 @@ import Foundation
 import RoutineModel
 
 public protocol RoutineUseCase: Sendable {
-    func fetchRoutines() -> [HydrationRoutine]
+    func fetchRoutines() throws -> [HydrationRoutine]
     func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus
     func requestNotificationAuthorization() async throws -> RoutineNotificationAuthorizationStatus
     func saveRoutine(_ routine: HydrationRoutine) async throws

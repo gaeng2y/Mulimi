@@ -16,6 +16,29 @@ struct HydrationStarterPlanViewModelTests {
     private let analytics = MockAnalyticsUseCase()
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
+    @Test("루틴 조회 실패는 플랜 생성·루틴 추가 유도·완료 처리를 보류한다")
+    func routineReadFailure() async {
+        let model = makeModel()
+        saveWater()
+        routine.readError = .corruptedData
+        await model.refresh()
+        #expect(model.hasRoutineReadError)
+        #expect(model.nextStep == nil)
+        #expect(repository.plan == nil)
+        routine.readError = nil
+        saveRoutine()
+        await model.refresh()
+        #expect(model.nextStep == .chooseMethod)
+        model.selectQuickRecordingMethod(.watch)
+        routine.readError = .unsupportedFormat
+        #expect(!(await model.complete()))
+        #expect(model.nextStep == nil)
+        #expect(model.hasSavedRoutine)
+        #expect(repository.plan?.isCompleted == false)
+        routine.readError = nil
+        #expect(await model.complete())
+    }
+
     @Test("홈 카드의 다음 단계는 실제 저장 상태를 따르고 닫은 플랜은 안내하지 않는다")
     func nextStepFollowsSavedState() async {
         let model = makeModel()
@@ -196,7 +219,13 @@ private final class StarterPlanRepositorySpy: HydrationStarterPlanRepository, @u
 
 private final class StarterPlanRoutineStub: RoutineUseCase, @unchecked Sendable {
     var routines: [HydrationRoutine] = []
-    func fetchRoutines() -> [HydrationRoutine] { routines }
+    var readError: RoutineStorageError?
+
+    func fetchRoutines() throws -> [HydrationRoutine] {
+        if let readError { throw readError }
+        return routines
+    }
+
     func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus { .denied }
     func requestNotificationAuthorization() async throws -> RoutineNotificationAuthorizationStatus { .denied }
     func saveRoutine(_ routine: HydrationRoutine) async throws { routines.append(routine) }

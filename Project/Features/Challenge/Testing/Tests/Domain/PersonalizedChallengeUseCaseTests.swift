@@ -10,6 +10,20 @@ import Testing
 
 @Suite("PersonalizedChallengeUseCase Tests")
 struct PersonalizedChallengeUseCaseTests {
+    @Test("루틴을 읽지 못하면 루틴이 없다고 가정해 추천하지 않는다")
+    func unreadableRoutines() async {
+        let repository = MockRoutineRepository()
+        repository.readError = .unsupportedFormat
+        let useCase = PersonalizedChallengeUseCaseImpl(
+            routineUseCase: RoutineUseCaseImpl(repository: repository),
+            drinkWaterRepository: MockDrinkWaterRepository()
+        )
+        let snapshot = makeSnapshot(monthlyAverageML: 1500, dailyGoalML: 2000, weeklyAchievementRate: 0.65)
+        await #expect(throws: RoutineStorageError.unsupportedFormat) {
+            try await useCase.fetchPersonalizedChallenges(snapshot: snapshot, referenceDate: .now, calendar: .current)
+        }
+    }
+
     @Test("활성 루틴이 있으면 루틴 기반 추천을 우선 노출한다")
     func routineAnchorRecommendation() async throws {
         let calendar = makeCalendar()

@@ -15,8 +15,8 @@ public struct RoutineRepositoryImpl: RoutineRepository {
         self.notificationDataSource = notificationDataSource
     }
 
-    public func fetchRoutines() -> [HydrationRoutine] {
-        storageDataSource.fetchRoutines()
+    public func fetchRoutines() throws -> [HydrationRoutine] {
+        try (storageDataSource.fetchRoutines() ?? [])
             .sorted(by: sortRoutines(lhs:rhs:))
     }
 
@@ -36,7 +36,7 @@ public struct RoutineRepositoryImpl: RoutineRepository {
                 }
             }
 
-            let current = fetchRoutines()
+            let current = try fetchRoutines()
             let updated = upsert(routine, in: current).sorted(by: sortRoutines(lhs:rhs:))
             try await commit(updated, replacing: current)
         }
@@ -44,7 +44,7 @@ public struct RoutineRepositoryImpl: RoutineRepository {
 
     public func deleteRoutine(id: UUID) async throws {
         try await mutations.run {
-            let current = fetchRoutines()
+            let current = try fetchRoutines()
             try await commit(current.filter { $0.id != id }, replacing: current)
         }
     }
@@ -76,11 +76,12 @@ public struct RoutineRepositoryImpl: RoutineRepository {
     private func commit(_ routines: [HydrationRoutine], replacing previousRoutines: [HydrationRoutine]) async throws {
         do {
             try await notificationDataSource.scheduleNotifications(for: enabledRoutines(from: routines))
+            try storageDataSource.saveRoutines(routines)
         } catch {
             try? await notificationDataSource.scheduleNotifications(for: enabledRoutines(from: previousRoutines))
+            if let storageError = error as? RoutineStorageError { throw storageError }
             throw RoutineError.scheduleFailed
         }
-        storageDataSource.saveRoutines(routines)
     }
 
     private func enabledRoutines(from routines: [HydrationRoutine]) -> [HydrationRoutine] {

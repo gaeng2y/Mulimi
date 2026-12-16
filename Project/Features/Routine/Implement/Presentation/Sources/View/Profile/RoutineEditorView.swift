@@ -14,6 +14,13 @@ struct RoutineEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if viewModel.hasRoutineReadError {
+                    Section {
+                        Label(viewModel.summaryHeadline, systemImage: "exclamationmark.triangle")
+                        Text(viewModel.summaryDescription)
+                        Button(L10n.tr("routineReadRetry")) { Task { await viewModel.load() } }
+                    }
+                }
                 Section(L10n.tr("profileRoutineEditorBasicSectionTitle")) {
                     TextField(
                         L10n.tr("profileRoutineEditorTitlePlaceholder"),

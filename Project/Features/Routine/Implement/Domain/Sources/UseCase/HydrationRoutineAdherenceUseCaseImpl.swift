@@ -19,7 +19,7 @@ public struct HydrationRoutineAdherenceUseCaseImpl: HydrationRoutineAdherenceUse
         referenceDate: Date,
         calendar: Calendar
     ) async throws -> HydrationRoutineAdherenceInsight {
-        let routines = routineUseCase.fetchRoutines().map(\.nextActionSchedule)
+        let routines = try routineUseCase.fetchRoutines().map(\.nextActionSchedule)
         let fetchInterval = fetchInterval(referenceDate: referenceDate, calendar: calendar)
         let events = try await drinkWaterRepository.hydrationEvents(in: fetchInterval).map {
             HydrationRoutineAdherenceEvent(

@@ -21,7 +21,16 @@ public struct HydrationStarterPlanView: View {
 
     public var body: some View {
         Group {
-            if viewModel.hasReadError && !viewModel.isAvailable {
+            if viewModel.hasRoutineReadError {
+                ContentUnavailableView {
+                    Label(L10n.tr("routineReadFailureTitle"), systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(L10n.tr("routineReadFailureDescription"))
+                } actions: {
+                    Button(L10n.tr("routineReadRetry")) { Task { await refresh() } }
+                        .disabled(viewModel.isRefreshing)
+                }
+            } else if viewModel.hasReadError && !viewModel.isAvailable {
                 HydrationReadFailureView(isLoading: viewModel.isRefreshing) {
                     await refresh()
                 }

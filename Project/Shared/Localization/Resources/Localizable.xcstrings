@@ -6997,6 +6997,74 @@
         }
       }
     },
+    "routineReadFailureBadge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read error"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽기 오류"
+          }
+        }
+      }
+    },
+    "routineReadFailureTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load your routines"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장한 루틴을 불러오지 못했어요"
+          }
+        }
+      }
+    },
+    "routineReadFailureDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes are paused to protect your saved routines. Try loading them again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기존 데이터를 보호하기 위해 루틴 변경을 잠시 중단했어요. 다시 불러와 주세요."
+          }
+        }
+      }
+    },
+    "routineReadRetry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload routines"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "루틴 다시 불러오기"
+          }
+        }
+      }
+    },
     "routineNotificationBodyFormat" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7180,6 +7248,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "탈퇴 실패"
+          }
+        }
+      }
+    },
+    "withdrawalRoutineReadFailure" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account deletion stopped because your routines couldn’t be loaded. Check your routines and try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장한 루틴을 불러오지 못해 탈퇴를 중단했어요. 루틴을 확인한 후 다시 시도해 주세요."
           }
         }
       }

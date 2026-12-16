@@ -25,8 +25,11 @@ struct ProfileRoutineViewModelTests {
         private(set) var deletedRoutineID: UUID?
         private(set) var requestAuthorizationCallCount = 0
 
-        func fetchRoutines() -> [HydrationRoutine] {
-            routines
+        var readError: RoutineStorageError?
+
+        func fetchRoutines() throws -> [HydrationRoutine] {
+            if let readError { throw readError }
+            return routines
         }
 
         func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus {
@@ -676,5 +679,37 @@ extension ProfileRoutineViewModelTests {
         await model.deleteRoutine(routine)
         #expect(model.displayedRoutines.isEmpty)
         #expect(useCase.deleteCount == 2)
+    }
+
+    @MainActor
+    @Test("루틴을 읽을 수 없으면 빈 상태와 추천·변경을 숨기고 재조회에 성공하면 해제한다")
+    func failedRoutineReadAndRetry() async {
+        let useCase = SpyRoutineUseCase()
+        let recommendations = SpyRoutineRecommendationUseCase()
+        let model = makeViewModel(routineUseCase: useCase, routineRecommendationUseCase: recommendations)
+        useCase.readError = .corruptedData
+        await model.load()
+        #expect(model.hasRoutineReadError)
+        #expect(model.summaryHeadline == L10n.tr("routineReadFailureTitle"))
+        #expect(recommendations.fetchCallCount == 0)
+        model.presentCreateRoutine()
+        #expect(!model.isEditorPresented)
+
+        let original = HydrationRoutine(title: "아침", hour: 8, minute: 0, weekdays: [.monday], isEnabled: false)
+        useCase.routines = [original]
+        useCase.readError = nil
+        await model.load()
+        #expect(!model.hasRoutineReadError)
+        #expect(model.displayedRoutines == [original])
+        #expect(recommendations.fetchCallCount == 1)
+
+        model.presentEditRoutine(original)
+        useCase.saveRoutineError = RoutineStorageError.unsupportedFormat
+        await model.saveDraft()
+        #expect(model.isEditorPresented)
+        #expect(model.hasRoutineReadError)
+        #expect(!model.canSaveDraft)
+        await model.deleteRoutine(original)
+        #expect(useCase.deleteCount == 0)
     }
 }
