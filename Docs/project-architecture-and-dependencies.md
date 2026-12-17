@@ -1,6 +1,6 @@
 # 프로젝트 전체 구조와 의존성
 
-Mulimi **2.8.0 (39)**의 전체 모듈의 역할별 타깃 이관을 반영했다. 표와 구조도는 2026-12-09에 확인한 [이관 커밋 `17f42c9`](https://github.com/gaeng2y/Mulimi/commit/17f42c932e44cc5d37d568f20b36728d12d20c53)을 기준으로 한다.
+Mulimi **2.8.0 (39)** 설정을 사용하는 [#399 구현 `dde9cbd`](https://github.com/gaeng2y/Mulimi/commit/dde9cbd3620445ef6690fc79f43c0a10e2bfafcb)을 2026-12-17에 확인했다. 앱과 위젯은 외부 분석 SDK 없이 같은 NoOp 저장소를 사용한다.
 
 [전체 구조도 열기](diagrams/mulimi-project-architecture.html) · [다이어그램 원본 JSON](diagrams/mulimi-project-architecture.json) · [라이트·다크 화면 검증](diagrams/mulimi-project-architecture.visual-check.html)
 
@@ -34,7 +34,7 @@ Mulimi **2.8.0 (39)**의 전체 모듈의 역할별 타깃 이관을 반영했�
 
 ## 전체 타깃 직접 의존 목록
 
-18개 manifest에 타깃 61개(단위 테스트 8개), 직접 의존 227개(내부 224개, 외부 3개)가 있다. 아래 표는 Tuist의 명시적인 선언을 센다.
+18개 manifest에 타깃 61개(단위 테스트 8개), 직접 의존 226개(내부 224개, 외부 2개)가 있다. 아래 표는 Tuist의 명시적인 선언을 센다.
 
 ### App — 10개
 
@@ -44,21 +44,21 @@ Mulimi **2.8.0 (39)**의 전체 모듈의 역할별 타깃 이관을 반영했�
 | [DependencyInjectionModel](../Project/App/DependencyInjection/Project.swift#L65) | 없음 |
 | [DependencyInjectionTesting](../Project/App/DependencyInjection/Project.swift#L73) | `DependencyInjectionImplement`, `DependencyInjectionModel`, `AccountImplement`, `AccountInterface`, `AccountModel`, `ChallengeImplement`, `ChallengeInterface`, `ChallengeModel`, `HydrationImplement`, `HydrationInterface`, `HydrationModel`, `HydrationReminderImplement`, `HydrationReminderInterface`, `HydrationReminderTesting`, `MulimiNavigationImplement`, `MulimiPlatformImplement`, `MulimiPlatformInterface`, `RoutineImplement`, `RoutineInterface`, `RoutineModel`, `Swinject` |
 | [WatchDependencyInjectionImplement](../Project/App/DependencyInjection/Project.swift#L113) | `WatchHydrationImplement` |
-| [Mulimi](../Project/App/Project.swift#L36) | `MulimiNavigationImplement`, `MulimiNavigationModel`, `MulimiWatch`, `WidgetExtension`, `AccountImplement`, `AccountInterface`, `AccountModel`, `ChallengeImplement`, `DependencyInjectionImplement`, `HydrationImplement`, `HydrationInterface`, `HydrationModel`, `HydrationReminderImplement`, `LocalizationImplement`, `MulimiAnalyticsInterface`, `MulimiAnalyticsModel`, `RoutineImplement` |
-| [WidgetExtension](../Project/App/Project.swift#L103) | `AccountInterface`, `AccountModel`, `DependencyInjectionImplement`, `HydrationInterface`, `HydrationModel`, `LocalizationImplement`, `MulimiAnalyticsInterface`, `UtilsImplement` |
-| [MulimiNavigationModel](../Project/App/Project.swift#L143) | `RoutineModel` |
-| [MulimiNavigationInterface](../Project/App/Project.swift#L165) | `MulimiNavigationModel` |
-| [MulimiNavigationImplement](../Project/App/Project.swift#L187) | `MulimiNavigationInterface`, `MulimiNavigationModel` |
-| [MulimiWatch](../Project/App/Project.swift#L233) | `WatchDependencyInjectionImplement` |
+| [Mulimi](../Project/App/Project.swift#L35) | `MulimiNavigationImplement`, `MulimiNavigationModel`, `MulimiWatch`, `WidgetExtension`, `AccountImplement`, `AccountInterface`, `AccountModel`, `ChallengeImplement`, `DependencyInjectionImplement`, `HydrationImplement`, `HydrationInterface`, `HydrationModel`, `HydrationReminderImplement`, `LocalizationImplement`, `MulimiAnalyticsInterface`, `MulimiAnalyticsModel`, `RoutineImplement` |
+| [WidgetExtension](../Project/App/Project.swift#L83) | `AccountInterface`, `AccountModel`, `DependencyInjectionImplement`, `HydrationInterface`, `HydrationModel`, `LocalizationImplement`, `MulimiAnalyticsInterface`, `UtilsImplement` |
+| [MulimiNavigationModel](../Project/App/Project.swift#L123) | `RoutineModel` |
+| [MulimiNavigationInterface](../Project/App/Project.swift#L145) | `MulimiNavigationModel` |
+| [MulimiNavigationImplement](../Project/App/Project.swift#L167) | `MulimiNavigationInterface`, `MulimiNavigationModel` |
+| [MulimiWatch](../Project/App/Project.swift#L213) | `WatchDependencyInjectionImplement` |
 
 ### Core — 13개
 
 | 타깃 (선언 위치) | 직접 의존 |
 | --- | --- |
-| [MulimiAnalyticsImplement](../Project/Core/Analytics/Project.swift#L19) | `MulimiAnalyticsInterface`, `MulimiAnalyticsModel`, `PostHog` |
-| [MulimiAnalyticsModel](../Project/Core/Analytics/Project.swift#L37) | 없음 |
-| [MulimiAnalyticsInterface](../Project/Core/Analytics/Project.swift#L45) | `MulimiAnalyticsModel` |
-| [MulimiAnalyticsTesting](../Project/Core/Analytics/Project.swift#L56) | `MulimiAnalyticsInterface`, `MulimiAnalyticsModel` |
+| [MulimiAnalyticsImplement](../Project/Core/Analytics/Project.swift#L19) | `MulimiAnalyticsInterface`, `MulimiAnalyticsModel` |
+| [MulimiAnalyticsModel](../Project/Core/Analytics/Project.swift#L31) | 없음 |
+| [MulimiAnalyticsInterface](../Project/Core/Analytics/Project.swift#L39) | `MulimiAnalyticsModel` |
+| [MulimiAnalyticsTesting](../Project/Core/Analytics/Project.swift#L50) | `MulimiAnalyticsInterface`, `MulimiAnalyticsModel` |
 | [MulimiCloudKitInterface](../Project/Core/CloudKit/Project.swift#L19) | 없음 |
 | [MulimiCloudKitImplement](../Project/Core/CloudKit/Project.swift#L27) | `MulimiCloudKitInterface` |
 | [MulimiHealthKitModel](../Project/Core/HealthKit/Project.swift#L19) | 없음 |
@@ -113,7 +113,7 @@ Mulimi **2.8.0 (39)**의 전체 모듈의 역할별 타깃 이관을 반영했�
 
 | 타깃 (선언 위치) | 직접 의존 |
 | --- | --- |
-| [MulimiNavigationImplementTests](../Project/App/Project.swift#L210) | `MulimiNavigationImplement`, `MulimiNavigationModel` |
+| [MulimiNavigationImplementTests](../Project/App/Project.swift#L190) | `MulimiNavigationImplement`, `MulimiNavigationModel` |
 | [AccountImplementTests](../Project/Features/Account/Project.swift#L75) | `AccountImplement`, `AccountInterface`, `AccountModel`, `AccountTesting`, `HydrationReminderTesting`, `MulimiAnalyticsTesting`, `MulimiPlatformImplement`, `MulimiPlatformInterface`, `RoutineInterface`, `RoutineModel` |
 | [ChallengeImplementTests](../Project/Features/Challenge/Project.swift#L75) | `ChallengeImplement`, `ChallengeInterface`, `ChallengeModel`, `ChallengeTesting`, `HydrationModel`, `HydrationTesting`, `LocalizationImplement`, `RoutineImplement`, `RoutineModel`, `RoutineTesting` |
 | [HydrationImplementTests](../Project/Features/Hydration/Project.swift#L76) | `HydrationImplement`, `HydrationInterface`, `HydrationModel`, `HydrationTesting`, `AccountTesting`, `LocalizationImplement`, `MulimiAnalyticsModel`, `MulimiAnalyticsTesting`, `MulimiPlatformImplement`, `MulimiPlatformInterface`, `RoutineInterface`, `RoutineModel`, `RoutineTesting` |
@@ -135,16 +135,16 @@ HTML은 직접 편집하지 않는다. 검증 기준은 showcase 9/9, 오류·�
 
 ## 생성 검증 결과
 
-구조도의 소스 참조 33개를 이관 커밋에서 확인했다. 생성·화면 검증의 HTML 해시가 일치한다.
+구조도의 소스 참조 33개를 위 구현 커밋에서 확인했다. 생성·화면 검증의 HTML 해시가 일치한다.
 
 ```text
-source_revision: 17f42c932e44cc5d37d568f20b36728d12d20c53
+source_revision: dde9cbd3620445ef6690fc79f43c0a10e2bfafcb
 diagram_type: architecture
 output: Docs/diagrams/mulimi-project-architecture.html
-specification_sha256: aad4253fc8a4bf80ddb6b7f8d22e41c2ee2a5c7abc5d36c71555f5aadb12a043
-specification_bytes: 12903
-artifact_sha256: 63eab421009e811bd52c14b44f89c353b629b63c4d910ee4cf03f1c8f7bfa423
-artifact_bytes: 724109
+specification_sha256: 2947de5ed46885ccaadf64f9de6d941c9d8e1d2e3c2fd93e74f3ab1f5242c8e3
+specification_bytes: 12912
+artifact_sha256: 89bb7ba0900f21955754a28d3b3d10e343d3224e9b9a1e22b4e68606afeb7a33
+artifact_bytes: 724110
 validation: 9/9 showcase, 0 errors, 0 warnings
 visual_review: passed
 ```

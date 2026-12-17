@@ -44,7 +44,7 @@ make preview-share
 
 산출물은 Git에서 제외된 `.build/tuist-preview/run-*/`에 보관한다. 실행마다 새 DerivedData를 만들어 이전 앱을 업로드하지 않도록 한다. `build.json`에는 빌드 시작 시점의 커밋·미커밋 변경 여부·버전·앱 경로가 있고, 공유 성공 시 `preview.json`에 URL을 기록한다. 로그에 출력된 해당 실행 경로를 사용한다. 누적된 산출물은 필요할 때 `.build/tuist-preview/`에서 정리한다.
 
-시뮬레이터용은 코드 서명을 끈다. 모든 Preview는 PostHog 설정을 비워 기존 NoOp 분석 경로로 동작한다.
+시뮬레이터용은 코드 서명을 끈다. 모든 Preview는 앱과 같은 NoOp 분석 경로를 사용한다.
 
 ### 빌드 번호
 

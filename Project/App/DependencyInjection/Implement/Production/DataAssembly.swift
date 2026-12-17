@@ -14,7 +14,6 @@ import HydrationImplement
 import HydrationInterface
 import HydrationReminderImplement
 import HydrationReminderInterface
-import MulimiAnalyticsImplement
 import MulimiAnalyticsInterface
 import RoutineImplement
 import RoutineInterface
@@ -70,7 +69,8 @@ public final class DataAssembly: Assembly {
 
         // MARK: - Analytics
         container.register(AnalyticsRepository.self) { _ in
-            Self.makeAnalyticsRepository()
+            // #399: 고지·동의와 보관 정책 검증 전에는 앱과 확장 모두 외부 전송을 중단한다.
+            NoOpAnalyticsRepository()
         }
         .inObjectScope(.container)
 
@@ -159,21 +159,5 @@ public final class DataAssembly: Assembly {
                 keyChainDataSource: resolver.resolve(KeyChainDataSource.self)!
             )
         }
-    }
-
-    // 위젯 확장의 Info.plist에는 PostHog 키가 없어 NoOp으로 동작한다.
-    private static func makeAnalyticsRepository() -> AnalyticsRepository {
-        guard let projectToken = Bundle.main.object(forInfoDictionaryKey: "PostHogProjectToken") as? String,
-              projectToken.hasPrefix("phc_"),
-              projectToken.count > 4,
-              let host = Bundle.main.object(forInfoDictionaryKey: "PostHogHost") as? String,
-              let hostURL = URL(string: host),
-              let hostScheme = hostURL.scheme?.lowercased(),
-              ["http", "https"].contains(hostScheme),
-              hostURL.host?.isEmpty == false else {
-            return NoOpAnalyticsRepository()
-        }
-
-        return PostHogAnalyticsRepository(projectToken: projectToken, host: host)
     }
 }

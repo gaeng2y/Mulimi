@@ -511,11 +511,13 @@ struct HydrationInsightViewModelTests {
             isEmpty: false
         )
 
+        let analytics = MockAnalyticsUseCase()
         let viewModel = HydrationInsightViewModel(
             waterUseCase: waterUseCase,
             progressUseCase: progressUseCase,
             routineAdherenceUseCase: routineAdherenceUseCase,
             routineUseCase: routineUseCase,
+            analyticsUseCase: analytics,
             calendar: calendar,
             currentDateProvider: { referenceDate }
         )
@@ -525,6 +527,10 @@ struct HydrationInsightViewModelTests {
 
         #expect(didRecord)
         #expect(waterUseCase.recordedVolumesML == [HydrationServing.defaultGlassVolumeML])
+        let saves = analytics.trackedEvents.filter { $0.name == "water_logged" }
+        #expect(saves.count == 1)
+        #expect(saves.first?.parameters["source"] == .string("insight_recovery"))
+        #expect(saves.first?.parameters.keys.sorted() == ["serving_type", "source"])
     }
 
     @MainActor

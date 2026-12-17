@@ -125,6 +125,18 @@ struct HealthKitPermissionViewModelTests {
     }
 
     @MainActor
+    @Test("기허용이면 요청 탭 없이 허용 한 건만 남긴다")
+    func previouslyAuthorized() async {
+        let health = MockHealthKitUseCase()
+        health.authorizationStatusValue = .sharingAuthorized
+        let analytics = MockAnalyticsUseCase()
+        let model = HealthKitPermissionViewModel(healthKitUseCase: health, analyticsUseCase: analytics)
+        await model.prepareIfNeeded()
+        await model.prepareIfNeeded()
+        #expect(analytics.trackedEvents.map(\.name) == ["healthkit_permission_authorized"])
+    }
+
+    @MainActor
     @Test("설정 복귀 시 탭 이벤트 없이 복구된 권한 결과만 기록한다")
     func appActivationTracksRecoveredAuthorization() {
         let healthKitUseCase = MockHealthKitUseCase()

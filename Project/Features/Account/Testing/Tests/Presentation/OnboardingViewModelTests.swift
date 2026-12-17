@@ -1,9 +1,23 @@
 @testable import AccountImplement
 import AccountTesting
+import MulimiAnalyticsTesting
 import Testing
 
 @Suite("OnboardingViewModel Tests")
 struct OnboardingViewModelTests {
+    @MainActor
+    @Test("온보딩 중복 완료와 세션 복원은 최초 완료 한 건만 남긴다")
+    func singleCompletion() {
+        let preferences = MockUserPreferencesUseCase()
+        let analytics = MockAnalyticsUseCase()
+        let model = OnboardingViewModel(userPreferencesUseCase: preferences, analyticsUseCase: analytics)
+        model.completeOnboarding()
+        model.completeOnboarding()
+        OnboardingViewModel(userPreferencesUseCase: preferences, analyticsUseCase: analytics).completeOnboarding()
+        #expect(analytics.trackedEvents.map(\.name) == ["onboarding_completed"])
+        #expect(preferences.setHasCompletedOnboardingCallCount == 1)
+    }
+
     @MainActor
     @Test("초기 상태는 저장된 온보딩 완료 여부를 반영한다")
     func initializeState() {

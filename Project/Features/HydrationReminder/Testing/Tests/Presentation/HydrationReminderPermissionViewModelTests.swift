@@ -57,11 +57,15 @@ struct HydrationReminderPermissionViewModelTests {
     func prepareIfNeededFinishesWhenStatusAlreadyDetermined() async {
         let useCase = MockHydrationReminderUseCase()
         useCase.authorizationStatusValue = .authorized
-
-        let viewModel = HydrationReminderPermissionViewModel(hydrationReminderUseCase: useCase)
+        let analytics = MockAnalyticsUseCase()
+        let viewModel = HydrationReminderPermissionViewModel(
+            hydrationReminderUseCase: useCase,
+            analyticsUseCase: analytics
+        )
 
         await viewModel.prepareIfNeeded()
 
+        #expect(analytics.trackedEvents.isEmpty)
         #expect(viewModel.isFinished)
         #expect(viewModel.isPrepared)
         #expect(useCase.markPermissionPrimingSeenCallCount == 1)

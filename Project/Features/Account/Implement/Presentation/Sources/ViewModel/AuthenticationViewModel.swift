@@ -37,10 +37,6 @@ public final class AuthenticationViewModel {
 
     public func checkAuthenticationStatus() {
         appSession.isAuthenticated = signInUseCase.isAuthenticated
-        if appSession.isAuthenticated,
-           let credential = signInUseCase.currentUserCredential() {
-            analyticsUseCase.identify(userIdentifier: credential.userIdentifier)
-        }
     }
 
     @MainActor
@@ -49,8 +45,7 @@ public final class AuthenticationViewModel {
         errorMessage = nil
 
         do {
-            let credential = try await signInUseCase.signInWithApple()
-            analyticsUseCase.identify(userIdentifier: credential.userIdentifier)
+            _ = try await signInUseCase.signInWithApple()
             appSession.isAuthenticated = true
         } catch {
             errorMessage = error.localizedDescription

@@ -51,17 +51,6 @@ enum LogWaterAmountOption: String, AppEnum {
             "custom"
         }
     }
-
-    var presetID: String? {
-        switch self {
-        case .bottle:
-            HydrationServingPreset.bottle.rawValue
-        case .tumbler:
-            HydrationServingPreset.tumbler.rawValue
-        case .glass, .custom:
-            nil
-        }
-    }
 }
 
 struct LogWaterAppIntent: AppIntent {
@@ -100,10 +89,7 @@ struct LogWaterAppIntent: AppIntent {
         let healthKitUseCase = DIContainer.shared.resolve(HealthKitUseCase.self)
 
         guard healthKitUseCase.authorisationStatus == .sharingAuthorized else {
-            trackWaterLogFailed(
-                failureReason: FailureReason.healthKitPermissionRequired,
-                volumeML: resolvedVolumeML
-            )
+            trackWaterLogFailed(failureReason: FailureReason.healthKitPermissionRequired)
             try await continueInForeground(
                 IntentDialog("건강 앱 권한이 필요해요. 물리미에서 HealthKit 권한을 허용해 주세요."),
                 alwaysConfirm: false
@@ -117,10 +103,7 @@ struct LogWaterAppIntent: AppIntent {
         }
 
         guard isValidCustomAmount(volumeML) else {
-            trackWaterLogFailed(
-                failureReason: FailureReason.customAmountOutOfRange,
-                volumeML: volumeML
-            )
+            trackWaterLogFailed(failureReason: FailureReason.customAmountOutOfRange)
             return .result(dialog: "직접 입력은 1ml부터 4000ml 사이로 기록할 수 있어요.")
         }
 
@@ -130,27 +113,20 @@ struct LogWaterAppIntent: AppIntent {
         do {
             currentMl = try await waterUseCase.waterIntakeForLogging()
         } catch {
+            trackWaterLogFailed(failureReason: "preflight_read_failed")
             return .result(dialog: IntentDialog(stringLiteral: L10n.tr("hydrationReadOpenAppDescription")))
         }
         let dailyLimit = userPreferencesUseCase.getDailyWaterLimit()
         let nextMl = currentMl + Double(volumeML)
 
         guard nextMl <= dailyLimit else {
-            trackWaterLogFailed(
-                failureReason: FailureReason.dailyGoalExceeded,
-                volumeML: volumeML,
-                dailyLimit: dailyLimit
-            )
+            trackWaterLogFailed(failureReason: FailureReason.dailyGoalExceeded)
             return .result(dialog: overLimitDialog(currentMl: currentMl, dailyLimit: dailyLimit, volumeML: volumeML))
         }
 
         let writeResult = await waterUseCase.drinkWater(volumeML: volumeML)
         guard writeResult.isSuccess else {
-            trackWaterLogFailed(
-                failureReason: writeResult.analyticsFailureReason,
-                volumeML: volumeML,
-                dailyLimit: dailyLimit
-            )
+            trackWaterLogFailed(failureReason: writeResult.analyticsFailureReason)
 
             if writeResult.failureReason == .permissionDenied {
                 try await continueInForeground(
@@ -164,7 +140,9 @@ struct LogWaterAppIntent: AppIntent {
         }
 
         WidgetCenter.shared.reloadAllTimelines()
-        trackWaterLogged(volumeML: volumeML, dailyLimit: dailyLimit)
+        DIContainer.shared.resolve(AnalyticsUseCase.self).track(
+            .waterLogged(source: Constant.analyticsSource, servingType: amount.servingType)
+        )
 
         return .result(dialog: "물 \(volumeML)ml를 기록했어요.")
     }
@@ -200,43 +178,12 @@ struct LogWaterAppIntent: AppIntent {
         return "오늘 목표까지 \(remainingML)ml 남아 \(volumeML)ml는 기록하지 않았어요."
     }
 
-    private func trackWaterLogged(volumeML: Int, dailyLimit: Double) {
-        let analyticsUseCase = DIContainer.shared.resolve(AnalyticsUseCase.self)
-        analyticsUseCase.track(
-            .waterLogged(
-                source: Constant.analyticsSource,
-                servingType: amount.servingType,
-                volumeML: volumeML,
-                dailyGoalML: Int(dailyLimit.rounded())
-            )
-        )
-
-        guard let presetID = amount.presetID else {
-            return
-        }
-
-        analyticsUseCase.track(
-            .waterPresetLogged(
-                source: Constant.analyticsSource,
-                preset: presetID,
-                volumeML: volumeML
-            )
-        )
-    }
-
-    private func trackWaterLogFailed(
-        failureReason: String,
-        volumeML: Int? = nil,
-        dailyLimit: Double? = nil
-    ) {
-        let analyticsUseCase = DIContainer.shared.resolve(AnalyticsUseCase.self)
-        analyticsUseCase.track(
+    private func trackWaterLogFailed(failureReason: String) {
+        DIContainer.shared.resolve(AnalyticsUseCase.self).track(
             .waterLogFailed(
                 source: Constant.analyticsSource,
                 servingType: amount.servingType,
-                failureReason: failureReason,
-                volumeML: volumeML,
-                dailyGoalML: dailyLimit.map { Int($0.rounded()) }
+                failureReason: failureReason
             )
         )
     }

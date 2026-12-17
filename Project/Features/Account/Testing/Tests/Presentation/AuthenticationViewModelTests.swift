@@ -18,6 +18,24 @@ struct AuthenticationViewModelTests {
     }
 
     @MainActor
+    @Test("로그인·로그아웃·재로그인은 분석 식별이나 추가 제품 이벤트 없이 세션만 전환한다")
+    func signInTwice() async {
+        let analytics = MockAnalyticsUseCase()
+        let model = AuthenticationViewModel(
+            signInUseCase: MockSignInUseCase(),
+            appSession: AppSession(),
+            analyticsUseCase: analytics
+        )
+        await model.signInWithApple()
+        model.signOut()
+        #expect(!model.isAuthenticated)
+        await model.signInWithApple()
+        #expect(model.isAuthenticated)
+        #expect(analytics.trackedEvents.isEmpty)
+        #expect(analytics.resetCallCount == 1)
+    }
+
+    @MainActor
     @Test("초기 인증 상태는 UseCase 상태를 반영한다")
     func initializeAuthenticationState() {
         let mockSignInUseCase = MockSignInUseCase()
@@ -33,11 +51,11 @@ struct AuthenticationViewModelTests {
         )
 
         #expect(viewModel.isAuthenticated == true)
-        #expect(analyticsUseCase.identifiedUserIdentifiers == [mockSignInUseCase.signInCredentialToReturn.userIdentifier])
+        #expect(analyticsUseCase.trackedEvents.isEmpty)
     }
 
     @MainActor
-    @Test("인증되지 않은 복원 세션은 사용자를 식별하지 않는다")
+    @Test("인증되지 않은 복원 세션은 분석 이벤트를 남기지 않는다")
     func unauthenticatedSessionDoesNotIdentify() {
         let mockSignInUseCase = MockSignInUseCase()
         mockSignInUseCase.currentCredential = mockSignInUseCase.signInCredentialToReturn
@@ -49,7 +67,7 @@ struct AuthenticationViewModelTests {
             analyticsUseCase: analyticsUseCase
         )
 
-        #expect(analyticsUseCase.identifiedUserIdentifiers.isEmpty)
+        #expect(analyticsUseCase.trackedEvents.isEmpty)
     }
 
     @MainActor
@@ -83,7 +101,7 @@ struct AuthenticationViewModelTests {
         await viewModel.signInWithApple()
 
         #expect(mockSignInUseCase.signInWithAppleCallCount == 1)
-        #expect(analyticsUseCase.identifiedUserIdentifiers == [mockSignInUseCase.signInCredentialToReturn.userIdentifier])
+        #expect(analyticsUseCase.trackedEvents.isEmpty)
         #expect(viewModel.isAuthenticated == true)
         #expect(viewModel.isLoading == false)
         #expect(viewModel.errorMessage == nil)

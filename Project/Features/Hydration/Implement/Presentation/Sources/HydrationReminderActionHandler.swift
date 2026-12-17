@@ -74,12 +74,7 @@ public final class HydrationReminderActionHandler {
         if result == .saved {
             completed[requestIdentifier] = deliveredAt
             widgetReloader.reloadAllTimelines()
-            analytics.track(.waterLogged(
-                source: "notification_action",
-                servingType: "default_glass",
-                volumeML: HydrationServing.defaultGlassVolumeML,
-                dailyGoalML: Int(dailyGoalML.rounded())
-            ))
+            analytics.track(.waterLogged(source: "notification_action", servingType: "default_glass"))
         }
         var outcomeParameters = parameters
         outcomeParameters["status"] = .string(result.rawValue)

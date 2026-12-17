@@ -349,8 +349,7 @@ public final class DrinkWaterViewModel {
         }
         let didRecord = await recordWater(
             volumeML: HydrationServing.defaultGlassVolumeML,
-            servingType: "default_glass",
-            preset: nil
+            servingType: "default_glass"
         )
         if isComebackAttempt {
             trackComebackEvent("hydration_comeback_record_result", status: didRecord ? "success" : "failed")
@@ -362,8 +361,7 @@ public final class DrinkWaterViewModel {
     func recordWater(volumeML: Int) async -> Bool {
         await recordWater(
             volumeML: volumeML,
-            servingType: inferredServingType(for: volumeML),
-            preset: presetID(for: volumeML)
+            servingType: inferredServingType(for: volumeML)
         )
     }
 
@@ -371,16 +369,14 @@ public final class DrinkWaterViewModel {
     func recordPresetWater(volumeML: Int) async -> Bool {
         await recordWater(
             volumeML: volumeML,
-            servingType: "preset",
-            preset: presetID(for: volumeML)
+            servingType: "preset"
         )
     }
 
     @discardableResult
     private func recordWater(
         volumeML: Int,
-        servingType: String,
-        preset: String?
+        servingType: String
     ) async -> Bool {
         guard !isRecording, !isRefreshing, volumeML > 0 else {
             return false
@@ -408,21 +404,20 @@ public final class DrinkWaterViewModel {
         } catch {
             hasReadError = true
             endComebackPresentation()
+            trackWaterLogFailed(servingType: servingType, failureReason: "preflight_read_failed")
             return false
         }
-        guard isRecordable(volumeML: volumeML) else { return false }
+        guard isRecordable(volumeML: volumeML) else {
+            trackWaterLogFailed(servingType: servingType, failureReason: "daily_goal_exceeded")
+            return false
+        }
         let previousIntakeML = currentWaterIntakeML
         let writeResult = await waterUseCase.drinkWater(volumeML: volumeML)
         guard writeResult.isSuccess else {
             recordFailureAlert = makeRecordFailureAlert(
                 reason: writeResult.failureReason ?? .systemError
             )
-            trackWaterLogFailed(
-                volumeML: volumeML,
-                servingType: servingType,
-                failureReason: writeResult.analyticsFailureReason,
-                dailyGoalML: Int(dailyLimit.rounded())
-            )
+            trackWaterLogFailed(servingType: servingType, failureReason: writeResult.analyticsFailureReason)
             return false
         }
 
@@ -432,11 +427,7 @@ public final class DrinkWaterViewModel {
         await reloadState()
         recordSuccessFeedbackMessage = L10n.tr("drinkWaterRecordSuccessFeedbackTitle")
         widgetTimelineReloader.reloadAllTimelines()
-        trackWaterLogged(
-            volumeML: volumeML,
-            servingType: servingType,
-            preset: preset
-        )
+        analyticsUseCase.track(.waterLogged(source: "drink_water_main", servingType: servingType))
         if !hasReadError {
             await prepareAppReviewRequest(
                 previousIntakeML: previousIntakeML,
@@ -501,8 +492,7 @@ public final class DrinkWaterViewModel {
 
         return await recordWater(
             volumeML: volumeML,
-            servingType: "custom",
-            preset: nil
+            servingType: "custom"
         )
     }
 
@@ -698,48 +688,12 @@ public final class DrinkWaterViewModel {
         }
     }
 
-    private func trackWaterLogged(
-        volumeML: Int,
-        servingType: String,
-        preset: String?
-    ) {
-        analyticsUseCase.track(
-            .waterLogged(
-                source: "drink_water_main",
-                servingType: servingType,
-                volumeML: volumeML,
-                dailyGoalML: Int(dailyLimit.rounded())
-            )
-        )
-
-        guard let preset else {
-            return
-        }
-
-        analyticsUseCase.track(
-            .waterPresetLogged(
-                source: "drink_water_main",
-                preset: preset,
-                volumeML: volumeML
-            )
-        )
-    }
-
-    private func trackWaterLogFailed(
-        volumeML: Int,
-        servingType: String,
-        failureReason: String,
-        dailyGoalML: Int
-    ) {
-        analyticsUseCase.track(
-            .waterLogFailed(
-                source: "drink_water_main",
-                servingType: servingType,
-                failureReason: failureReason,
-                volumeML: volumeML,
-                dailyGoalML: dailyGoalML
-            )
-        )
+    private func trackWaterLogFailed(servingType: String, failureReason: String) {
+        analyticsUseCase.track(.waterLogFailed(
+            source: "drink_water_main",
+            servingType: servingType,
+            failureReason: failureReason
+        ))
     }
 
     private func makeRecordFailureAlert(
@@ -789,17 +743,11 @@ public final class DrinkWaterViewModel {
             return "default_glass"
         }
 
-        if presetID(for: volumeML) != nil {
+        if HydrationServingPreset.allCases.contains(where: { $0.volumeML == volumeML }) {
             return "preset"
         }
 
         return "custom"
-    }
-
-    private func presetID(for volumeML: Int) -> String? {
-        HydrationServingPreset.allCases
-            .first { $0.volumeML == volumeML }?
-            .rawValue
     }
 
     private func relativeTimeText(for minutes: Int) -> String {

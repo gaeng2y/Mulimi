@@ -86,13 +86,7 @@ public final class SettingsViewModel {
             return
         }
 
-        analyticsUseCase.track(
-            .dailyGoalChanged(
-                source: source,
-                previousGoalML: previousGoalML,
-                newGoalML: newGoalML
-            )
-        )
+        analyticsUseCase.track(.dailyGoalChanged(source: source))
     }
 
     public func refreshState() {

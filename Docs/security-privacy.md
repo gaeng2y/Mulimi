@@ -28,8 +28,8 @@ Mulimi의 보안/개인정보 운영 기준이다. 이 문서는 법률 검토 �
 | Routine schedules | `hydrationRoutines` JSON | App Group UserDefaults | 로컬 알림/루틴 표시용이다. Analytics에는 루틴 제목이나 UUID를 보내지 않는다. |
 | Challenge badge history | `hydrationChallengeBadgeHistories` JSON | App Group UserDefaults | 로컬 표시용 완료 이력이다. 서버 동기화 대상이 아니다. |
 | Apple account credential | Apple user identifier, optional email/name | Keychain | 로그인 상태 판단용이다. identity token, authorization code는 현재 저장하지 않는다. |
-| PostHog Analytics | allowlist 이벤트와 Apple user identifier 기반 distinct ID | PostHog US Cloud | 제품 행동 측정만 허용한다. 이메일/이름은 person property로 보내지 않는다. |
-| PostHog Error Tracking | native error, stack trace, 진단 속성 | PostHog US Cloud | 오류·로그 속성에 개인정보, 건강 원본 값, 자유 입력 텍스트를 넣지 않는다. |
+| 제품 분석 | 앱 내부 이벤트 | NoOp | 앱·위젯 외부 전송과 Apple 계정 연결 중단. Watch는 별도 구성이다. |
+| 오류 분석 | SDK 수집 중단 | 없음 | PostHog 자동 수집과 dSYM 업로드를 제거했다. 과거 자료 보관은 미검증이다. |
 
 ## HealthKit
 
@@ -75,17 +75,12 @@ HealthKit 변경 전 체크:
 
 ## PostHog Analytics And Error Tracking
 
-Analytics 이벤트 계약은 `Docs/product-specs/analytics-events.md`가 기준이다. PostHog SDK 직접 의존은 앱 초기화와 repository 구현으로 제한한다. PostHog `identify`는 안정적인 Apple user identifier만 사용하고 이메일과 이름은 전송하지 않는다. 로그아웃과 회원 탈퇴 성공 시 `reset`한다. 오류 수집은 PostHog Error Tracking만 사용하고 Release dSYM 업로드용 개인 API 키는 Xcode Cloud secret에만 저장한다.
+[이벤트 계약](product-specs/analytics-events.md)과 [#399 위험·검증 기록](validation/issue-399/README.md)을 따른다. 이 브랜치는 분석 SDK와 토큰 설정을 포함하지 않는다. 로그인·복원 때 식별하지 않는다. 로그아웃과 회원 탈퇴의 `reset`은 분석 대역의 세션 종료 신호로 유지하며 원격 삭제를 보장하지 않는다.
 
-허용:
+로컬 검증은 계약에 정의한 경로, 상태, 유형, 제한된 행동 값과 요일 개수만 사용한다. 외부 전송은 차단한다. 아래 값은 분석 이벤트에 넣지 않는다.
 
-- `source`, `context`, `status`, `serving_type`, `preset`, `failure_reason`, `action`, `challenge_kind` 같은 enum/string allowlist 값
-- `volume_ml`, `daily_goal_ml`, `previous_goal_ml`, `new_goal_ml`, `weekday_count` 같은 제품 행동 이해에 필요한 정수 값
-- 실패 사유는 문서화된 enum 값만 사용
-
-금지:
-
-- Apple user identifier를 이벤트 파라미터나 person property로 전송하는 것(PostHog distinct ID는 예외), email, name, identity token, authorization code, Keychain 값
+- Apple 로그인 식별자와 이메일, 이름, 인증 토큰, 코드, Keychain 값
+- 정확한 수분 섭취량·목표량·변경 전후 값과 프리셋별 용량
 - HealthKit 샘플 UUID, 전체 수분 기록 원장, 신체 정보 원본 값, 세부 시계열
 - 루틴 제목, 자유 입력 텍스트, 알림 본문, 사용자 메모
 - 정확한 위치, 연락처, 사진, 캘린더, 파일 경로

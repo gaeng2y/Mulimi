@@ -32,6 +32,11 @@ struct HydrationReminderActionHandlerTests {
         #expect(widgets.reloadCount == 2)
         #expect(Set(water.recordedIdempotencyKeys.compactMap { $0 }).count == 2)
         #expect(analytics.trackedEvents.filter { $0.name == "hydration_reminder_action_selected" }.count == 2)
+        let results = analytics.trackedEvents.filter { $0.name == "hydration_reminder_action_result" }
+        let saves = analytics.trackedEvents.filter { $0.name == "water_logged" }
+        #expect(results.count == 2)
+        #expect(saves.count == 2)
+        #expect(saves.allSatisfy { $0.parameters.keys.sorted() == ["serving_type", "source"] })
     }
 
     @Test("실패는 성공 이벤트나 위젯 갱신 없이 보고하고 재시도할 수 있다")

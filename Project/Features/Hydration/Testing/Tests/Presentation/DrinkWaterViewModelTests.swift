@@ -174,6 +174,27 @@ struct DrinkWaterViewModelTests {
     }
 
     @MainActor
+    @Test("한 잔과 직접 입력은 실제 양 없이 저장당 한 건만 기록한다")
+    func successCounts() async {
+        let analytics = MockAnalyticsUseCase()
+        let preferences = MockUserPreferencesUseCase()
+        preferences.dailyWaterLimitValue = 2_000
+        let model = DrinkWaterViewModel(
+            waterUseCase: MockDrinkWaterUseCase(),
+            userPreferencesUseCase: preferences,
+            nextActionGuideUseCase: StubHydrationNextActionGuideUseCase(),
+            widgetTimelineReloader: NoOpWidgetTimelineReloader(),
+            analyticsUseCase: analytics
+        )
+        await model.loadInitialState()
+        #expect(await model.drinkWater())
+        #expect(await model.recordCustomAmount("330"))
+        #expect(analytics.trackedEvents.map(\.name) == ["water_logged", "water_logged"])
+        #expect(analytics.trackedEvents.map { $0.parameters["serving_type"] } == [.string("default_glass"), .string("custom")])
+        #expect(analytics.trackedEvents.allSatisfy { $0.parameters.keys.sorted() == ["serving_type", "source"] })
+    }
+
+    @MainActor
     @Test("프리셋 기록은 지정한 ml 단위를 UseCase에 전달한다")
     func recordPresetVolume() async {
         let waterUseCase = MockDrinkWaterUseCase()
@@ -194,12 +215,16 @@ struct DrinkWaterViewModelTests {
         #expect(didRecord)
         #expect(viewModel.currentWaterIntakeML == Double(HydrationServing.bottleML))
         #expect(waterUseCase.recordedVolumesML == [HydrationServing.bottleML])
-        #expect(analyticsUseCase.trackedEvents.map(\.name) == ["water_logged", "water_preset_logged"])
+        #expect(analyticsUseCase.trackedEvents.map(\.name) == ["water_logged"])
+        #expect(analyticsUseCase.trackedEvents.first?.parameters == [
+            "source": .string("drink_water_main"), "serving_type": .string("preset")
+        ])
     }
 
     @MainActor
     @Test("프리셋 기록은 목표 초과 시 차단된다")
     func recordPresetVolumeOverLimit() async {
+        let analytics = MockAnalyticsUseCase()
         let waterUseCase = MockDrinkWaterUseCase()
         waterUseCase.currentWaterIntakeMLValue = 900
         let userPreferencesUseCase = MockUserPreferencesUseCase()
@@ -208,7 +233,8 @@ struct DrinkWaterViewModelTests {
             waterUseCase: waterUseCase,
             userPreferencesUseCase: userPreferencesUseCase,
             nextActionGuideUseCase: StubHydrationNextActionGuideUseCase(),
-            widgetTimelineReloader: NoOpWidgetTimelineReloader()
+            widgetTimelineReloader: NoOpWidgetTimelineReloader(),
+            analyticsUseCase: analytics
         )
 
         await viewModel.loadInitialState()
@@ -217,6 +243,8 @@ struct DrinkWaterViewModelTests {
         #expect(didRecord == false)
         #expect(viewModel.currentWaterIntakeML == 900)
         #expect(waterUseCase.drinkWaterCallCount == 0)
+        #expect(analytics.trackedEvents.map(\.name) == ["water_log_failed"])
+        #expect(analytics.trackedEvents.first?.parameters["failure_reason"] == .string("daily_goal_exceeded"))
     }
 
     @MainActor
@@ -255,6 +283,14 @@ struct DrinkWaterViewModelTests {
             analyticsUseCase.trackedEvents.first?.parameters["failure_reason"] ==
             AnalyticsParameterValue.string("healthkit_permission_required")
         )
+        waterUseCase.drinkWaterResult = .failure(.systemError)
+        #expect(!(await viewModel.drinkWater()))
+        #expect(analyticsUseCase.trackedEvents.map(\.name) == ["water_log_failed", "water_log_failed"])
+        #expect(analyticsUseCase.trackedEvents.last?.parameters == [
+            "source": .string("drink_water_main"),
+            "serving_type": .string("default_glass"),
+            "failure_reason": .string("healthkit_write_failed")
+        ])
     }
 
     @MainActor
@@ -1062,18 +1098,22 @@ extension DrinkWaterViewModelTests {
     @MainActor
     @Test("기록 직전 조회 실패는 저장을 차단한다")
     func preflightReadFailureDoesNotWrite() async {
+        let analytics = MockAnalyticsUseCase()
         let water = MockDrinkWaterUseCase()
         let model = DrinkWaterViewModel(
             waterUseCase: water,
             userPreferencesUseCase: MockUserPreferencesUseCase(),
             nextActionGuideUseCase: StubHydrationNextActionGuideUseCase(),
-            widgetTimelineReloader: NoOpWidgetTimelineReloader()
+            widgetTimelineReloader: NoOpWidgetTimelineReloader(),
+            analyticsUseCase: analytics
         )
         await model.refreshState()
         water.loggingReadError = CocoaError(.fileReadUnknown)
         #expect(!(await model.drinkWater()))
         #expect(model.hasReadError)
         #expect(water.drinkWaterCallCount == 0)
+        #expect(analytics.trackedEvents.map(\.name) == ["water_log_failed"])
+        #expect(analytics.trackedEvents.first?.parameters["failure_reason"] == .string("preflight_read_failed"))
     }
 
     @MainActor
