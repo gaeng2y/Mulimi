@@ -62,7 +62,7 @@ SignIn
 
 ## Measurement Plan
 
-권한 전환 퍼널은 `AnalyticsUseCase` 추상화를 통해 측정한다. 이벤트 이름과 공통 파라미터는 [Analytics Events](analytics-events.md)를 기준으로 하고, PostHog dashboard와 QA 운영 기준은 [Analytics Operations](analytics-operations.md)를 따른다.
+권한 전환은 `AnalyticsUseCase` 테스트 대역으로 확인한다. #399에서 로그인 식별과 외부 전송을 중단했다. 이벤트 이름과 공통 파라미터는 [Analytics Events](analytics-events.md)를 기준으로 하고, PostHog dashboard와 QA 운영 기준은 [Analytics Operations](analytics-operations.md)를 따른다.
 
 - `onboarding_completed`: 온보딩 마지막 CTA를 눌러 권한 게이트로 진입
 - `healthkit_permission_gate_viewed`: HealthKit 권한 게이트 노출

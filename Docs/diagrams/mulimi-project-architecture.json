@@ -7,7 +7,7 @@
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/gaeng2y/Mulimi",
-      "revision": "17f42c932e44cc5d37d568f20b36728d12d20c53"
+      "revision": "dde9cbd3620445ef6690fc79f43c0a10e2bfafcb"
     },
     "viewBox": [
       1395,
@@ -83,12 +83,12 @@
       "sources": [
         {
           "path": "Project/App/Project.swift",
-          "line": 103,
+          "line": 83,
           "label": "WidgetExtension"
         },
         {
           "path": "Project/App/Sources/AppIntents/LogWaterAppIntent.swift",
-          "line": 67,
+          "line": 56,
           "label": "앱과 공유하는 기록 Intent"
         }
       ],
@@ -113,7 +113,7 @@
         },
         {
           "path": "Project/App/DependencyInjection/Implement/Production/DataAssembly.swift",
-          "line": 123,
+          "line": 124,
           "label": "수분 리마인더 Repository 조립"
         },
         {
@@ -228,7 +228,7 @@
       "sources": [
         {
           "path": "Project/App/Project.swift",
-          "line": 233,
+          "line": 213,
           "label": "MulimiWatch"
         },
         {
@@ -313,7 +313,7 @@
       "sources": [
         {
           "path": "Project/Core/Analytics/Project.swift",
-          "line": 45,
+          "line": 39,
           "label": "MulimiAnalyticsInterface"
         },
         {
@@ -335,15 +335,15 @@
     {
       "id": "system-integrations",
       "type": "external",
-      "label": "시스템·분석 연동",
+      "label": "기기 데이터와 저장소",
       "sublabel": "HealthKit · iCloud KVS",
-      "tag": "UserDefaults · Keychain · PostHog",
+      "tag": "UserDefaults · Keychain",
       "row": 3,
       "col": 2,
       "sources": [
         {
           "path": "Project/Core/HealthKit/Implement/Sources/HealthKitQuantityStore.swift",
-          "line": 9,
+          "line": 10,
           "label": "수분·신체 정보 원본"
         },
         {
@@ -352,9 +352,9 @@
           "label": "iCloud KVS·로컬 mirror"
         },
         {
-          "path": "Project/Core/Analytics/Implement/Sources/PostHogAnalyticsRepository.swift",
-          "line": 6,
-          "label": "외부 분석 SDK 경계"
+          "path": "Project/App/DependencyInjection/Implement/Production/DataAssembly.swift",
+          "line": 73,
+          "label": "앱과 위젯의 분석 전송 중단"
         }
       ],
       "size": [
@@ -486,7 +486,7 @@
       "items": [
         "2.8.0 (39) · 프로젝트 18개 · 타깃 61개 중 테스트 8개",
         "Presentation → MulimiUISystem → DesignSystemFoundation",
-        "직접 의존 227개 · Watch와 수분 모델 3개 소스 공유"
+        "직접 의존 226개 · Watch와 수분 모델 3개 소스 공유"
       ]
     },
     {
@@ -495,7 +495,7 @@
       "items": [
         "목표량은 iCloud KVS와 App Group UserDefaults 미러에 저장",
         "루틴·챌린지·알림 설정은 App Group UserDefaults에 저장",
-        "Foundation Models·인증·알림은 기능 Data에서, PostHog는 분석 Data에서 연동"
+        "기능 Data에서 인증·알림을 연동하고 앱·위젯의 외부 분석 전송은 중단"
       ]
     }
   ]

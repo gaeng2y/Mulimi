@@ -8,10 +8,8 @@
 
 - ViewModel은 PostHog SDK를 직접 알지 않는다.
 - Presentation은 `AnalyticsUseCase` 추상화만 호출한다.
-- PostHog SDK 직접 의존은 `MulimiAnalyticsData`의 repository 구현으로 제한하고, 구현체 선택과 등록은 DI `DataAssembly`가 담당한다.
-- 제품 이벤트는 `PostHogAnalyticsRepository` 한 곳으로만 전송한다.
-- PostHog는 `POSTHOG_PROJECT_TOKEN`과 `POSTHOG_HOST`(`XCConfig/Secrets.xcconfig`)가 유효한 빌드에서만 초기화한다. 로컬 설정이 없으면 `NoOpAnalyticsRepository`로 동작하고, Release archive는 Xcode Cloud secret 검증에서 실패시킨다.
-- PostHog autocapture(`captureScreenViews`, `captureElementInteractions`)와 Session Replay는 사용하지 않는다. 라이프사이클 이벤트(`Application Opened` 등)만 SDK 기본 수집을 허용한다.
+- [#399 검토·검증](../validation/issue-399/README.md) 이후 앱과 위젯은 항상 `NoOpAnalyticsRepository`를 사용한다. SDK, 생명주기·오류 자동 수집, 로그인 식별과 dSYM 업로드를 제거했다. Watch에는 별도 제품 분석 경로가 없다.
+- 표의 34개 이벤트는 테스트 대역에서 관찰할 수 있는 로컬 계약이다. [#394](https://github.com/gaeng2y/Mulimi/issues/394)의 확인 전까지 외부 수집을 재개하지 않는다. 2.8.0 태그와 설치된 구버전에는 이 정책이 소급되지 않는다.
 - 이벤트 이름은 `snake_case`를 사용하고 40자 이하로 유지한다.
 - 파라미터 이름도 `snake_case`를 사용하고 값은 문자열, 정수, 실수, 불리언만 보낸다.
 - 개인정보, 건강 원본 값 전체, 자유 입력 텍스트는 이벤트 파라미터로 보내지 않는다.
@@ -25,15 +23,13 @@
 | `source` | String | 이벤트가 발생한 화면 또는 진입점 |
 | `context` | String | 카드, CTA, 퍼널 단계 같은 세부 맥락 |
 | `status` | String | 권한 또는 상태 값 |
-| `volume_ml` | Int | 기록 또는 시도한 수분량 |
-| `daily_goal_ml` | Int | 이벤트 시점의 목표 수분량 |
 | `failure_reason` | String | 실패 또는 차단 사유 |
 
 ## Event Catalog
 
 | Event | Required Parameters | Trigger |
 | --- | --- | --- |
-| `onboarding_completed` | `source` | 온보딩 마지막 CTA로 권한 안내 흐름 진입 |
+| `onboarding_completed` | `source` | 온보딩 최초 완료. 같은 완료 상태의 재호출은 무시 |
 | `hydration_reminder_priming_viewed` | `status` | 수분 리마인더 알림 권한 프라이밍 화면 노출 |
 | `hydration_reminder_request_tapped` | `status` | 알림 허용 CTA 탭 |
 | `hydration_reminder_permission_authorized` | `source`, `status` | 알림 권한 허용 확인 |
@@ -48,9 +44,8 @@
 | `hydration_reminder_action_selected` | `source`, `within_attribution_window` | 잠금 해제 후 delegate가 받은 중복 제외 기록 액션 |
 | `hydration_reminder_action_result` | `source`, `status`, `within_attribution_window` | 액션 저장·실패·차단 결과. 전달/노출 분모가 아님 |
 | `hydration_reminder_opened` | 없음 | 알림 본문 탭. 저장 성공과 별개 |
-| `water_logged` | `source`, `serving_type`, `volume_ml`, `daily_goal_ml` | 물 기록 성공 |
-| `water_log_failed` | `source`, `serving_type`, `failure_reason` | 물 기록 권한/입력/목표 초과 차단 또는 HealthKit 저장 실패 |
-| `water_preset_logged` | `source`, `preset`, `volume_ml` | 330ml/500ml 프리셋 기록 성공 |
+| `water_logged` | `source`, `serving_type` | 물 기록 성공 |
+| `water_log_failed` | `source`, `serving_type`, `failure_reason` | 사전 조회 실패, 권한·입력·목표 초과 차단 또는 HealthKit 쓰기 실패 |
 | `hydration_comeback_eligible` | `source`, `context` | #323의 2~6일 공백 복귀자가 기록 탭을 실제로 봄. 같은 공백에서는 1회 |
 | `hydration_comeback_viewed` | `source`, `context` | 실험군의 컴백 카드 실제 노출 |
 | `hydration_comeback_cta_tapped` | `source`, `context` | 노출 중인 컴백 안내의 기존 한 잔 기록 버튼 탭 |
@@ -62,7 +57,7 @@
 | `routine_deleted` | `source`, `enabled`, `weekday_count` | 루틴 삭제 성공 |
 | `insight_cta_tapped` | `source`, `context`, `action` | 인사이트 루틴 복구/주간 코칭/empty state CTA 탭 |
 | `challenge_cta_tapped` | `source`, `challenge_kind`, `action` | 추천 챌린지 CTA 탭 |
-| `daily_goal_changed` | `source`, `previous_goal_ml`, `new_goal_ml` | 목표 수분량 변경 |
+| `daily_goal_changed` | `source` | 목표 수분량 변경 |
 | `starter_plan_viewed` | `source` | 진행 가능한 스타터 체크리스트 노출. ViewModel 생존 기간당 1회 |
 | `starter_plan_action_tapped` | `source`, `action` | 기존 기록/루틴 생성 화면으로 이동 |
 | `starter_plan_method_selected` | `source`, `action` | 안내를 읽고 빠른 기록 방법 선택 변경. 설치 성공이 아님 |
@@ -94,11 +89,6 @@
 - `preset`
 - `custom`
 
-### `preset`
-
-- `bottle`
-- `tumbler`
-
 ### `context`
 
 - `sustained_goal_achievement`
@@ -111,6 +101,7 @@
 ### `failure_reason`
 
 - `healthkit_permission_required`
+- `preflight_read_failed`
 - `healthkit_write_failed`
 - `custom_amount_missing`
 - `custom_amount_out_of_range`
@@ -148,10 +139,10 @@
 
 - Release는 컴백 카드를 기본 활성화하며, 기본 Debug와 컴백 조건을 모두 제거한 빌드는 컴백 이벤트를 보내지 않는다. 비교군/카드 빌드 구분과 판정 기준은 [Challenge and Insight](challenge-insight.md#comeback-experiment-323)를 따른다.
 - 공통 `source`는 `drink_water_main`, `context`는 `comeback_baseline` 또는 `comeback_card`다. 마지막 건강 기록 시각, 자유 입력, 별도 사용자 식별자는 추가하지 않는다.
-- 즉시 기록률은 두 군 모두 `hydration_comeback_eligible` 이후 같은 PostHog `distinct_id` + SDK `$session_id`의 `water_logged` 성공으로 계산한다. 카드 노출 대비 기록률은 실험군에서 별도로 계산한다. 기존 `water_logged`를 재발행하지 않는다.
+- 기존 집계안은 전송 중단 기간에는 사용하지 않는다. 즉시 기록률은 두 군 모두 `hydration_comeback_eligible` 이후 같은 PostHog `distinct_id` + SDK `$session_id`의 `water_logged` 성공으로 계산한다. 카드 노출 대비 기록률은 실험군에서 별도로 계산한다. 기존 `water_logged`를 재발행하지 않는다.
 - CTA 성공률은 `hydration_comeback_record_result.status = success / hydration_comeback_cta_tapped`다. 실패 후 재시도는 별도 시도이며, 저장 중 중복 탭은 집계하지 않는다.
 - 동일 공백의 앱 재진입/재시작에는 재노출하지 않는다. 반복 노출 QA는 같은 공백에 두 번째 `viewed`가 없는지 확인하며, 거부감은 `dismissed / viewed`와 참여자 피드백으로 본다.
-- iPhone 이벤트만으로 Widget/Watch/다른 HealthKit 출처를 포함한 7일 기록 일수를 확정하지 않는다. 실제 HealthKit 이력 확인과 결측 처리 기준은 실험 문서를 따른다.
+- iPhone 이벤트만으로 Widget/Watch/다른 HealthKit 출처를 포함한 7일 기록 일수를 확정하지 않는다. 분석 공백을 채우기 위해 실제 HealthKit 이력을 조회하지 않는다.
 
 ## Starter Plan (#320)
 
@@ -162,9 +153,9 @@
 - 기존 `water_logged`, `routine_created`를 재발행하지 않는다. 건강 기록 시각·양·ID, 루틴 제목, 안내 시작 시각을 새 이벤트에 싣지 않는다.
 - 완료/닫기는 영속 상태로 재발행을 막는다. D7 효과 분석과 참여자 모집은 이번 구현과 별도다.
 
-## SDK Properties
+## SDK Properties (2.8.0 이력 검토용)
 
-PostHog iOS SDK가 기본으로 추가하는 아래 속성은 제품 event parameter가 아니라 Release 집계 필터로 사용한다.
+과거 SDK 자료를 대조할 때 아래 속성의 실제 존재 여부부터 확인한다. 누락된 값을 false로 가정하지 않는다. 현재 앱에서는 생성하지 않는다.
 
 - `$app_namespace`
 - `$app_version`
@@ -188,7 +179,7 @@ PostHog iOS SDK가 기본으로 추가하는 아래 속성은 제품 event param
 - `Project/Core/Analytics/Model/Sources/ProductAnalyticsEvent.swift`
 - `Project/Core/Analytics/Interface/Sources/AnalyticsUseCase.swift`
 - `Project/Core/Analytics/Implement/Sources/AnalyticsUseCaseImpl.swift`
-- `Project/Core/Analytics/Implement/Sources/PostHogAnalyticsRepository.swift`
+- `Project/App/DependencyInjection/Implement/Production/DataAssembly.swift`
 - `Project/App/DependencyInjection/Implement/Production/DomainAssembly.swift`
 - `Project/App/DependencyInjection/Implement/Production/DataAssembly.swift`
 

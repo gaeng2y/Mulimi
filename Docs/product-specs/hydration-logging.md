@@ -103,7 +103,7 @@ Watch SE 3 40mm/watchOS 26.5에서 실제 View·ViewModel과 임시 테스트 Us
 - HealthKit 저장 실패: 기록되지 않았음을 알리고, 권한 철회가 원인이면 앱을 foreground로 전환해 권한 흐름을 확인하게 한다.
 - 기록 성공 시에만 Widget timeline을 갱신한다.
 - 기록 성공 시에만 analytics `water_logged.source`는 `app_intent`로 기록한다.
-- 권한 부족, 직접 입력 오류, 목표 초과, HealthKit 저장 실패는 analytics `water_log_failed.source`로 기록한다.
+- 권한 부족, 직접 입력 오류, 사전 조회 실패, 목표 초과, HealthKit 저장 실패는 analytics `water_log_failed.source`로 기록한다.
 - Shortcuts 수분량 선택은 기본 기록량 사용자 설정을 바꾸지 않는다. 기본 기록량 개인화는 #203 범위에서 확장한다.
 
 ## AppIntent QA Scenarios
@@ -149,7 +149,7 @@ Archive에는 기존 서명·배포 설정이 필요하다. 로컬 컴파일 검
 
 ### Measurement Protocol
 
-현재 Widget extension의 `Info.plist`에는 PostHog 설정이 없어 `NoOpAnalyticsRepository`를 사용한다. 앱 프로세스에서 실행되더라도 기존 이벤트의 `source = app_intent`만으로는 Control과 Widget/Shortcuts를 구분할 수 없으며, Watch 기록까지 같은 사용자로 집계할 수도 없다. 따라서 이 실험은 참여자 기록표와 기기 내 HealthKit 확인으로 측정한다. `app_intent` 이벤트 수를 Control 사용 횟수로 해석하지 않는다.
+앱과 Widget extension은 모두 `NoOpAnalyticsRepository`를 사용한다. 아래 분석 호출은 로컬 검증용이다. 앱 프로세스에서 실행되더라도 기존 이벤트의 `source = app_intent`만으로는 Control과 Widget/Shortcuts를 구분할 수 없으며, Watch 기록까지 같은 사용자로 집계할 수도 없다. 따라서 이 실험은 참여자 기록표와 기기 내 HealthKit 확인으로 측정한다. `app_intent` 이벤트 수를 Control 사용 횟수로 해석하지 않는다.
 
 1. 지원 기기와 실험 빌드 설치를 확인한 참여자에게 같은 설치 안내를 제공하고 안내 인원 `N`을 기록한다. Control 설치를 직접 확인한 인원 `I`와 설치일 `D0`를 별도로 기록한다. 첫 실행은 설치의 대용 지표가 아니다.
 2. 기준선은 설치 전 14개의 완전한 KST 날짜(`D-14`~`D-1`)다. HealthKit에서 물리미 앱·Widget·Watch로 남긴 기록이 있는 날짜 수를 세고 2로 나눠 주간 활성일로 환산한다. 다른 앱이 만든 기록은 제외한다.

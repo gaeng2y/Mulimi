@@ -15,7 +15,6 @@
 <p align="center">
   <img src="https://img.shields.io/badge/WidgetKit-Home_%26_Lock_Screen-0F766E?style=for-the-badge" alt="WidgetKit">
   <img src="https://img.shields.io/badge/Watch_App-MulimiWatch-374151?style=for-the-badge" alt="Watch App">
-  <img src="https://img.shields.io/badge/PostHog-Analytics_%26_Error_Tracking-F54E00?style=for-the-badge&logo=posthog&logoColor=white" alt="PostHog">
 </p>
 
 ## 물리미 (Mulimi)
@@ -39,7 +38,7 @@
 - `Tuist` 기반 모듈형 프로젝트
 - `HealthKit`, `WidgetKit`, `AppIntents`
 - 루틴 알림은 `AlarmKit`, 수분 리마인더는 `UserNotifications`
-- `PostHog Analytics`, `PostHog Error Tracking`
+- [분석 이벤트 검증](Docs/validation/issue-399/README.md) · 외부 전송 중단
 - iOS는 `Swinject` 기반 의존성 주입, Watch는 별도 조립 루트에서 직접 주입
 
 ## 🏗️ 아키텍처
@@ -207,9 +206,7 @@ mise install tuist
 
 - `XCConfig/Secrets.xcconfig.template`를 복사해 `XCConfig/Secrets.xcconfig` 생성
 - `DEVELOPMENT_TEAM` 값을 본인 Apple Developer Team ID로 설정
-- PostHog 이벤트를 검증하려면 `POSTHOG_PROJECT_TOKEN`과 `POSTHOG_HOST`를 설정
-- 유효한 PostHog 설정이 없는 로컬·Debug 빌드는 `NoOpAnalyticsRepository`로 동작
-- Xcode Cloud Release archive는 시작 전에 PostHog 필수 설정을 검증
+- 분석 토큰은 필요하지 않다. 앱과 위젯은 모든 구성에서 `NoOpAnalyticsRepository`를 사용한다.
 
 4. 의존성 설치 및 프로젝트 생성
 

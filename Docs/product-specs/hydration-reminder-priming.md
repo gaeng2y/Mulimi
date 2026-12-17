@@ -117,6 +117,6 @@ Onboarding 완료
 3. 권한 허용 후 철회, 로그아웃, 목표 도달/남은 용량 부족 → 미저장과 실패 안내 확인.
 4. 같은 알림 반복 응답·처리 중 중복·저장 직후 프로세스 종료 후 재처리 → 샘플 최대 1건. 다음 주 동일 요청은 새 기록.
 5. 본문/실패 안내 탭 → 기록 화면, dismiss/알 수 없는 액션 → 저장과 이동 없음.
-6. PostHog 활성 Release/TestFlight에서 선택·결과·성공 이벤트와 600초 경계 확인. 잠금 해제 전 취소·분석 설정 없음·오프라인 이벤트 유실은 측정 공백으로 기록.
+6. 현재 선택·결과·성공은 로컬 대역으로 검증한다. 외부 전송 재개 승인 후 격리 환경에서 수신과 600초 경계를 확인한다. 잠금 해제 전 취소·분석 설정 없음·오프라인 이벤트 유실은 측정 공백으로 기록.
 
 근거: [Apple — actionable notifications](https://developer.apple.com/documentation/usernotifications/declaring-your-actionable-notification-types), [잠금 해제 요구](https://developer.apple.com/documentation/usernotifications/unnotificationactionoptions/authenticationrequired), [HealthKit 개인정보 보호](https://developer.apple.com/documentation/healthkit/protecting-user-privacy), [HealthKit sync identifier](https://developer.apple.com/documentation/healthkit/hkmetadatakeysyncidentifier).

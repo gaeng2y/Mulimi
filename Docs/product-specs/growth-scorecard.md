@@ -1,5 +1,7 @@
 # Growth Scorecard
 
+> **#399 이후 판정 보류.** [분석 검증과 새 기준선](../validation/issue-399/README.md)의 조건이 충족되지 않았다. 아래 수치는 과거 운영안이다. 누락된 자료는 미사용으로 분류하지 않는다.
+
 ## Goal
 
 마케팅 실험을 사용자 단위로 결합하지 않고 App Store Connect, 외부 채널, PostHog의 집계 결과로 판정한다. 제품 이벤트 계약은 [Analytics Events](analytics-events.md), 일반 대시보드 운영은 [Analytics Operations](analytics-operations.md)를 따른다.
@@ -29,7 +31,7 @@ PostHog insight와 dashboard에는 아래 필터를 공통 적용한다. PostHog
 | `$is_sideloaded` | `false` |
 | `$is_emulator` | `false` |
 
-로컬·Debug 빌드는 유효한 PostHog 설정이 없으면 `NoOpAnalyticsRepository`를 사용한다. 위 필터는 설정이 주입된 내부 빌드까지 Release 집계에 섞이는 것을 막는 최종 경계다.
+현재 브랜치는 Release를 포함해 `NoOpAnalyticsRepository`를 사용한다. 위 필터는 과거 이력 검토용이다.
 
 ## Metrics
 

@@ -11,6 +11,7 @@
 - [Routine Notifications](routine-notifications.md)
 - [Challenge and Insight](challenge-insight.md)
 - [Analytics Events](analytics-events.md)
+- [#399 분석 항목별 결정과 검증](../validation/issue-399/README.md)
 - [Analytics Operations](analytics-operations.md)
 - [Growth Scorecard](growth-scorecard.md)
 
