@@ -112,16 +112,21 @@ public final class SettingsViewModel {
         defer { isWithdrawing = false }
         withdrawalError = nil
 
-        let routines = routineUseCase.fetchRoutines()
-        for (index, routine) in routines.enumerated() {
-            do {
-                try await routineUseCase.deleteRoutine(id: routine.id)
-            } catch {
-                withdrawalError = L10n.tr(
-                    "withdrawalRoutineFailureFormat", index, routines.count - index, error.localizedDescription
-                )
-                return
+        do {
+            let routines = try routineUseCase.fetchRoutines()
+            for (index, routine) in routines.enumerated() {
+                do {
+                    try await routineUseCase.deleteRoutine(id: routine.id)
+                } catch {
+                    withdrawalError = L10n.tr(
+                        "withdrawalRoutineFailureFormat", index, routines.count - index, error.localizedDescription
+                    )
+                    return
+                }
             }
+        } catch {
+            withdrawalError = L10n.tr("withdrawalRoutineReadFailure")
+            return
         }
 
         do {

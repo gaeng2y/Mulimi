@@ -39,7 +39,7 @@ public struct RoutineRecommendationUseCaseImpl: RoutineRecommendationUseCase {
         referenceDate: Date,
         calendar: Calendar
     ) async throws -> [HydrationRoutineRecommendation] {
-        let enabledRoutines = routineUseCase.fetchRoutines().filter(\.isEnabled)
+        let enabledRoutines = try routineUseCase.fetchRoutines().filter(\.isEnabled)
         let interval = analysisInterval(referenceDate: referenceDate, calendar: calendar)
         let events = try await drinkWaterRepository.hydrationEvents(in: interval)
             .sorted { $0.consumedAt < $1.consumedAt }

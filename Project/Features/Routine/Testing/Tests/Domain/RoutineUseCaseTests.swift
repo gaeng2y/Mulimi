@@ -7,7 +7,7 @@ import Testing
 @Suite("RoutineUseCase Tests")
 struct RoutineUseCaseTests {
     @Test("fetchRoutines는 Repository 값을 반환한다")
-    func fetchRoutines() {
+    func fetchRoutines() throws {
         let repository = MockRoutineRepository()
         repository.routines = [
             HydrationRoutine(
@@ -20,7 +20,7 @@ struct RoutineUseCaseTests {
         ]
         let useCase = RoutineUseCaseImpl(repository: repository)
 
-        let routines = useCase.fetchRoutines()
+        let routines = try useCase.fetchRoutines()
 
         #expect(routines == repository.routines)
     }

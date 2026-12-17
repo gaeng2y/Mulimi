@@ -19,6 +19,7 @@ import MulimiPlatformImplement
 import MulimiPlatformInterface
 import Observation
 import RoutineInterface
+import RoutineModel
 
 struct HydrationServingOptionModel: Identifiable, Equatable {
     let id: String
@@ -92,6 +93,7 @@ public final class DrinkWaterViewModel {
     private let appInfoProvider: any AppInfoProviding
     private let calendar: Calendar
     private let nowProvider: @Sendable () -> Date
+    private(set) var hasRoutineReadError = false
     private(set) var nextActionGuide: HydrationNextActionGuide
 
     var mililiters: String {
@@ -137,7 +139,7 @@ public final class DrinkWaterViewModel {
     }
 
     var isFirstRecordGuideActive: Bool {
-        nextActionGuide.state == .readyToDrink && nextActionGuide.currentIntakeML == 0
+        !hasRoutineReadError && nextActionGuide.state == .readyToDrink && nextActionGuide.currentIntakeML == 0
     }
 
     var nextActionHeadline: String {
@@ -605,7 +607,13 @@ public final class DrinkWaterViewModel {
         if !hasCurrentIntake { recentRecordUndo = nil }
         do {
             let intake = try await waterUseCase.currentWaterIntakeML
-            let guide = try await nextActionGuideUseCase.guide(referenceDate: referenceDate, calendar: calendar)
+            let guide: HydrationNextActionGuide?
+            do {
+                guide = try await nextActionGuideUseCase.guide(referenceDate: referenceDate, calendar: calendar)
+            } catch is RoutineStorageError {
+                // 루틴 안내를 읽지 못해도 HealthKit 기록은 계속 사용할 수 있다.
+                guide = nil
+            }
             let shouldRefreshUndo = pendingUndoDate.map { calendar.isDate($0, inSameDayAs: referenceDate) } ?? false
             let events = shouldRefreshUndo ? try await waterUseCase.hydrationEvents(on: referenceDate) : []
             guard !Task.isCancelled else { return }
@@ -614,7 +622,8 @@ public final class DrinkWaterViewModel {
                 return
             }
             currentWaterIntakeML = intake
-            nextActionGuide = guide
+            hasRoutineReadError = guide == nil
+            if let guide { nextActionGuide = guide }
             if shouldRefreshUndo { updateRecentRecordUndo(events: events) }
             pendingUndoDate = nil
             lastLoadedDate = referenceDate

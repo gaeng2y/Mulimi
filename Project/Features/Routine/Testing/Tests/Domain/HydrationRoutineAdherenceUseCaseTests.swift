@@ -9,6 +9,19 @@ import Testing
 
 @Suite("HydrationRoutineAdherenceUseCase Tests")
 struct HydrationRoutineAdherenceUseCaseTests {
+    @Test("루틴 조회 오류를 빈 목록으로 계산하지 않는다")
+    func routineReadFailure() async {
+        let repository = MockRoutineRepository()
+        repository.readError = .corruptedData
+        let routines = RoutineUseCaseImpl(repository: repository)
+        let useCase = HydrationRoutineAdherenceUseCaseImpl(
+            routineUseCase: routines, drinkWaterRepository: MockDrinkWaterRepository()
+        )
+        await #expect(throws: RoutineStorageError.corruptedData) {
+            try await useCase.weeklyInsight(referenceDate: .now, calendar: .current)
+        }
+    }
+
     @Test("이번 주 도래한 루틴별 수행률과 미스 시간대를 계산한다")
     func weeklyInsightCalculatesRoutineRatesAndMissPattern() async throws {
         let calendar = makeCalendar()

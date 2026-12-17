@@ -18,6 +18,70 @@ public struct ProfileRoutineView: View {
     }
 
     public var body: some View {
+        Group {
+            if viewModel.hasRoutineReadError {
+                ContentUnavailableView {
+                    Label(viewModel.summaryHeadline, systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(viewModel.summaryDescription)
+                } actions: {
+                    Button(L10n.tr("routineReadRetry")) {
+                        Task {
+                            await viewModel.load()
+                            applyInitialActionIfNeeded()
+                        }
+                    }
+                }
+            } else {
+                routineList
+            }
+        }
+        .navigationTitle(L10n.tr("profileRoutineSectionTitle"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    viewModel.presentCreateRoutine()
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .accessibilityLabel(L10n.tr("profileRoutineAddTitle"))
+                .disabled(viewModel.hasRoutineReadError)
+            }
+        }
+        .sheet(
+            isPresented: Binding(
+                get: { viewModel.isEditorPresented },
+                set: { if !$0 { viewModel.dismissEditor() } }
+            )
+        ) {
+            RoutineEditorView(viewModel: viewModel)
+        }
+        .task {
+            await viewModel.load()
+            applyInitialActionIfNeeded()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            Task {
+                await viewModel.load()
+            }
+        }
+        .alert(
+            L10n.tr("profileRoutineAlertTitle"),
+            isPresented: Binding(
+                get: { viewModel.errorMessage != nil },
+                set: { if !$0 { viewModel.clearErrorMessage() } }
+            )
+        ) {
+            Button(L10n.tr("commonConfirmTitle")) {
+                viewModel.clearErrorMessage()
+            }
+        } message: {
+            Text(viewModel.errorMessage ?? "")
+        }
+    }
+
+    private var routineList: some View {
         List {
             if viewModel.hasReadError {
                 Section {
@@ -116,48 +180,6 @@ public struct ProfileRoutineView: View {
                         .foregroundColor(.secondary)
                 }
             }
-        }
-        .navigationTitle(L10n.tr("profileRoutineSectionTitle"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    viewModel.presentCreateRoutine()
-                } label: {
-                    Image(systemName: "plus")
-                }
-                .accessibilityLabel(L10n.tr("profileRoutineAddTitle"))
-            }
-        }
-        .sheet(
-            isPresented: Binding(
-                get: { viewModel.isEditorPresented },
-                set: { if !$0 { viewModel.dismissEditor() } }
-            )
-        ) {
-            RoutineEditorView(viewModel: viewModel)
-        }
-        .task {
-            await viewModel.load()
-            applyInitialActionIfNeeded()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-            Task {
-                await viewModel.load()
-            }
-        }
-        .alert(
-            L10n.tr("profileRoutineAlertTitle"),
-            isPresented: Binding(
-                get: { viewModel.errorMessage != nil },
-                set: { if !$0 { viewModel.clearErrorMessage() } }
-            )
-        ) {
-            Button(L10n.tr("commonConfirmTitle")) {
-                viewModel.clearErrorMessage()
-            }
-        } message: {
-            Text(viewModel.errorMessage ?? "")
         }
     }
 
@@ -419,7 +441,7 @@ public struct ProfileRoutineView: View {
     }
 
     private func applyInitialActionIfNeeded() {
-        guard hasAppliedInitialAction == false, let initialAction else {
+        guard !viewModel.hasRoutineReadError, !hasAppliedInitialAction, let initialAction else {
             return
         }
 

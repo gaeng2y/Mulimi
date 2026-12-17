@@ -37,7 +37,7 @@ public struct PersonalizedChallengeUseCaseImpl: PersonalizedChallengeUseCase {
 
         var challenges: [PersonalizedHydrationChallenge] = []
 
-        if let anchorRoutine = selectAnchorRoutine(from: routineUseCase.fetchRoutines()) {
+        if let anchorRoutine = selectAnchorRoutine(from: try routineUseCase.fetchRoutines()) {
             challenges.append(
                 makeRoutineAnchorChallenge(
                     routine: anchorRoutine,

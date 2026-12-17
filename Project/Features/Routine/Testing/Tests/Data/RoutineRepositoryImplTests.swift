@@ -13,7 +13,7 @@ struct RoutineRepositoryImplTests {
         var routines: [HydrationRoutine] = []
         private(set) var savedRoutines: [HydrationRoutine] = []
 
-        func fetchRoutines() -> [HydrationRoutine] {
+        func fetchRoutines() -> [HydrationRoutine]? {
             routines
         }
 
@@ -57,6 +57,68 @@ struct RoutineRepositoryImplTests {
                 throw error
             }
         }
+    }
+
+    @Test("저장 키 미설정과 정상 빈 배열을 구분하고 기존 JSON 형식으로 왕복한다")
+    func missingEmptyAndStored() throws {
+        let suite = "RoutineStorage." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let storage = RoutineStorageDataSourceImpl(userDefaults: defaults)
+        let repository = RoutineRepositoryImpl(
+            storageDataSource: storage, notificationDataSource: SpyRoutineNotificationDataSource()
+        )
+        #expect(try storage.fetchRoutines() == nil)
+        #expect(try repository.fetchRoutines().isEmpty)
+        #expect(defaults.object(forKey: "hydrationRoutines") == nil)
+        defaults.set(Data("[]".utf8), forKey: "hydrationRoutines")
+        #expect(try storage.fetchRoutines() == [])
+        let routine = HydrationRoutine(title: "아침", hour: 8, minute: 0, weekdays: [.monday], isEnabled: true)
+        try storage.saveRoutines([routine])
+        let data = try #require(defaults.data(forKey: "hydrationRoutines"))
+        #expect(try JSONDecoder().decode([HydrationRoutine].self, from: data) == [routine])
+        #expect(try repository.fetchRoutines() == [routine])
+    }
+
+    @Test("손상되거나 지원하지 않는 데이터는 읽기와 모든 변경을 차단하고 예약을 호출하지 않는다",
+          arguments: ["[{", "", "{}", "[{}]", "null", "wrong-type"])
+    func unreadableStorage(input: String) async throws {
+        let suite = "RoutineStorage." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let key = "hydrationRoutines"
+        let bytes = Data(input.utf8)
+        if input == "wrong-type" {
+            defaults.set("[]", forKey: key)
+        } else {
+            defaults.set(bytes, forKey: key)
+        }
+        let storage = RoutineStorageDataSourceImpl(userDefaults: defaults)
+        let alarms = SpyRoutineNotificationDataSource()
+        alarms.authorizationStatusValue = .authorized
+        let repository = RoutineRepositoryImpl(storageDataSource: storage, notificationDataSource: alarms)
+        let failure: RoutineStorageError = input.isEmpty || input == "[{" ? .corruptedData : .unsupportedFormat
+        let draft = HydrationRoutine(title: "새 루틴", hour: 9, minute: 0, weekdays: [.monday], isEnabled: false)
+        var edited = draft
+        edited.isEnabled = true
+        edited.hour = 10
+        #expect(throws: failure) { try storage.fetchRoutines() }
+        #expect(throws: failure) { try repository.fetchRoutines() }
+        #expect(throws: failure) { try storage.saveRoutines([]) }
+        await #expect(throws: failure) { try await repository.saveRoutine(draft) }
+        await #expect(throws: failure) { try await repository.saveRoutine(edited) }
+        await #expect(throws: failure) { try await repository.deleteRoutine(id: draft.id) }
+        #expect(alarms.scheduledRoutineBatches.isEmpty)
+        if input == "wrong-type" {
+            #expect(defaults.string(forKey: key) == "[]")
+        } else {
+            #expect(defaults.data(forKey: key) == bytes)
+        }
+
+        defaults.set(try JSONEncoder().encode([draft]), forKey: key)
+        try await repository.saveRoutine(edited)
+        #expect(try repository.fetchRoutines() == [edited])
+        #expect(alarms.scheduledRoutineBatches == [[edited]])
     }
 
     @Test("saveRoutine는 권한이 허용된 활성 루틴을 저장하고 스케줄링한다")
@@ -337,6 +399,29 @@ struct RoutineMutationTests {
         }
     }
 
+    @Test("예약 중 손상된 값도 덮어쓰지 않고 이전 알람을 복구한다")
+    func corruptedWhileScheduling() async throws {
+        let suite = "RoutineStorage." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let storage = RoutineStorageDataSourceImpl(userDefaults: defaults)
+        let alarms = AlarmScheduler(scenario: .editDelete)
+        let repository = RoutineRepositoryImpl(storageDataSource: storage, notificationDataSource: alarms)
+        let original = makeRoutine("아침", hour: 8)
+        try storage.saveRoutines([original])
+        var changed = original
+        changed.hour = 10
+        let save = Task { try await repository.saveRoutine(changed) }
+        var pauses = alarms.paused.stream.makeAsyncIterator()
+        await pauses.next()
+        let bytes = Data("[".utf8)
+        defaults.set(bytes, forKey: "hydrationRoutines")
+        await alarms.resume()
+        await #expect(throws: RoutineStorageError.corruptedData) { try await save.value }
+        #expect(defaults.data(forKey: "hydrationRoutines") == bytes)
+        #expect(await alarms.active == [original])
+    }
+
     @Test("겹친 변경은 직전 저장 또는 복구가 끝난 목록을 사용한다", arguments: Scenario.allCases)
     func overlappingChanges(_ scenario: Scenario) async throws {
         let suite = "RoutineMutationTests." + UUID().uuidString
@@ -354,7 +439,7 @@ struct RoutineMutationTests {
         let edited = HydrationRoutine(
             id: a.id, title: "A 수정", hour: 8, minute: 0, weekdays: [.monday], isEnabled: true
         )
-        storage.saveRoutines([a, b, c])
+        try storage.saveRoutines([a, b, c])
 
         let first = Task {
             switch scenario {
@@ -365,7 +450,7 @@ struct RoutineMutationTests {
         }
         var pauses = alarms.paused.stream.makeAsyncIterator()
         await pauses.next()
-        #expect(storage.fetchRoutines() == [a, b, c])
+        #expect(try storage.fetchRoutines() == [a, b, c])
 
         let second = Task.immediate {
             if scenario == .consecutiveSaves {
@@ -389,7 +474,7 @@ struct RoutineMutationTests {
         case .consecutiveSaves: [edited, b, c, d]
         case .scheduleFailure, .rollback: [a, c]
         }
-        #expect(storage.fetchRoutines() == expected)
+        #expect(try storage.fetchRoutines() == expected)
         #expect(await alarms.active == expected)
         if scenario.failsScheduling {
             #expect(await alarms.attempts == [[b, c], [a, b, c], [a, c]])

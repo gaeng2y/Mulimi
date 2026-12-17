@@ -152,6 +152,7 @@ public final class ProfileRoutineViewModel {
     private var routineRecommendations: [HydrationRoutineRecommendation] = []
     public private(set) var currentWaterIntakeML = 0.0
     public private(set) var hasReadError = false
+    private(set) var hasRoutineReadError = false
     public var hasLoadedHydration: Bool {
         lastLoadedDate.map { calendar.isDate($0, inSameDayAs: nowProvider()) } ?? false
     }
@@ -193,6 +194,7 @@ public final class ProfileRoutineViewModel {
     }
 
     public var summaryBadgeText: String {
+        if hasRoutineReadError { return L10n.tr("routineReadFailureBadge") }
         if hasConfiguredRoutine {
             return L10n.tr("profileRoutineStatusActiveCountFormat", activeRoutineCount)
         }
@@ -201,6 +203,7 @@ public final class ProfileRoutineViewModel {
     }
 
     public var summaryHeadline: String {
+        if hasRoutineReadError { return L10n.tr("routineReadFailureTitle") }
         if hasConfiguredRoutine {
             return L10n.tr("profileRoutineConfiguredHeadline")
         }
@@ -209,6 +212,7 @@ public final class ProfileRoutineViewModel {
     }
 
     public var summaryDescription: String {
+        if hasRoutineReadError { return L10n.tr("routineReadFailureDescription") }
         guard let primaryRoutine else {
             return L10n.tr("profileRoutineEmptyDescription")
         }
@@ -234,7 +238,7 @@ public final class ProfileRoutineViewModel {
     }
 
     var canSaveDraft: Bool {
-        editorDraft.canSave
+        !hasRoutineReadError && editorDraft.canSave
     }
 
     var isEditingDraft: Bool {
@@ -384,13 +388,29 @@ public final class ProfileRoutineViewModel {
         )
     }
 
+    private func readRoutines() -> Bool {
+        do {
+            routines = try routineUseCase.fetchRoutines()
+            hasRoutineReadError = false
+            return true
+        } catch {
+            showRoutineReadFailure()
+            return false
+        }
+    }
+
+    private func showRoutineReadFailure() {
+        hasRoutineReadError = true
+        routineRecommendations = []
+    }
+
     public func load() async {
         guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
         let referenceDate = nowProvider()
         notificationStatus = await routineUseCase.notificationAuthorizationStatus()
-        routines = routineUseCase.fetchRoutines()
+        guard readRoutines() else { return }
         dailyWaterLimitML = Int(userPreferencesUseCase.getDailyWaterLimit().rounded())
         do {
             let recommendations = try await routineRecommendationUseCase.fetchRecommendations(
@@ -407,6 +427,8 @@ public final class ProfileRoutineViewModel {
             currentWaterIntakeML = intake
             hasReadError = false
             lastLoadedDate = referenceDate
+        } catch is RoutineStorageError {
+            showRoutineReadFailure()
         } catch {
             hasReadError = true
             routineRecommendations = []
@@ -426,13 +448,14 @@ public final class ProfileRoutineViewModel {
     }
 
     public func presentCreateRoutine() {
+        guard !hasRoutineReadError else { return }
         permissionPrompt = nil
         editorDraft = RoutineEditorDraft()
         isEditorPresented = true
     }
 
     public func presentEditRoutine(_ routine: HydrationRoutine) {
-        guard !deletingIDs.contains(routine.id) else { return }
+        guard !hasRoutineReadError, !deletingIDs.contains(routine.id) else { return }
         permissionPrompt = nil
         editorDraft = RoutineEditorDraft(routine: routine)
         isEditorPresented = true
@@ -474,7 +497,7 @@ public final class ProfileRoutineViewModel {
     }
 
     public func saveDraft() async {
-        guard isEditorPresented, !isSaving else { return }
+        guard isEditorPresented, !isSaving, !hasRoutineReadError else { return }
         isSaving = true
         defer { isSaving = false }
 
@@ -504,7 +527,7 @@ public final class ProfileRoutineViewModel {
     }
 
     public func requestDraftNotificationAuthorization() async {
-        guard isEditorPresented, !isSaving else { return }
+        guard isEditorPresented, !isSaving, !hasRoutineReadError else { return }
         isSaving = true
         defer { isSaving = false }
 
@@ -524,7 +547,7 @@ public final class ProfileRoutineViewModel {
     }
 
     public func saveDraftWithoutNotifications() async {
-        guard isEditorPresented, !isSaving else { return }
+        guard isEditorPresented, !isSaving, !hasRoutineReadError else { return }
         isSaving = true
         defer { isSaving = false }
 
@@ -539,7 +562,7 @@ public final class ProfileRoutineViewModel {
     }
 
     public func deleteRoutine(_ routine: HydrationRoutine) async {
-        guard routines.contains(where: { $0.id == routine.id }),
+        guard !hasRoutineReadError, routines.contains(where: { $0.id == routine.id }),
               deletingIDs.insert(routine.id).inserted else { return }
         defer { deletingIDs.remove(routine.id) }
 
@@ -553,6 +576,8 @@ public final class ProfileRoutineViewModel {
                 )
             )
             await refreshAfterMutation()
+        } catch let error as RoutineStorageError where error != .writeFailed {
+            showRoutineReadFailure()
         } catch {
             errorMessage = L10n.tr("profileRoutineDeleteError")
         }
@@ -561,7 +586,7 @@ public final class ProfileRoutineViewModel {
     private func refreshAfterMutation() async {
         // An in-flight hydration refresh may have already read the old list.
         if isLoading {
-            routines = routineUseCase.fetchRoutines()
+            _ = readRoutines()
         } else {
             await load()
         }
@@ -591,6 +616,8 @@ public final class ProfileRoutineViewModel {
             )
             await refreshAfterMutation()
             dismissEditor()
+        } catch let error as RoutineStorageError where error != .writeFailed {
+            showRoutineReadFailure()
         } catch let error as RoutineError {
             switch error {
             case .permissionDenied:

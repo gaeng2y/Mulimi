@@ -22,6 +22,7 @@ public final class HydrationStarterPlanViewModel {
     public private(set) var dayNumber: Int?
     public private(set) var isRefreshing = false
     public private(set) var hasReadError = false
+    private(set) var hasRoutineReadError = false
 
     private let repository: HydrationStarterPlanRepository
     private let drinkWaterUseCase: DrinkWaterUseCase
@@ -49,7 +50,7 @@ public final class HydrationStarterPlanViewModel {
     }
 
     public var isAvailable: Bool {
-        dayNumber != nil && plan?.isDismissed == false && plan?.isCompleted == false
+        !hasRoutineReadError && dayNumber != nil && plan?.isDismissed == false && plan?.isCompleted == false
     }
 
     public var completedStepCount: Int {
@@ -89,10 +90,16 @@ public final class HydrationStarterPlanViewModel {
         // Re-read after suspension so a dismissal cannot be overwritten by a refresh.
         plan = repository.fetchPlan()
         guard plan?.isDismissed != true, plan?.isCompleted != true else { return }
+        do {
+            hasSavedRoutine = try !routineUseCase.fetchRoutines().isEmpty
+            hasRoutineReadError = false
+        } catch {
+            hasRoutineReadError = true
+            return
+        }
         hasRecordedWater = events.contains {
             $0.isOwnedByCurrentApp && $0.volumeML > 0 && $0.consumedAt >= start && $0.consumedAt <= now
         }
-        hasSavedRoutine = !routineUseCase.fetchRoutines().isEmpty
         if plan == nil, hasRecordedWater {
             plan = HydrationStarterPlan(startedAt: now)
             persist()

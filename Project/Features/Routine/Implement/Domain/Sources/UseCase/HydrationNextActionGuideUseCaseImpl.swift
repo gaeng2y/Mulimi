@@ -22,7 +22,7 @@ public struct HydrationNextActionGuideUseCaseImpl: HydrationNextActionGuideUseCa
     public func guide(referenceDate: Date, calendar: Calendar) async throws -> HydrationNextActionGuide {
         let currentIntakeML = try await drinkWaterRepository.currentWaterIntakeML
         let dailyGoalML = userPreferencesRepository.getDailyWaterLimit()
-        let routineSchedules = routineUseCase.fetchRoutines().map(\.nextActionSchedule)
+        let routineSchedules = try routineUseCase.fetchRoutines().map(\.nextActionSchedule)
 
         return HydrationNextActionGuide.make(
             currentIntakeML: currentIntakeML,
