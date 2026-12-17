@@ -52,6 +52,7 @@ public final class OnboardingViewModel {
     }
 
     public func completeOnboarding() {
+        guard !hasCompletedOnboarding else { return }
         userPreferencesUseCase.setHasCompletedOnboarding(true)
         analyticsUseCase.track(.onboardingCompleted())
         hasCompletedOnboarding = true

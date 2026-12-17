@@ -554,25 +554,19 @@ public final class HydrationInsightViewModel {
         do {
             let currentIntake = try await waterUseCase.waterIntakeForLogging()
             guard currentIntake + Double(HydrationServing.defaultGlassVolumeML) <= dailyGoalML else {
+                trackRecoveryFailure("daily_goal_exceeded")
                 await reloadInsights()
                 return false
             }
         } catch {
             hasReadError = true
+            trackRecoveryFailure("preflight_read_failed")
             return false
         }
 
         let writeResult = await waterUseCase.drinkWater(volumeML: HydrationServing.defaultGlassVolumeML)
         guard writeResult.isSuccess else {
-            analyticsUseCase.track(
-                .waterLogFailed(
-                    source: "insight_recovery",
-                    servingType: "default_glass",
-                    failureReason: analyticsFailureReason(for: writeResult),
-                    volumeML: HydrationServing.defaultGlassVolumeML,
-                    dailyGoalML: Int(dailyGoalML.rounded())
-                )
-            )
+            trackRecoveryFailure(analyticsFailureReason(for: writeResult))
             return false
         }
 
@@ -583,14 +577,7 @@ public final class HydrationInsightViewModel {
                 action: "record_now"
             )
         )
-        analyticsUseCase.track(
-            .waterLogged(
-                source: "insight_recovery",
-                servingType: "default_glass",
-                volumeML: HydrationServing.defaultGlassVolumeML,
-                dailyGoalML: Int(dailyGoalML.rounded())
-            )
-        )
+        analyticsUseCase.track(.waterLogged(source: "insight_recovery", servingType: "default_glass"))
         await reloadInsights()
         return true
     }
@@ -1142,6 +1129,14 @@ public final class HydrationInsightViewModel {
         case .edit:
             return "edit_routine"
         }
+    }
+
+    private func trackRecoveryFailure(_ reason: String) {
+        analyticsUseCase.track(.waterLogFailed(
+            source: "insight_recovery",
+            servingType: "default_glass",
+            failureReason: reason
+        ))
     }
 
     private func analyticsFailureReason(for writeResult: HydrationWriteResult) -> String {

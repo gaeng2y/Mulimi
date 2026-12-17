@@ -146,8 +146,6 @@ def build(output, number, device):
         "-resultBundlePath", output / "Build.xcresult",
         f"APP_BUILD_NUMBER={number}",
         *(["-allowProvisioningUpdates"] if device else ["CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO"]),
-        # Preview sessions use the existing NoOp analytics path.
-        "POSTHOG_PROJECT_TOKEN=", "POSTHOG_HOST=",
     )
     sdk = "iphoneos" if device else "iphonesimulator"
     app = derived_data / f"Build/Products/Debug-{sdk}/Mulimi.app"

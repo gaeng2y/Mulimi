@@ -12,10 +12,6 @@ public struct AnalyticsUseCaseImpl: AnalyticsUseCase {
         repository.track(event)
     }
 
-    public func identify(userIdentifier: String) {
-        repository.identify(userIdentifier: userIdentifier)
-    }
-
     public func reset() {
         repository.reset()
     }

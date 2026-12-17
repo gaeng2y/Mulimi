@@ -24,14 +24,8 @@ let project = Project(
             sources: ["Implement/Sources/**"],
             dependencies: [
                 .target(name: "MulimiAnalyticsInterface"),
-                .target(name: "MulimiAnalyticsModel"),
-                .external(name: "PostHog")
-            ],
-            settings: .settings(
-                base: [
-                    "OTHER_LDFLAGS": .string("$(inherited) -ObjC")
-                ]
-            )
+                .target(name: "MulimiAnalyticsModel")
+            ]
         ),
         .target(
             name: "MulimiAnalyticsModel",

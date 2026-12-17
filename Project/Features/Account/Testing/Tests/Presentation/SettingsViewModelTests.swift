@@ -132,6 +132,7 @@ struct SettingsViewModelTests {
             var count = 0
         }
         let counter = ReloadCounter()
+        let analytics = MockAnalyticsUseCase()
         let viewModel = SettingsViewModel(
             userPreferencesUseCase: userPreferencesUseCase,
             signInUseCase: MockSignInUseCase(),
@@ -141,7 +142,8 @@ struct SettingsViewModelTests {
             widgetTimelineReloader: SpyWidgetTimelineReloader {
                 counter.count += 1
             },
-            appInfoProvider: StaticAppInfoProvider(appVersion: "1.2.0", appBuildNumber: "15")
+            appInfoProvider: StaticAppInfoProvider(appVersion: "1.2.0", appBuildNumber: "15"),
+            analyticsUseCase: analytics
         )
 
         viewModel.dailyWaterLimit = 2750
@@ -150,6 +152,8 @@ struct SettingsViewModelTests {
         #expect(userPreferencesUseCase.setDailyWaterLimitCallCount == 1)
         #expect(userPreferencesUseCase.capturedDailyWaterLimit == 2750)
         #expect(counter.count == 1)
+        #expect(analytics.trackedEvents.map(\.name) == ["daily_goal_changed"])
+        #expect(analytics.trackedEvents.first?.parameters.keys.sorted() == ["source"])
     }
 
     @MainActor

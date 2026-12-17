@@ -24,17 +24,12 @@ private enum AnalyticsParameterName {
     static let source = "source"
     static let context = "context"
     static let status = "status"
-    static let volumeML = "volume_ml"
-    static let dailyGoalML = "daily_goal_ml"
     static let servingType = "serving_type"
     static let failureReason = "failure_reason"
-    static let preset = "preset"
     static let enabled = "enabled"
     static let weekdayCount = "weekday_count"
     static let action = "action"
     static let challengeKind = "challenge_kind"
-    static let previousGoalML = "previous_goal_ml"
-    static let newGoalML = "new_goal_ml"
 }
 
 public extension ProductAnalyticsEvent {
@@ -47,34 +42,12 @@ public extension ProductAnalyticsEvent {
         )
     }
 
-    static func waterLogged(
-        source: String,
-        servingType: String,
-        volumeML: Int,
-        dailyGoalML: Int
-    ) -> ProductAnalyticsEvent {
+    static func waterLogged(source: String, servingType: String) -> ProductAnalyticsEvent {
         ProductAnalyticsEvent(
             name: "water_logged",
             parameters: [
                 AnalyticsParameterName.source: .string(source),
-                AnalyticsParameterName.servingType: .string(servingType),
-                AnalyticsParameterName.volumeML: .int(volumeML),
-                AnalyticsParameterName.dailyGoalML: .int(dailyGoalML)
-            ]
-        )
-    }
-
-    static func waterPresetLogged(
-        source: String,
-        preset: String,
-        volumeML: Int
-    ) -> ProductAnalyticsEvent {
-        ProductAnalyticsEvent(
-            name: "water_preset_logged",
-            parameters: [
-                AnalyticsParameterName.source: .string(source),
-                AnalyticsParameterName.preset: .string(preset),
-                AnalyticsParameterName.volumeML: .int(volumeML)
+                AnalyticsParameterName.servingType: .string(servingType)
             ]
         )
     }
@@ -82,27 +55,15 @@ public extension ProductAnalyticsEvent {
     static func waterLogFailed(
         source: String,
         servingType: String,
-        failureReason: String,
-        volumeML: Int? = nil,
-        dailyGoalML: Int? = nil
+        failureReason: String
     ) -> ProductAnalyticsEvent {
-        var parameters: [String: AnalyticsParameterValue] = [
-            AnalyticsParameterName.source: .string(source),
-            AnalyticsParameterName.servingType: .string(servingType),
-            AnalyticsParameterName.failureReason: .string(failureReason)
-        ]
-
-        if let volumeML {
-            parameters[AnalyticsParameterName.volumeML] = .int(volumeML)
-        }
-
-        if let dailyGoalML {
-            parameters[AnalyticsParameterName.dailyGoalML] = .int(dailyGoalML)
-        }
-
-        return ProductAnalyticsEvent(
+        ProductAnalyticsEvent(
             name: "water_log_failed",
-            parameters: parameters
+            parameters: [
+                AnalyticsParameterName.source: .string(source),
+                AnalyticsParameterName.servingType: .string(servingType),
+                AnalyticsParameterName.failureReason: .string(failureReason)
+            ]
         )
     }
 
@@ -188,19 +149,8 @@ public extension ProductAnalyticsEvent {
         )
     }
 
-    static func dailyGoalChanged(
-        source: String,
-        previousGoalML: Int,
-        newGoalML: Int
-    ) -> ProductAnalyticsEvent {
-        ProductAnalyticsEvent(
-            name: "daily_goal_changed",
-            parameters: [
-                AnalyticsParameterName.source: .string(source),
-                AnalyticsParameterName.previousGoalML: .int(previousGoalML),
-                AnalyticsParameterName.newGoalML: .int(newGoalML)
-            ]
-        )
+    static func dailyGoalChanged(source: String) -> ProductAnalyticsEvent {
+        ProductAnalyticsEvent(name: "daily_goal_changed", parameters: [AnalyticsParameterName.source: .string(source)])
     }
 
     private static func routineEvent(
