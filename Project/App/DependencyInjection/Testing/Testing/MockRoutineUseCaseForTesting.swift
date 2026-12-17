@@ -12,6 +12,8 @@ public final class MockRoutineUseCaseForTesting: RoutineUseCase, @unchecked Send
         routines
     }
 
+    public func checkAlarmSchedule(repair: Bool) async throws {}
+
     public func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus {
         authorizationStatus
     }

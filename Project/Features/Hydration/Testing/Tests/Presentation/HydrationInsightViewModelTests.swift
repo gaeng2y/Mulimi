@@ -885,6 +885,8 @@ private final class SpyRoutineUseCase: RoutineUseCase, @unchecked Sendable {
         routines
     }
 
+    func checkAlarmSchedule(repair: Bool) async throws {}
+
     func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus {
         notificationStatusCallCount += 1
         return authorizationStatus

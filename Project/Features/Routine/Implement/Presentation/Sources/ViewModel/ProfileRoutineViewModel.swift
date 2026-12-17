@@ -158,6 +158,10 @@ public final class ProfileRoutineViewModel {
     }
     private var lastLoadedDate: Date?
     private var isLoading = false
+    private var alarmCheckID = UUID()
+    private(set) var needsAlarmRecovery = false
+    private(set) var isRecoveringAlarms = false
+    private var draftFailure = RoutineError.scheduleFailed
     public private(set) var dailyWaterLimitML = 0
     public var isEditorPresented = false
     public private(set) var isSaving = false
@@ -193,8 +197,13 @@ public final class ProfileRoutineViewModel {
         routines.filter(\.isEnabled).count
     }
 
+    var needsAlarmPermission: Bool {
+        activeRoutineCount > 0 && notificationStatus != .authorized
+    }
+
     public var summaryBadgeText: String {
         if hasRoutineReadError { return L10n.tr("routineReadFailureBadge") }
+        if needsAlarmRecovery { return L10n.tr("profileRoutineRecoveryBadge") }
         if hasConfiguredRoutine {
             return L10n.tr("profileRoutineStatusActiveCountFormat", activeRoutineCount)
         }
@@ -204,6 +213,7 @@ public final class ProfileRoutineViewModel {
 
     public var summaryHeadline: String {
         if hasRoutineReadError { return L10n.tr("routineReadFailureTitle") }
+        if needsAlarmRecovery { return L10n.tr("profileRoutineRecoveryTitle") }
         if hasConfiguredRoutine {
             return L10n.tr("profileRoutineConfiguredHeadline")
         }
@@ -213,6 +223,10 @@ public final class ProfileRoutineViewModel {
 
     public var summaryDescription: String {
         if hasRoutineReadError { return L10n.tr("routineReadFailureDescription") }
+        if needsAlarmRecovery {
+            if needsAlarmPermission { return L10n.tr("profileRoutinePermissionPrompt") }
+            return L10n.tr("profileRoutineRecoveryDescription")
+        }
         guard let primaryRoutine else {
             return L10n.tr("profileRoutineEmptyDescription")
         }
@@ -279,7 +293,7 @@ public final class ProfileRoutineViewModel {
         case .openSettings:
             return L10n.tr("profileRoutinePermissionDeniedAlertTitle")
         case .scheduleFailure:
-            return L10n.tr("profileRoutineScheduleFailureAlertTitle")
+            return failureMessage(draftFailure)
         case .none:
             return ""
         }
@@ -292,6 +306,7 @@ public final class ProfileRoutineViewModel {
         case .openSettings:
             return L10n.tr("profileRoutinePermissionDeniedAlertMessage")
         case .scheduleFailure:
+            if case .recoveryFailed = draftFailure { return L10n.tr("profileRoutineRecoveryDescription") }
             return L10n.tr("profileRoutineScheduleFailureAlertMessage")
         case .none:
             return ""
@@ -410,7 +425,8 @@ public final class ProfileRoutineViewModel {
         defer { isLoading = false }
         let referenceDate = nowProvider()
         notificationStatus = await routineUseCase.notificationAuthorizationStatus()
-        guard readRoutines() else { return }
+        await checkAlarms(repair: false)
+        guard !hasRoutineReadError else { return }
         dailyWaterLimitML = Int(userPreferencesUseCase.getDailyWaterLimit().rounded())
         do {
             let recommendations = try await routineRecommendationUseCase.fetchRecommendations(
@@ -435,6 +451,53 @@ public final class ProfileRoutineViewModel {
         }
     }
 
+    func recoverAlarms() async {
+        guard !hasRoutineReadError, needsAlarmRecovery, !isRecoveringAlarms else { return }
+        isRecoveringAlarms = true
+        defer { isRecoveringAlarms = false }
+        await checkAlarms(repair: true)
+    }
+
+    private func checkAlarms(repair: Bool) async {
+        let checkID = UUID()
+        alarmCheckID = checkID
+        do {
+            try await routineUseCase.checkAlarmSchedule(repair: repair)
+            guard alarmCheckID == checkID else { return }
+            needsAlarmRecovery = false
+        } catch is RoutineStorageError {
+            guard alarmCheckID == checkID else { return }
+            showRoutineReadFailure()
+            return
+        } catch {
+            guard alarmCheckID == checkID, !Task.isCancelled else { return }
+            needsAlarmRecovery = true
+            if repair {
+                errorMessage = failureMessage(error as? RoutineError ?? .verificationFailed)
+            }
+        }
+        _ = readRoutines()
+    }
+
+    private func failureMessage(_ failure: RoutineError) -> String {
+        switch failure {
+        case .permissionDenied: return L10n.tr("profileRoutinePermissionDeniedAlertTitle")
+        case .cancellationFailed: return L10n.tr("profileRoutineCancellationFailed")
+        case .scheduleFailed: return L10n.tr("profileRoutineScheduleFailureAlertTitle")
+        case .storageFailed: return L10n.tr("profileRoutineSaveError")
+        case .verificationFailed: return L10n.tr("profileRoutineVerificationFailed")
+        case .recoveryFailed(let original, _):
+            return L10n.tr("profileRoutineRecoveryFailedFormat", failureMessage(original))
+        }
+    }
+
+    private func recordFailure(_ failure: RoutineError) {
+        if case .recoveryFailed = failure {
+            alarmCheckID = UUID()
+            needsAlarmRecovery = true
+        }
+    }
+
     public func refreshAuthorizationStatus() async {
         notificationStatus = await routineUseCase.notificationAuthorizationStatus()
     }
@@ -442,6 +505,7 @@ public final class ProfileRoutineViewModel {
     public func requestNotificationAuthorization() async {
         do {
             notificationStatus = try await routineUseCase.requestNotificationAuthorization()
+            if needsAlarmRecovery { await checkAlarms(repair: false) }
         } catch {
             errorMessage = L10n.tr("profileRoutineAuthorizationRequestError")
         }
@@ -578,12 +642,17 @@ public final class ProfileRoutineViewModel {
             await refreshAfterMutation()
         } catch let error as RoutineStorageError where error != .writeFailed {
             showRoutineReadFailure()
+        } catch let failure as RoutineError {
+            recordFailure(failure)
+            errorMessage = L10n.tr("profileRoutineDeleteFailureFormat", failureMessage(failure))
         } catch {
             errorMessage = L10n.tr("profileRoutineDeleteError")
         }
     }
 
     private func refreshAfterMutation() async {
+        alarmCheckID = UUID()
+        needsAlarmRecovery = false
         // An in-flight hydration refresh may have already read the old list.
         if isLoading {
             _ = readRoutines()
@@ -623,7 +692,9 @@ public final class ProfileRoutineViewModel {
             case .permissionDenied:
                 notificationStatus = await routineUseCase.notificationAuthorizationStatus()
                 permissionPrompt = .openSettings
-            case .scheduleFailed:
+            case .cancellationFailed, .scheduleFailed, .storageFailed, .verificationFailed, .recoveryFailed:
+                recordFailure(error)
+                draftFailure = error
                 permissionPrompt = .scheduleFailure
             }
         } catch {

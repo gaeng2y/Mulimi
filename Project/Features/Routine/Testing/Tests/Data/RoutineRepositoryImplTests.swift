@@ -1,3 +1,4 @@
+import AlarmKit
 import Foundation
 @testable import RoutineImplement
 import RoutineModel
@@ -10,6 +11,7 @@ struct RoutineRepositoryImplTests {
     }
 
     private final class SpyRoutineStorageDataSource: RoutineStorageDataSource, @unchecked Sendable {
+        var ignoresWrites = false
         var routines: [HydrationRoutine] = []
         private(set) var savedRoutines: [HydrationRoutine] = []
 
@@ -18,6 +20,7 @@ struct RoutineRepositoryImplTests {
         }
 
         func saveRoutines(_ routines: [HydrationRoutine]) {
+            guard !ignoresWrites else { return }
             self.routines = routines
             savedRoutines = routines
         }
@@ -44,6 +47,10 @@ struct RoutineRepositoryImplTests {
             case .failure(let error):
                 throw error
             }
+        }
+
+        func matchesSchedule(for routines: [HydrationRoutine]) async throws -> Bool {
+            scheduledRoutines == routines
         }
 
         func scheduleNotifications(for routines: [HydrationRoutine]) async throws {
@@ -108,6 +115,8 @@ struct RoutineRepositoryImplTests {
         await #expect(throws: failure) { try await repository.saveRoutine(draft) }
         await #expect(throws: failure) { try await repository.saveRoutine(edited) }
         await #expect(throws: failure) { try await repository.deleteRoutine(id: draft.id) }
+        await #expect(throws: failure) { try await repository.checkAlarmSchedule(repair: false) }
+        await #expect(throws: failure) { try await repository.checkAlarmSchedule(repair: true) }
         #expect(alarms.scheduledRoutineBatches.isEmpty)
         if input == "wrong-type" {
             #expect(defaults.string(forKey: key) == "[]")
@@ -119,6 +128,160 @@ struct RoutineRepositoryImplTests {
         try await repository.saveRoutine(edited)
         #expect(try repository.fetchRoutines() == [edited])
         #expect(alarms.scheduledRoutineBatches == [[edited]])
+    }
+
+    private final class AlarmManagerStub: RoutineAlarmManaging, @unchecked Sendable {
+        var authorizationState: AlarmManager.AuthorizationState = .authorized
+        var active: [RoutineAlarmSnapshot] = []
+        var cancelFailureAt: Int?
+        var removeBeforeError = false
+        var failReadAfterError = false
+        var ignoreCancellation = false
+        var scheduleFailures = 0
+        var ignoreScheduling = false
+        private(set) var cancellations = 0
+
+        func requestAuthorization() async throws -> AlarmManager.AuthorizationState { authorizationState }
+
+        func alarms() throws -> [RoutineAlarmSnapshot] {
+            if failReadAfterError && cancellations == cancelFailureAt { throw TestError.scheduleFailed }
+            return active
+        }
+
+        func cancel(id: UUID) throws {
+            cancellations += 1
+            if ignoreCancellation { return }
+            let fails = cancellations == cancelFailureAt
+            if !fails || removeBeforeError { active.removeAll { $0.id == id } }
+            if fails { throw TestError.scheduleFailed }
+        }
+
+        func schedule(_ request: RoutineAlarmRequest) async throws {
+            if scheduleFailures > 0 {
+                scheduleFailures -= 1
+                throw TestError.scheduleFailed
+            }
+            if !ignoreScheduling {
+                active.append(RoutineAlarmSnapshot(id: request.id, schedule: request.schedule))
+            }
+        }
+    }
+
+    private func fixture(weekdays: [RoutineWeekday] = [.monday]) async throws -> (
+        RoutineRepositoryImpl, SpyRoutineStorageDataSource, AlarmManagerStub, HydrationRoutine
+    ) {
+        let routine = HydrationRoutine(title: "아침", hour: 8, minute: 0, weekdays: weekdays, isEnabled: true)
+        let storage = SpyRoutineStorageDataSource()
+        storage.routines = [routine]
+        let alarms = AlarmManagerStub()
+        let source = RoutineNotificationDataSourceImpl(manager: alarms)
+        try await source.scheduleNotifications(for: [routine])
+        let repository = RoutineRepositoryImpl(storageDataSource: storage, notificationDataSource: source)
+        return (repository, storage, alarms, routine)
+    }
+
+    @Test("마지막 삭제와 전체 비활성화는 취소 실패 시 저장하지 않고 재시도로 일치한다", arguments: [true, false])
+    func failedCancellation(delete: Bool) async throws {
+        let (repository, storage, alarms, routine) = try await fixture()
+        alarms.cancelFailureAt = 1
+        func change() async throws {
+            if delete {
+                try await repository.deleteRoutine(id: routine.id)
+            } else {
+                var disabled = routine
+                disabled.isEnabled = false
+                try await repository.saveRoutine(disabled)
+            }
+        }
+        await #expect(throws: RoutineError.cancellationFailed) { try await change() }
+        #expect(storage.routines == [routine])
+        #expect(storage.savedRoutines.isEmpty)
+        #expect(alarms.active.count == 1)
+
+        try await change()
+        #expect(storage.routines.count == (delete ? 0 : 1))
+        #expect(storage.routines.allSatisfy { !$0.isEnabled })
+        #expect(alarms.active.isEmpty)
+    }
+
+    @Test("취소 오류 후 재조회에서 사라진 알람만 완료로 본다", arguments: [true, false])
+    func alreadyRemoved(readable: Bool) async throws {
+        let (repository, storage, alarms, routine) = try await fixture()
+        alarms.cancelFailureAt = 1
+        alarms.removeBeforeError = true
+        alarms.failReadAfterError = !readable
+        if readable {
+            try await repository.deleteRoutine(id: routine.id)
+            #expect(storage.routines.isEmpty)
+        } else {
+            let failure = RoutineError.recoveryFailed(original: .cancellationFailed, rollback: .verificationFailed)
+            await #expect(throws: failure) { try await repository.deleteRoutine(id: routine.id) }
+            #expect(storage.routines == [routine])
+        }
+    }
+
+    @Test("여러 요일 중 두 번째 취소 실패 시 전체 예약을 복구한다")
+    func partialCancellation() async throws {
+        let (repository, storage, alarms, routine) = try await fixture(weekdays: [.monday, .friday])
+        let original = alarms.active
+        alarms.cancelFailureAt = 2
+        await #expect(throws: RoutineError.cancellationFailed) { try await repository.deleteRoutine(id: routine.id) }
+        #expect(storage.routines == [routine])
+        #expect(alarms.active == original)
+    }
+
+    @Test("취소가 반환돼도 남은 알람을 발견하고 저장 목록이 비면 잔여 알람도 제거한다")
+    func orphanedAlarm() async throws {
+        let (repository, storage, alarms, routine) = try await fixture()
+        alarms.ignoreCancellation = true
+        let failure = RoutineError.recoveryFailed(original: .cancellationFailed, rollback: .cancellationFailed)
+        await #expect(throws: failure) { try await repository.deleteRoutine(id: routine.id) }
+        #expect(storage.routines == [routine])
+        storage.routines = []
+        alarms.ignoreCancellation = false
+        await #expect(throws: RoutineError.verificationFailed) { try await repository.checkAlarmSchedule(repair: false) }
+        try await repository.checkAlarmSchedule(repair: true)
+        #expect(alarms.active.isEmpty)
+    }
+
+    @Test("예약과 복구 실패를 보존하고 재조회는 변경 없이 불일치를 보고한다")
+    func failedRollbackAndRepair() async throws {
+        let (repository, storage, alarms, routine) = try await fixture()
+        let original = alarms.active
+        alarms.scheduleFailures = 2
+        var updated = routine
+        updated.hour += 1
+        let failure = RoutineError.recoveryFailed(original: .scheduleFailed, rollback: .scheduleFailed)
+        await #expect(throws: failure) { try await repository.saveRoutine(updated) }
+        #expect(storage.routines == [routine])
+        await #expect(throws: RoutineError.verificationFailed) { try await repository.checkAlarmSchedule(repair: false) }
+        #expect(alarms.active.isEmpty)
+        alarms.authorizationState = .denied
+        await #expect(throws: RoutineError.permissionDenied) { try await repository.checkAlarmSchedule(repair: true) }
+        alarms.authorizationState = .authorized
+        alarms.ignoreScheduling = true
+        await #expect(throws: RoutineError.verificationFailed) { try await repository.checkAlarmSchedule(repair: true) }
+        alarms.ignoreScheduling = false
+        try await repository.checkAlarmSchedule(repair: true)
+        #expect(alarms.active == original)
+        let cancellations = alarms.cancellations
+        try await repository.checkAlarmSchedule(repair: true)
+        #expect(alarms.cancellations == cancellations)
+    }
+
+    @Test("ID가 같아도 시각이 다르면 복구하고 저장이 반영되지 않으면 예약을 되돌린다")
+    func changedTimeAndStorageFailure() async throws {
+        let (repository, storage, alarms, routine) = try await fixture()
+        let original = alarms.active
+        storage.routines[0].minute = 30
+        await #expect(throws: RoutineError.verificationFailed) { try await repository.checkAlarmSchedule(repair: false) }
+        try await repository.checkAlarmSchedule(repair: true)
+        let repaired = alarms.active
+        #expect(repaired.first?.id == original.first?.id)
+        #expect(repaired != original)
+        storage.ignoresWrites = true
+        await #expect(throws: RoutineError.storageFailed) { try await repository.deleteRoutine(id: routine.id) }
+        #expect(alarms.active == repaired)
     }
 
     @Test("saveRoutine는 권한이 허용된 활성 루틴을 저장하고 스케줄링한다")
@@ -369,6 +532,10 @@ struct RoutineMutationTests {
 
         func authorizationStatus() async -> RoutineNotificationAuthorizationStatus { .authorized }
         func requestAuthorization() async throws -> RoutineNotificationAuthorizationStatus { .authorized }
+
+        func matchesSchedule(for routines: [HydrationRoutine]) async throws -> Bool {
+            active == routines
+        }
 
         func scheduleNotifications(for routines: [HydrationRoutine]) async throws {
             attempts.append(routines)

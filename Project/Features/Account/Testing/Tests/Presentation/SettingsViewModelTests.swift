@@ -35,6 +35,7 @@ struct SettingsViewModelTests {
             if let readError { throw readError }
             return routines
         }
+        func checkAlarmSchedule(repair: Bool) async throws {}
 
         func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus { .authorized }
         func requestNotificationAuthorization() async throws -> RoutineNotificationAuthorizationStatus { .authorized }

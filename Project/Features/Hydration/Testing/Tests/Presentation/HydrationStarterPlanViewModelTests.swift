@@ -225,6 +225,7 @@ private final class StarterPlanRoutineStub: RoutineUseCase, @unchecked Sendable 
         if let readError { throw readError }
         return routines
     }
+    func checkAlarmSchedule(repair: Bool) async throws {}
 
     func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus { .denied }
     func requestNotificationAuthorization() async throws -> RoutineNotificationAuthorizationStatus { .denied }

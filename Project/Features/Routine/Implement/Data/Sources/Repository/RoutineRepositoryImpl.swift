@@ -20,6 +20,18 @@ public struct RoutineRepositoryImpl: RoutineRepository {
             .sorted(by: sortRoutines(lhs:rhs:))
     }
 
+    public func checkAlarmSchedule(repair: Bool) async throws {
+        try await mutations.run {
+            let enabled = try enabledRoutines(from: fetchRoutines())
+            if !enabled.isEmpty, await notificationDataSource.authorizationStatus() != .authorized {
+                throw RoutineError.permissionDenied
+            }
+            guard try await !notificationDataSource.matchesSchedule(for: enabled) else { return }
+            guard repair else { throw RoutineError.verificationFailed }
+            try await notificationDataSource.scheduleNotifications(for: enabled)
+        }
+    }
+
     public func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus {
         await notificationDataSource.authorizationStatus()
     }
@@ -77,10 +89,19 @@ public struct RoutineRepositoryImpl: RoutineRepository {
         do {
             try await notificationDataSource.scheduleNotifications(for: enabledRoutines(from: routines))
             try storageDataSource.saveRoutines(routines)
+            guard try storageDataSource.fetchRoutines() == routines else {
+                throw RoutineError.storageFailed
+            }
         } catch {
-            try? await notificationDataSource.scheduleNotifications(for: enabledRoutines(from: previousRoutines))
-            if let storageError = error as? RoutineStorageError { throw storageError }
-            throw RoutineError.scheduleFailed
+            let storageFailure = error as? RoutineStorageError
+            let original = error as? RoutineError ?? (storageFailure == nil ? .scheduleFailed : .storageFailed)
+            do {
+                try await notificationDataSource.scheduleNotifications(for: enabledRoutines(from: previousRoutines))
+            } catch {
+                throw RoutineError.recoveryFailed(original: original, rollback: error as? RoutineError ?? .scheduleFailed)
+            }
+            if let storageFailure { throw storageFailure }
+            throw original
         }
     }
 

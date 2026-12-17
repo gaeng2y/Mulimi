@@ -13,6 +13,10 @@ public struct RoutineUseCaseImpl: RoutineUseCase {
         try repository.fetchRoutines()
     }
 
+    public func checkAlarmSchedule(repair: Bool) async throws {
+        try await repository.checkAlarmSchedule(repair: repair)
+    }
+
     public func notificationAuthorizationStatus() async -> RoutineNotificationAuthorizationStatus {
         await repository.notificationAuthorizationStatus()
     }
